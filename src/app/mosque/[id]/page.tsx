@@ -6,7 +6,8 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
-export const revalidate = 0;
+
+export const instant = false;
 
 export default async function MosqueProfilePage({
   params,
