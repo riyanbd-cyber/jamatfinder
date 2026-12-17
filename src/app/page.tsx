@@ -1,0 +1,244 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
+import { MapPin, Search, Navigation, Wind, Users, CheckCircle2 } from 'lucide-react';
+
+interface Mosque {
+  id: string;
+  name: string;
+  area: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  fajr_jamat: string;
+  dhuhr_jamat: string;
+  asr_jamat: string;
+  maghrib_jamat: string;
+  isha_jamat: string;
+  jummah_jamat: string;
+  has_ac: boolean;
+  has_women_space: boolean;
+  updated_at: string;
+  distanceKm?: number;
+}
+
+function formatTime(timeStr: string) {
+  if (!timeStr) return '--:--';
+  const [hoursStr, minutesStr] = timeStr.split(':');
+  let hours = parseInt(hoursStr, 10);
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12 || 12;
+  return `${hours}:${minutesStr} ${ampm}`;
+}
+
+function getDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+export default function Home() {
+  const [mosques, setMosques] = useState<Mosque[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [locating, setLocating] = useState(false);
+
+  useEffect(() => {
+    async function fetchMosques() {
+      const { data, error } = await supabase
+        .from('mosques')
+        .select('*')
+        .order('name', { ascending: true });
+
+      if (!error && data) {
+        setMosques(data);
+      }
+      setLoading(false);
+    }
+    fetchMosques();
+  }, []);
+
+  const handleFindNearest = () => {
+    if (!navigator.geolocation) {
+      alert('Location is not supported by your browser.');
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setUserCoords({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        });
+        setLocating(false);
+      },
+      () => {
+        alert('Could not access location. Please allow location permission in your browser.');
+        setLocating(false);
+      }
+    );
+  };
+
+  const processedMosques = mosques
+    .map((m) => ({
+      ...m,
+      distanceKm: userCoords
+        ? getDistanceKm(userCoords.lat, userCoords.lng, m.latitude, m.longitude)
+        : undefined,
+    }))
+    .filter(
+      (m) =>
+        m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        m.address.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        m.area.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+    .sort((a, b) => {
+      if (a.distanceKm !== undefined && b.distanceKm !== undefined) {
+        return a.distanceKm - b.distanceKm;
+      }
+      return 0;
+    });
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <header className="bg-emerald-800 text-white shadow-md">
+        <div className="max-w-3xl mx-auto px-4 py-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">JamatFinder</h1>
+              <p className="text-emerald-100 text-sm mt-1">
+                Live Mosque Jamat Timings & Locator • Dhanmondi, Dhaka
+              </p>
+            </div>
+            <span className="bg-emerald-700/80 border border-emerald-500/40 text-xs px-3 py-1 rounded-full font-medium">
+              Dhaka Pilot
+            </span>
+          </div>
+
+          <div className="mt-5 flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+              <input
+                type="text"
+                placeholder="Search mosque name or road (e.g., Baitul Aman, Road 7)..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              />
+            </div>
+            <button
+              onClick={handleFindNearest}
+              disabled={locating}
+              className="flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm px-4 py-2.5 rounded-xl transition cursor-pointer shrink-0"
+            >
+              <Navigation className="w-4 h-4" />
+              {locating ? 'Locating...' : userCoords ? 'Sorted by Nearest' : 'Nearest Mosque'}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-3xl mx-auto px-4 py-6">
+        {loading ? (
+          <div className="text-center py-12 text-slate-500">Loading Dhanmondi mosques...</div>
+        ) : processedMosques.length === 0 ? (
+          <div className="text-center py-12 bg-white rounded-2xl border border-slate-200">
+            <p className="text-slate-600 font-medium">No mosques matched your search.</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {processedMosques.map((mosque) => (
+              <div
+                key={mosque.id}
+                className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 hover:border-emerald-300 transition"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h2 className="text-lg font-bold text-slate-900">{mosque.name}</h2>
+                      {mosque.distanceKm !== undefined && (
+                        <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                          {mosque.distanceKm < 1
+                            ? `${Math.round(mosque.distanceKm * 1000)} m away`
+                            : `${mosque.distanceKm.toFixed(1)} km away`}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-slate-500 text-sm flex items-center gap-1.5 mt-1">
+                      <MapPin className="w-4 h-4 text-emerald-600 shrink-0" />
+                      {mosque.address}
+                    </p>
+                  </div>
+
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${mosque.latitude},${mosque.longitude}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-2 rounded-lg shrink-0 transition"
+                  >
+                    Directions →
+                  </a>
+                </div>
+
+                <div className="mt-4 grid grid-cols-3 sm:grid-cols-6 gap-2">
+                  {[
+                    { label: 'Fajr', time: mosque.fajr_jamat },
+                    { label: 'Dhuhr', time: mosque.dhuhr_jamat },
+                    { label: 'Asr', time: mosque.asr_jamat },
+                    { label: 'Maghrib', time: mosque.maghrib_jamat },
+                    { label: 'Isha', time: mosque.isha_jamat },
+                    { label: 'Jummah', time: mosque.jummah_jamat, highlight: true },
+                  ].map((prayer) => (
+                    <div
+                      key={prayer.label}
+                      className={`rounded-xl p-2.5 text-center border ${
+                        prayer.highlight
+                          ? 'bg-amber-50/70 border-amber-200'
+                          : 'bg-slate-50 border-slate-100'
+                      }`}
+                    >
+                      <div className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+                        {prayer.label}
+                      </div>
+                      <div className="text-sm font-bold text-slate-900 mt-0.5">
+                        {formatTime(prayer.time)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2 text-xs text-slate-500">
+                  <div className="flex items-center gap-3">
+                    {mosque.has_ac && (
+                      <span className="flex items-center gap-1 text-slate-600">
+                        <Wind className="w-3.5 h-3.5 text-sky-600" /> AC
+                      </span>
+                    )}
+                    {mosque.has_women_space && (
+                      <span className="flex items-center gap-1 text-slate-600">
+                        <Users className="w-3.5 h-3.5 text-purple-600" /> Women&apos;s Space
+                      </span>
+                    )}
+                  </div>
+                  <span className="flex items-center gap-1 text-emerald-700 font-medium">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Verified Schedule
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
