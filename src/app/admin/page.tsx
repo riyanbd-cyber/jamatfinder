@@ -18,6 +18,8 @@ interface Mosque {
   jummah_jamat: string;
   has_ac: boolean;
   has_women_space: boolean;
+  has_elevator: boolean;
+  has_washroom: boolean;
 }
 
 export default function AdminPortal() {
@@ -98,8 +100,10 @@ export default function AdminPortal() {
         maghrib_jamat: mosque.maghrib_jamat,
         isha_jamat: mosque.isha_jamat,
         jummah_jamat: mosque.jummah_jamat,
-        has_ac: mosque.has_ac,
-        has_women_space: mosque.has_women_space,
+        has_ac: Boolean(mosque.has_ac),
+        has_women_space: Boolean(mosque.has_women_space),
+        has_elevator: Boolean(mosque.has_elevator),
+        has_washroom: Boolean(mosque.has_washroom),
         updated_at: new Date().toISOString(),
       })
       .eq('id', mosque.id);
@@ -108,7 +112,7 @@ export default function AdminPortal() {
     if (error) {
       setErrorMsg('Failed to update: ' + error.message);
     } else {
-      setMessage('Jamat timings updated live!');
+      setMessage('Jamat timings and amenities updated live!');
     }
   }
 
@@ -134,7 +138,6 @@ export default function AdminPortal() {
         {loading ? (
           <div className="text-center py-12 text-slate-500">Checking credentials...</div>
         ) : !user ? (
-          
           <form
             onSubmit={handleLogin}
             className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4"
@@ -260,11 +263,11 @@ export default function AdminPortal() {
               ))}
             </div>
 
-            <div className="flex items-center gap-6 pt-2">
+            <div className="flex flex-wrap items-center gap-6 pt-2">
               <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={mosque.has_ac}
+                  checked={Boolean(mosque.has_ac)}
                   onChange={(e) => setMosque({ ...mosque, has_ac: e.target.checked })}
                   className="rounded text-emerald-600"
                 />
@@ -274,11 +277,31 @@ export default function AdminPortal() {
               <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={mosque.has_women_space}
+                  checked={Boolean(mosque.has_women_space)}
                   onChange={(e) => setMosque({ ...mosque, has_women_space: e.target.checked })}
                   className="rounded text-emerald-600"
                 />
                 Women&apos;s Prayer Space
+              </label>
+
+              <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(mosque.has_elevator)}
+                  onChange={(e) => setMosque({ ...mosque, has_elevator: e.target.checked })}
+                  className="rounded text-emerald-600"
+                />
+                Elevator
+              </label>
+
+              <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(mosque.has_washroom)}
+                  onChange={(e) => setMosque({ ...mosque, has_washroom: e.target.checked })}
+                  className="rounded text-emerald-600"
+                />
+                Washroom
               </label>
             </div>
 
