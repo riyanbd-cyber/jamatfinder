@@ -1,3 +1,4 @@
+import Link from 'next/link';
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -165,7 +166,10 @@ export default function Home() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="text-lg font-bold text-slate-900">{mosque.name}</h2>
+                      <Link href={`/mosque/${mosque.id}`} className="text-lg font-bold text-slate-900 hover:text-emerald-700 hover:underline">
+  {mosque.name}
+</Link>
+
                       {mosque.distanceKm !== undefined && (
                         <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold px-2.5 py-0.5 rounded-full">
                           {mosque.distanceKm < 1
