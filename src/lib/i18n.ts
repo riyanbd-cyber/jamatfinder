@@ -133,4 +133,10 @@ export const TRANSLATIONS: Array<{ en: string; bn: string }> = [
   { en: "High Court Mosque", bn: "হাইকোর্ট মসজিদ" },
   { en: "Baitush Sharf Jame Masjid", bn: "বায়তুশ শরফ জামে মসজিদ" },
   { en: "Baitur Rauf Jame Mosque", bn: "বায়তুর রউফ জামে মসজিদ" },
+  { en: "Navigate me", bn: "আমাকে নিয়ে চলুন" },
+  { en: "Live Navigation", bn: "লাইভ নেভিগেশন" },
+  { en: "Close", bn: "বন্ধ করুন" },
+  { en: "You have arrived at your destination!", bn: "আপনি আপনার গন্তব্যে পৌঁছে গেছেন!" },
+  { en: "e.g. 1200", bn: "যেমন: ১২০০" },
+  { en: "Write about the mosque's history, facilities, or community programs...", bn: "মসজিদের ইতিহাস, সুযোগ-সুবিধা বা সামাজিক কার্যক্রম সম্পর্কে লিখুন..." },
 ];
