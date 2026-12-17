@@ -15,6 +15,7 @@ export default function AdminProfilePage() {
   const [capacity, setCapacity] = useState('');
   const [description, setDescription] = useState('');
   const [coverUrl, setCoverUrl] = useState('');
+  const [galleryUrls, setGalleryUrls] = useState<string[]>([]);
 
   // Lists
   const [staffList, setStaffList] = useState<any[]>([]);
@@ -58,6 +59,7 @@ export default function AdminProfilePage() {
       setCapacity(data.capacity?.toString() || '');
       setDescription(data.description || '');
       setCoverUrl(data.cover_image_url || '');
+      setGalleryUrls(Array.isArray(data.gallery_urls) ? data.gallery_urls : []);
       await loadLists(data.id);
     }
     setLoading(false);
@@ -103,7 +105,10 @@ export default function AdminProfilePage() {
         .eq('id', mosque.id);
       setMessage('Cover photo uploaded & saved!');
     } else {
-      setMessage(`${folder} photo uploaded! URL: ${urlData.publicUrl}`);
+      const updated = [...galleryUrls, urlData.publicUrl];
+      setGalleryUrls(updated);
+      await supabase.from('mosques').update({ gallery_urls: updated }).eq('id', mosque.id);
+      setMessage('Gallery photo uploaded & saved!');
     }
     setSaving(false);
   }
@@ -206,6 +211,17 @@ export default function AdminProfilePage() {
     setSaving(false);
   }
 
+  async function handleRemoveGallery(urlToRemove: string) {
+    if (!mosque) return;
+    setSaving(true);
+    const updated = galleryUrls.filter((u) => u !== urlToRemove);
+    setGalleryUrls(updated);
+    const { error } = await supabase.from('mosques').update({ gallery_urls: updated }).eq('id', mosque.id);
+    if (error) setErrorMsg(error.message);
+    else setMessage('Gallery photo removed.');
+    setSaving(false);
+  }
+
   const inputClass =
     'mt-1 w-full rounded-lg border border-slate-300 bg-white p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600';
   const labelClass = 'block text-sm font-medium text-slate-800';
@@ -289,6 +305,18 @@ export default function AdminProfilePage() {
 
               <div>
                 <label className={labelClass}>Upload Gallery / Design Photo</label>
+                {galleryUrls.length > 0 && (
+                  <div className="mt-2 mb-3 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {galleryUrls.map((url, idx) => (
+                      <div key={idx} className="relative group">
+                        <img src={url} alt={`Gallery ${idx + 1}`} className="h-28 w-full object-cover rounded-xl border border-slate-200" />
+                        <button type="button" onClick={() => handleRemoveGallery(url)} className="absolute top-1.5 right-1.5 rounded-lg bg-red-600/90 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-red-700">
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <input
                   type="file"
                   accept="image/*"
