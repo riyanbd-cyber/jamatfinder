@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import CopyButton from '@/components/CopyButton';
 import PrintPosterButton from '@/components/PrintPosterButton';
+import LanguageToggle from '@/components/LanguageToggle';
 import { createClient } from '@supabase/supabase-js';
 
 const supabase = createClient(
@@ -32,9 +33,12 @@ export default async function MosqueProfilePage({
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center">
         <h1 className="text-2xl font-bold text-gray-800">Mosque not found</h1>
-        <Link href="/" className="mt-4 text-emerald-700 underline">
+        <div className="flex items-center justify-between gap-3 mb-2">
+            <Link href="/" className="mt-4 text-emerald-700 underline">
           ← Back to JamatFinder
         </Link>
+            <LanguageToggle />
+          </div>
       </div>
     );
   }
@@ -202,7 +206,7 @@ export default async function MosqueProfilePage({
 
                     {(work.bkash_number || work.nagad_number || work.bank_details) && (
                       <div className="mt-3 pt-3 border-t border-amber-200 text-xs text-gray-700 space-y-1">
-                        <p className="font-semibold text-gray-900">How to donate:</p>
+                        <p className="font-semibold text-gray-900" data-en="How to donate:" data-bn="অনুদান পাঠানোর মাধ্যম:">How to donate:</p>
                         {work.bkash_number && <p className="flex items-center flex-wrap gap-y-1"><span>bKash: <span className="font-mono font-medium">{work.bkash_number}</span></span><CopyButton value={work.bkash_number} /></p>}
                         {work.nagad_number && <p className="flex items-center flex-wrap gap-y-1"><span>Nagad: <span className="font-mono font-medium">{work.nagad_number}</span></span><CopyButton value={work.nagad_number} /></p>}
                         {work.bank_details && <p className="flex items-center flex-wrap gap-y-1"><span>Bank: {work.bank_details}</span><CopyButton value={work.bank_details} /></p>}
@@ -217,7 +221,7 @@ export default async function MosqueProfilePage({
       
         {Array.isArray(mosque.gallery_urls) && mosque.gallery_urls.length > 0 && (
           <section className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Gallery & Architectural Designs</h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-4" data-en="Gallery & Architectural Designs" data-bn="গ্যালারি ও স্থাপত্য নকশা">Gallery & Architectural Designs</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {mosque.gallery_urls.map((url: string, idx: number) => (
                 <a
