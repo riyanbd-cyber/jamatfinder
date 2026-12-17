@@ -206,102 +206,128 @@ export default function AdminProfilePage() {
     setSaving(false);
   }
 
-  if (loading) return <div className="p-8 text-center">Loading mosque profile...</div>;
+  const inputClass =
+    'mt-1 w-full rounded-lg border border-slate-300 bg-white p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600';
+  const labelClass = 'block text-sm font-medium text-slate-800';
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-8 text-slate-700 font-medium">
+        Loading mosque profile...
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 p-6">
       <div className="max-w-3xl mx-auto space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Manage Mosque Profile</h1>
-            <p className="text-sm text-slate-500">{mosque?.name || 'Not assigned'}</p>
+            <p className="text-sm font-medium text-emerald-700">{mosque?.name || 'Not assigned'}</p>
           </div>
-          <Link href="/admin" className="text-sm font-medium text-emerald-700 hover:underline">
+          <Link href="/admin" className="text-sm font-semibold text-emerald-700 hover:underline">
             ← Back to Jamat Timings
           </Link>
         </div>
 
-        {message && <div className="p-3 rounded-lg bg-emerald-50 text-emerald-800 text-sm">{message}</div>}
-        {errorMsg && <div className="p-3 rounded-lg bg-red-50 text-red-800 text-sm">{errorMsg}</div>}
+        {message && (
+          <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-medium">
+            {message}
+          </div>
+        )}
+        {errorMsg && (
+          <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-900 text-sm font-medium">
+            {errorMsg}
+          </div>
+        )}
 
         {mosque && (
           <>
             {/* 1. Profile & Media */}
-            <form onSubmit={handleSaveProfile} className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
-              <h2 className="text-lg font-semibold text-slate-900">1. Mosque Details & Photos</h2>
+            <form onSubmit={handleSaveProfile} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <h2 className="text-lg font-bold text-slate-900">1. Mosque Details & Photos</h2>
+
               <div>
-                <label className="block text-sm font-medium text-slate-700">Capacity (Musallis)</label>
+                <label className={labelClass}>Capacity (Musallis)</label>
                 <input
                   type="number"
                   value={capacity}
                   onChange={(e) => setCapacity(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm"
+                  className={inputClass}
                   placeholder="e.g. 1200"
                 />
               </div>
+
               <div>
-                <label className="block text-sm font-medium text-slate-700">Description / History</label>
+                <label className={labelClass}>Description / History</label>
                 <textarea
                   rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm"
-                  placeholder="Write about the mosque..."
+                  className={inputClass}
+                  placeholder="Write about the mosque's history, facilities, or community programs..."
                 />
               </div>
+
               <div>
-                <label className="block text-sm font-medium text-slate-700">Upload Cover Photo</label>
+                <label className={labelClass}>Upload Cover Photo</label>
                 {coverUrl && (
                   <img
                     src={coverUrl}
                     alt="Current Cover"
-                    className="mt-2 mb-2 h-40 w-full object-cover rounded-xl border border-slate-200"
+                    className="mt-2 mb-2 h-44 w-full object-cover rounded-xl border border-slate-200"
                   />
                 )}
                 <input
                   type="file"
                   accept="image/*"
                   onChange={(e) => handleFileUpload(e, 'cover')}
-                  className="mt-1 block w-full text-sm text-slate-600"
+                  className="mt-1 block w-full text-sm text-slate-700 file:mr-4 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-emerald-800 hover:file:bg-emerald-100"
                 />
               </div>
+
               <div>
-                <label className="block text-sm font-medium text-slate-700">Upload Gallery / Design Photo</label>
+                <label className={labelClass}>Upload Gallery / Design Photo</label>
                 <input
                   type="file"
                   accept="image/*"
                   onChange={(e) => handleFileUpload(e, 'gallery')}
-                  className="mt-1 block w-full text-sm text-slate-600"
+                  className="mt-1 block w-full text-sm text-slate-700 file:mr-4 file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-slate-800 hover:file:bg-slate-200"
                 />
               </div>
+
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl text-sm"
+                className="w-full bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-semibold py-2.5 rounded-xl text-sm transition"
               >
                 {saving ? 'Saving...' : 'Save Profile Details'}
               </button>
             </form>
 
             {/* 2. Staff Directory */}
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
-              <h2 className="text-lg font-semibold text-slate-900">2. Staff Directory (Imam / Khatib / Muazzin)</h2>
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <h2 className="text-lg font-bold text-slate-900">2. Staff Directory (Imam / Khatib / Muazzin)</h2>
 
               {staffList.length > 0 && (
                 <div className="space-y-2 border-b border-slate-100 pb-4">
                   {staffList.map((member) => (
-                    <div key={member.id} className="flex items-center justify-between bg-slate-50 p-3 rounded-xl">
+                    <div key={member.id} className="flex items-center justify-between bg-slate-50 border border-slate-200 p-3 rounded-xl">
                       <div>
                         <p className="text-sm font-semibold text-slate-900">
-                          {member.name} <span className="text-xs font-normal text-emerald-700">({member.role})</span>
+                          {member.name}{' '}
+                          <span className="ml-1 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">
+                            {member.role}
+                          </span>
                         </p>
-                        {member.phone && <p className="text-xs text-slate-500">{member.phone}</p>}
+                        {member.phone && <p className="text-xs text-slate-600 mt-0.5">{member.phone}</p>}
                       </div>
                       <button
                         type="button"
                         onClick={() => handleDeleteStaff(member.id)}
                         disabled={saving}
-                        className="text-xs font-medium text-red-600 hover:text-red-800"
+                        className="text-xs font-semibold text-red-600 hover:text-red-800"
                       >
                         Delete
                       </button>
@@ -310,45 +336,60 @@ export default function AdminProfilePage() {
                 </div>
               )}
 
-              <form onSubmit={handleAddStaff} className="space-y-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <form onSubmit={handleAddStaff} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className={labelClass}>Full Name</label>
+                    <input
+                      type="text"
+                      required
+                      value={staffName}
+                      onChange={(e) => setStaffName(e.target.value)}
+                      className={inputClass}
+                      placeholder="e.g. Maulana Abdul Karim"
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Role</label>
+                    <select
+                      value={staffRole}
+                      onChange={(e) => setStaffRole(e.target.value)}
+                      className={inputClass}
+                    >
+                      <option value="Imam">Imam</option>
+                      <option value="Khatib">Khatib</option>
+                      <option value="Muazzin">Muazzin</option>
+                      <option value="Committee">Committee</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className={labelClass}>Phone Number (Optional)</label>
                   <input
                     type="text"
-                    required
-                    value={staffName}
-                    onChange={(e) => setStaffName(e.target.value)}
-                    className="rounded-lg border border-slate-300 p-2 text-sm"
-                    placeholder="Full Name"
+                    value={staffPhone}
+                    onChange={(e) => setStaffPhone(e.target.value)}
+                    className={inputClass}
+                    placeholder="e.g. 017XXXXXXXX"
                   />
-                  <select
-                    value={staffRole}
-                    onChange={(e) => setStaffRole(e.target.value)}
-                    className="rounded-lg border border-slate-300 p-2 text-sm"
-                  >
-                    <option>Imam</option>
-                    <option>Khatib</option>
-                    <option>Muazzin</option>
-                    <option>Committee</option>
-                  </select>
                 </div>
-                <input
-                  type="text"
-                  value={staffPhone}
-                  onChange={(e) => setStaffPhone(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 p-2 text-sm"
-                  placeholder="Phone (optional)"
-                />
-                <textarea
-                  rows={2}
-                  value={staffBio}
-                  onChange={(e) => setStaffBio(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 p-2 text-sm"
-                  placeholder="Short bio (optional)"
-                />
+
+                <div>
+                  <label className={labelClass}>Short Bio (Optional)</label>
+                  <textarea
+                    rows={2}
+                    value={staffBio}
+                    onChange={(e) => setStaffBio(e.target.value)}
+                    className={inputClass}
+                    placeholder="Qualifications, years of service, etc."
+                  />
+                </div>
+
                 <button
                   type="submit"
                   disabled={saving}
-                  className="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm"
+                  className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-semibold py-2.5 rounded-xl text-sm transition"
                 >
                   Add Staff Member
                 </button>
@@ -356,24 +397,24 @@ export default function AdminProfilePage() {
             </div>
 
             {/* 3. Needed Works & Donations */}
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
-              <h2 className="text-lg font-semibold text-slate-900">3. Needed Works / Donation Campaigns</h2>
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <h2 className="text-lg font-bold text-slate-900">3. Needed Works / Donation Campaigns</h2>
 
               {worksList.length > 0 && (
                 <div className="space-y-2 border-b border-slate-100 pb-4">
                   {worksList.map((work) => (
-                    <div key={work.id} className="flex items-center justify-between bg-slate-50 p-3 rounded-xl">
+                    <div key={work.id} className="flex items-center justify-between bg-slate-50 border border-slate-200 p-3 rounded-xl">
                       <div>
                         <p className="text-sm font-semibold text-slate-900">{work.title}</p>
-                        <p className="text-xs text-slate-500">
-                          Raised: ৳{work.raised_amount || 0} / Goal: ৳{work.goal_amount || 0}
+                        <p className="text-xs text-slate-600 mt-0.5">
+                          Raised: ৳{Number(work.raised_amount || 0).toLocaleString()} / Goal: ৳{Number(work.goal_amount || 0).toLocaleString()}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleDeleteWork(work.id)}
                         disabled={saving}
-                        className="text-xs font-medium text-red-600 hover:text-red-800"
+                        className="text-xs font-semibold text-red-600 hover:text-red-800"
                       >
                         Delete
                       </button>
@@ -382,42 +423,57 @@ export default function AdminProfilePage() {
                 </div>
               )}
 
-              <form onSubmit={handleAddWork} className="space-y-3">
-                <input
-                  type="text"
-                  required
-                  value={workTitle}
-                  onChange={(e) => setWorkTitle(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 p-2 text-sm"
-                  placeholder="e.g. AC Repair or 2nd Floor Extension"
-                />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <form onSubmit={handleAddWork} className="space-y-4">
+                <div>
+                  <label className={labelClass}>Campaign / Work Title</label>
                   <input
-                    type="number"
-                    value={workGoal}
-                    onChange={(e) => setWorkGoal(e.target.value)}
-                    className="rounded-lg border border-slate-300 p-2 text-sm"
-                    placeholder="Goal Amount (BDT)"
-                  />
-                  <input
-                    type="number"
-                    value={workRaised}
-                    onChange={(e) => setWorkRaised(e.target.value)}
-                    className="rounded-lg border border-slate-300 p-2 text-sm"
-                    placeholder="Raised Amount (BDT)"
+                    type="text"
+                    required
+                    value={workTitle}
+                    onChange={(e) => setWorkTitle(e.target.value)}
+                    className={inputClass}
+                    placeholder="e.g. AC Repair or 2nd Floor Extension"
                   />
                 </div>
-                <textarea
-                  rows={2}
-                  value={workDetails}
-                  onChange={(e) => setWorkDetails(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 p-2 text-sm"
-                  placeholder="bKash / Nagad / Bank Account details"
-                />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className={labelClass}>Goal Amount (BDT)</label>
+                    <input
+                      type="number"
+                      value={workGoal}
+                      onChange={(e) => setWorkGoal(e.target.value)}
+                      className={inputClass}
+                      placeholder="e.g. 500000"
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Raised Amount (BDT)</label>
+                    <input
+                      type="number"
+                      value={workRaised}
+                      onChange={(e) => setWorkRaised(e.target.value)}
+                      className={inputClass}
+                      placeholder="e.g. 150000"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className={labelClass}>bKash / Nagad / Bank Account Details</label>
+                  <textarea
+                    rows={2}
+                    value={workDetails}
+                    onChange={(e) => setWorkDetails(e.target.value)}
+                    className={inputClass}
+                    placeholder="e.g. bKash Personal: 017XXXXXXXX | Bank: City Bank, A/C..."
+                  />
+                </div>
+
                 <button
                   type="submit"
                   disabled={saving}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm"
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold py-2.5 rounded-xl text-sm transition"
                 >
                   Add Donation Work
                 </button>
