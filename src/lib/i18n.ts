@@ -16,8 +16,6 @@ export const TRANSLATIONS: Array<{ en: string; bn: string }> = [
   { en: 'Dhaka', bn: 'ঢাকা' },
   { en: 'Masjid', bn: 'মসজিদ' },
   { en: 'Jame Masjid', bn: 'জামে মসজিদ' },
-  { en: 'AM', bn: 'পূর্বাহ্ণ' },
-  { en: 'PM', bn: 'অপরাহ্ণ' },
 
   // Homepage Header, Search & Cards
   { en: 'JamatFinder', bn: 'জামাতফাইন্ডার' },

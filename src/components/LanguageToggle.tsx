@@ -44,6 +44,19 @@ function mapText(value: string, lang: Lang): string {
 }
 
 export function applySiteLanguage(lang: Lang) {
+  if (typeof document !== "undefined" && document.body) {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n: Node | null = w.nextNode();
+    while (n) {
+      const p = n.parentElement;
+      if (p && !["SCRIPT", "STYLE", "TEXTAREA", "INPUT"].includes(p.tagName) && n.nodeValue) {
+        if (n.nodeValue.includes("পূর্বাহ্ণ") || n.nodeValue.includes("অপরাহ্ণ")) {
+          n.nodeValue = n.nodeValue.split("পূর্বাহ্ণ").join("AM").split("অপরাহ্ণ").join("PM");
+        }
+      }
+      n = w.nextNode();
+    }
+  }
   if (typeof document === 'undefined' || !document.body) return;
   document.documentElement.lang = lang;
 
