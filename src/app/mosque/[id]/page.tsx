@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import CopyButton from '@/components/CopyButton';
+import PrintPosterButton from '@/components/PrintPosterButton';
 import { createClient } from '@supabase/supabase-js';
 
 const supabase = createClient(
