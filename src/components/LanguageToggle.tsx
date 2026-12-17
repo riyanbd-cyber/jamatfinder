@@ -6,28 +6,53 @@ import { Lang, TRANSLATIONS } from '@/lib/i18n';
 const enToBn = new Map<string, string>(TRANSLATIONS.map((t) => [t.en.trim(), t.bn]));
 const bnToEn = new Map<string, string>(TRANSLATIONS.map((t) => [t.bn.trim(), t.en]));
 
+function mapText(value: string, lang: Lang): string {
+  const trimmed = value.trim();
+  if (!trimmed) return value;
+  if (lang === 'bn' && enToBn.has(trimmed)) {
+    return value.replace(trimmed, enToBn.get(trimmed)!);
+  }
+  if (lang === 'en' && bnToEn.has(trimmed)) {
+    return value.replace(trimmed, bnToEn.get(trimmed)!);
+  }
+  return value;
+}
+
 export function applySiteLanguage(lang: Lang) {
-  if (typeof document === 'undefined') return;
+  if (typeof document === 'undefined' || !document.body) return;
   document.documentElement.lang = lang;
 
+  // 1. Translate all visible text nodes
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let node: Node | null = walker.nextNode();
 
   while (node) {
     const parent = node.parentElement;
     if (parent && !['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT'].includes(parent.tagName)) {
-      const current = node.nodeValue || '';
-      const trimmed = current.trim();
-      if (trimmed) {
-        if (lang === 'bn' && enToBn.has(trimmed)) {
-          node.nodeValue = current.replace(trimmed, enToBn.get(trimmed)!);
-        } else if (lang === 'en' && bnToEn.has(trimmed)) {
-          node.nodeValue = current.replace(trimmed, bnToEn.get(trimmed)!);
+      if (node.nodeValue) {
+        const nextVal = mapText(node.nodeValue, lang);
+        if (nextVal !== node.nodeValue) {
+          node.nodeValue = nextVal;
         }
       }
     }
     node = walker.nextNode();
   }
+
+  // 2. Translate input/textarea placeholders and option labels
+  document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[placeholder], textarea[placeholder]').forEach((el) => {
+    const nextPlaceholder = mapText(el.placeholder, lang);
+    if (nextPlaceholder !== el.placeholder) {
+      el.placeholder = nextPlaceholder;
+    }
+  });
+
+  document.querySelectorAll<HTMLOptionElement>('option').forEach((opt) => {
+    const nextLabel = mapText(opt.textContent || '', lang);
+    if (nextLabel !== opt.textContent) {
+      opt.textContent = nextLabel;
+    }
+  });
 }
 
 export default function LanguageToggle({ variant = 'dark' }: { variant?: 'dark' | 'light' }) {

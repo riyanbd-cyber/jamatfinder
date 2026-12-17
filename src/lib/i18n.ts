@@ -1,6 +1,21 @@
 export type Lang = 'en' | 'bn';
 
 export const TRANSLATIONS: Array<{ en: string; bn: string }> = [
+  // Homepage Header, Search & Cards
+  { en: 'JamatFinder', bn: 'জামাতফাইন্ডার' },
+  { en: 'Live Mosque Jamat Timings & Locator • Dhanmondi, Dhaka', bn: 'লাইভ মসজিদ জামাতের সময়সূচি ও লোকেটার • ধানমন্ডি, ঢাকা' },
+  { en: 'Dhaka Pilot', bn: 'ঢাকা পাইলট' },
+  { en: 'Search mosque name or road (e.g., Baitul Aman, Road 7)...', bn: 'মসজিদের নাম বা রোড খুঁজুন (যেমন: বাইতুল আমান, রোড ৭)...' },
+  { en: 'Search mosque name or road...', bn: 'মসজিদের নাম বা রোড খুঁজুন...' },
+  { en: 'Nearest Mosque', bn: 'নিকটতম মসজিদ' },
+  { en: 'Directions →', bn: 'দিকনির্দেশনা →' },
+  { en: 'Directions', bn: 'দিকনির্দেশনা' },
+  { en: 'AC', bn: 'এসি' },
+  { en: "Women's Space", bn: 'মহিলাদের নামাজের জায়গা' },
+  { en: 'Wudu Facility', bn: 'ওযুর ব্যবস্থা' },
+  { en: 'Parking', bn: 'পার্কিং' },
+  { en: 'Verified Schedule', bn: 'যাচাইকৃত সময়সূচি' },
+
   // Navigation & Common
   { en: 'Back to all mosques', bn: 'সব মসজিদে ফিরে যান' },
   { en: 'Back to JamatFinder', bn: 'জামাতফাইন্ডারে ফিরে যান' },
@@ -8,6 +23,7 @@ export const TRANSLATIONS: Array<{ en: string; bn: string }> = [
   { en: 'Manage Profile, Photos, Staff & Donations →', bn: 'প্রোফাইল, ছবি, স্টাফ ও অনুদান পরিচালনা →' },
   { en: 'Manage Mosque Profile', bn: 'মসজিদ প্রোফাইল পরিচালনা' },
   { en: 'Loading mosque profile...', bn: 'মসজিদের প্রোফাইল লোড হচ্ছে...' },
+  { en: 'Saving...', bn: 'সংরক্ষণ হচ্ছে...' },
 
   // Mosque Public Page (/mosque/[id])
   { en: 'Mosque Announcement', bn: 'মসজিদের ঘোষণা' },
@@ -42,6 +58,10 @@ export const TRANSLATIONS: Array<{ en: string; bn: string }> = [
   { en: '2. Staff Directory (Imam / Khatib / Muazzin)', bn: '২. স্টাফ তালিকা (ইমাম / খতিব / মুয়াজ্জিন)' },
   { en: 'Full Name', bn: 'পূর্ণ নাম' },
   { en: 'Role', bn: 'পদবি' },
+  { en: 'Imam', bn: 'ইমাম' },
+  { en: 'Khatib', bn: 'খতিব' },
+  { en: 'Muazzin', bn: 'মুয়াজ্জিন' },
+  { en: 'Committee', bn: 'কমিটি' },
   { en: 'Phone Number (Optional)', bn: 'ফোন নম্বর (ঐচ্ছিক)' },
   { en: 'Short Bio (Optional)', bn: 'সংক্ষিপ্ত পরিচিতি (ঐচ্ছিক)' },
   { en: 'Add Staff Member', bn: 'স্টাফ যুক্ত করুন' },
