@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import LanguageToggle from '@/components/LanguageToggle';
 import { useEffect, useState } from 'react';
+import AreaFilterBar from '@/components/AreaFilterBar';
 import { supabase } from '@/lib/supabase';
 import { MapPin, Search, Navigation, Wind, Users, CheckCircle2 } from 'lucide-react';
 
@@ -53,6 +54,7 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState('');
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
+  const [selectedArea, setSelectedArea] = useState('All Areas');
 
   useEffect(() => {
     async function fetchMosques() {
@@ -91,24 +93,45 @@ export default function Home() {
   };
 
   const processedMosques = mosques
-    .map((m) => ({
+    .map((m: any) => ({
       ...m,
       distanceKm: userCoords
         ? getDistanceKm(userCoords.lat, userCoords.lng, m.latitude, m.longitude)
         : undefined,
     }))
-    .filter(
-      (m) =>
-        m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        m.address.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        m.area.toLowerCase().includes(searchQuery.toLowerCase())
-    )
-    .sort((a, b) => {
+    .filter((m: any) => {
+      const q = searchQuery.toLowerCase();
+      const matchesSearch =
+        !q ||
+        (m.name && m.name.toLowerCase().includes(q)) ||
+        (m.address && m.address.toLowerCase().includes(q)) ||
+        (m.area && m.area.toLowerCase().includes(q));
+      const matchesArea = selectedArea === 'All Areas' || m.area === selectedArea;
+      return matchesSearch && matchesArea;
+    })
+    .sort((a: any, b: any) => {
       if (a.distanceKm !== undefined && b.distanceKm !== undefined) {
         return a.distanceKm - b.distanceKm;
       }
       return 0;
     });
+  const availableAreas = Array.from(
+    new Set(mosques.map((m: any) => m.area).filter(Boolean))
+  ).sort() as string[];
+
+  const handleSelectArea = (area: string) => {
+    setSelectedArea(area);
+    if (!userCoords && typeof navigator !== 'undefined' && navigator.geolocation) {
+      setLocating(true);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setUserCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+          setLocating(false);
+        },
+        () => setLocating(false)
+      );
+    }
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -151,7 +174,14 @@ export default function Home() {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 py-6">
-        {loading ? (
+      <AreaFilterBar
+        areas={availableAreas}
+        selectedArea={selectedArea}
+        onSelectArea={handleSelectArea}
+        hasLocation={!!userCoords}
+        onRequestLocation={() => handleSelectArea(selectedArea)}
+      />
+{loading ? (
           <div className="text-center py-12 text-slate-500">Loading Dhanmondi mosques...</div>
         ) : processedMosques.length === 0 ? (
           <div className="text-center py-12 bg-white rounded-2xl border border-slate-200">
@@ -159,7 +189,7 @@ export default function Home() {
           </div>
         ) : (
           <div className="space-y-4">
-            {processedMosques.map((mosque) => (
+{processedMosques.map((mosque) => (
               <div
                 key={mosque.id}
                 className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 hover:border-emerald-300 transition"

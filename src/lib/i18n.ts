@@ -107,4 +107,8 @@ export const TRANSLATIONS: Array<{ en: string; bn: string }> = [
   { en: "Jamat Timings", bn: "জামাতের সময়সূচি" },
   { en: "Updated successfully.", bn: "সফলভাবে আপডেট করা হয়েছে।" },
   { en: "Saved successfully.", bn: "সফলভাবে সংরক্ষণ করা হয়েছে।" },
+  { en: "Browse by Area", bn: "এলাকা অনুযায়ী খুঁজুন" },
+  { en: "All Areas", bn: "সব এলাকা" },
+  { en: "Enable GPS to sort by distance", bn: "দূরত্ব অনুযায়ী সাজাতে জিপিএস চালু করুন" },
+  { en: "away", bn: "দূরে" },
 ];
