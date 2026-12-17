@@ -47,6 +47,7 @@ export const TRANSLATIONS: Array<{ en: string; bn: string }> = [
   { en: 'Share This Mosque', bn: 'এই মসজিদটি শেয়ার করুন' },
   { en: 'Print a clean QR code poster for the mosque notice board so musallis can scan for live Jamat times.', bn: 'মসজিদের নোটিশ বোর্ডের জন্য একটি পরিচ্ছন্ন কিউআর কোড পোস্টার প্রিন্ট করুন যাতে মুসল্লিরা লাইভ জামাতের সময় স্ক্যান করে দেখতে পারেন।' },
   { en: 'Print Notice-Board QR Poster', bn: 'নোটিশ বোর্ডের কিউআর পোস্টার প্রিন্ট করুন' },
+  { en: 'Share on WhatsApp', bn: 'হোয়াটসঅ্যাপে শেয়ার করুন' },
   { en: 'Imam, Muazzin & Staff', bn: 'ইমাম, মুয়াজ্জিন ও স্টাফ' },
   { en: 'No staff profiles added yet.', bn: 'এখনও কোনো স্টাফ প্রোফাইল যোগ করা হয়নি।' },
   { en: 'Needed Works & Donations', bn: 'প্রয়োজনীয় কাজ ও অনুদান' },
