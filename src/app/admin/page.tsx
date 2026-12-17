@@ -132,6 +132,7 @@ export default function AdminPortal() {
         {loading ? (
           <div className="text-center py-12 text-slate-500">Checking credentials...</div>
         ) : !user ? (
+          
           <form
             onSubmit={handleLogin}
             className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4"

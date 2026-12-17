@@ -16,6 +16,10 @@ export default function AdminProfilePage() {
   const [description, setDescription] = useState('');
   const [coverUrl, setCoverUrl] = useState('');
 
+  // Lists
+  const [staffList, setStaffList] = useState<any[]>([]);
+  const [worksList, setWorksList] = useState<any[]>([]);
+
   // Staff fields
   const [staffName, setStaffName] = useState('');
   const [staffRole, setStaffRole] = useState('Imam');
@@ -54,8 +58,18 @@ export default function AdminProfilePage() {
       setCapacity(data.capacity?.toString() || '');
       setDescription(data.description || '');
       setCoverUrl(data.cover_image_url || '');
+      await loadLists(data.id);
     }
     setLoading(false);
+  }
+
+  async function loadLists(mosqueId: string) {
+    const [staffRes, worksRes] = await Promise.all([
+      supabase.from('mosque_staff').select('*').eq('mosque_id', mosqueId).order('created_at'),
+      supabase.from('mosque_works').select('*').eq('mosque_id', mosqueId).order('created_at', { ascending: false }),
+    ]);
+    setStaffList(staffRes.data || []);
+    setWorksList(worksRes.data || []);
   }
 
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>, folder: string) {
@@ -136,6 +150,19 @@ export default function AdminProfilePage() {
       setStaffName('');
       setStaffPhone('');
       setStaffBio('');
+      await loadLists(mosque.id);
+    }
+    setSaving(false);
+  }
+
+  async function handleDeleteStaff(id: string) {
+    if (!mosque) return;
+    setSaving(true);
+    const { error } = await supabase.from('mosque_staff').delete().eq('id', id);
+    if (error) setErrorMsg(error.message);
+    else {
+      setMessage('Staff member removed.');
+      await loadLists(mosque.id);
     }
     setSaving(false);
   }
@@ -162,6 +189,19 @@ export default function AdminProfilePage() {
       setWorkGoal('');
       setWorkRaised('');
       setWorkDetails('');
+      await loadLists(mosque.id);
+    }
+    setSaving(false);
+  }
+
+  async function handleDeleteWork(id: string) {
+    if (!mosque) return;
+    setSaving(true);
+    const { error } = await supabase.from('mosque_works').delete().eq('id', id);
+    if (error) setErrorMsg(error.message);
+    else {
+      setMessage('Donation work removed.');
+      await loadLists(mosque.id);
     }
     setSaving(false);
   }
@@ -211,6 +251,13 @@ export default function AdminProfilePage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700">Upload Cover Photo</label>
+                {coverUrl && (
+                  <img
+                    src={coverUrl}
+                    alt="Current Cover"
+                    className="mt-2 mb-2 h-40 w-full object-cover rounded-xl border border-slate-200"
+                  />
+                )}
                 <input
                   type="file"
                   accept="image/*"
@@ -237,93 +284,145 @@ export default function AdminProfilePage() {
             </form>
 
             {/* 2. Staff Directory */}
-            <form onSubmit={handleAddStaff} className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
-              <h2 className="text-lg font-semibold text-slate-900">2. Add Staff (Imam / Khatib / Muazzin)</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
+              <h2 className="text-lg font-semibold text-slate-900">2. Staff Directory (Imam / Khatib / Muazzin)</h2>
+
+              {staffList.length > 0 && (
+                <div className="space-y-2 border-b border-slate-100 pb-4">
+                  {staffList.map((member) => (
+                    <div key={member.id} className="flex items-center justify-between bg-slate-50 p-3 rounded-xl">
+                      <div>
+                        <p className="text-sm font-semibold text-slate-900">
+                          {member.name} <span className="text-xs font-normal text-emerald-700">({member.role})</span>
+                        </p>
+                        {member.phone && <p className="text-xs text-slate-500">{member.phone}</p>}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteStaff(member.id)}
+                        disabled={saving}
+                        className="text-xs font-medium text-red-600 hover:text-red-800"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <form onSubmit={handleAddStaff} className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    required
+                    value={staffName}
+                    onChange={(e) => setStaffName(e.target.value)}
+                    className="rounded-lg border border-slate-300 p-2 text-sm"
+                    placeholder="Full Name"
+                  />
+                  <select
+                    value={staffRole}
+                    onChange={(e) => setStaffRole(e.target.value)}
+                    className="rounded-lg border border-slate-300 p-2 text-sm"
+                  >
+                    <option>Imam</option>
+                    <option>Khatib</option>
+                    <option>Muazzin</option>
+                    <option>Committee</option>
+                  </select>
+                </div>
+                <input
+                  type="text"
+                  value={staffPhone}
+                  onChange={(e) => setStaffPhone(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 p-2 text-sm"
+                  placeholder="Phone (optional)"
+                />
+                <textarea
+                  rows={2}
+                  value={staffBio}
+                  onChange={(e) => setStaffBio(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 p-2 text-sm"
+                  placeholder="Short bio (optional)"
+                />
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm"
+                >
+                  Add Staff Member
+                </button>
+              </form>
+            </div>
+
+            {/* 3. Needed Works & Donations */}
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
+              <h2 className="text-lg font-semibold text-slate-900">3. Needed Works / Donation Campaigns</h2>
+
+              {worksList.length > 0 && (
+                <div className="space-y-2 border-b border-slate-100 pb-4">
+                  {worksList.map((work) => (
+                    <div key={work.id} className="flex items-center justify-between bg-slate-50 p-3 rounded-xl">
+                      <div>
+                        <p className="text-sm font-semibold text-slate-900">{work.title}</p>
+                        <p className="text-xs text-slate-500">
+                          Raised: ৳{work.raised_amount || 0} / Goal: ৳{work.goal_amount || 0}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteWork(work.id)}
+                        disabled={saving}
+                        className="text-xs font-medium text-red-600 hover:text-red-800"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <form onSubmit={handleAddWork} className="space-y-3">
                 <input
                   type="text"
                   required
-                  value={staffName}
-                  onChange={(e) => setStaffName(e.target.value)}
-                  className="rounded-lg border border-slate-300 p-2 text-sm"
-                  placeholder="Full Name"
+                  value={workTitle}
+                  onChange={(e) => setWorkTitle(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 p-2 text-sm"
+                  placeholder="e.g. AC Repair or 2nd Floor Extension"
                 />
-                <select
-                  value={staffRole}
-                  onChange={(e) => setStaffRole(e.target.value)}
-                  className="rounded-lg border border-slate-300 p-2 text-sm"
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    type="number"
+                    value={workGoal}
+                    onChange={(e) => setWorkGoal(e.target.value)}
+                    className="rounded-lg border border-slate-300 p-2 text-sm"
+                    placeholder="Goal Amount (BDT)"
+                  />
+                  <input
+                    type="number"
+                    value={workRaised}
+                    onChange={(e) => setWorkRaised(e.target.value)}
+                    className="rounded-lg border border-slate-300 p-2 text-sm"
+                    placeholder="Raised Amount (BDT)"
+                  />
+                </div>
+                <textarea
+                  rows={2}
+                  value={workDetails}
+                  onChange={(e) => setWorkDetails(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 p-2 text-sm"
+                  placeholder="bKash / Nagad / Bank Account details"
+                />
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm"
                 >
-                  <option>Imam</option>
-                  <option>Khatib</option>
-                  <option>Muazzin</option>
-                  <option>Committee</option>
-                </select>
-              </div>
-              <input
-                type="text"
-                value={staffPhone}
-                onChange={(e) => setStaffPhone(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 p-2 text-sm"
-                placeholder="Phone (optional)"
-              />
-              <textarea
-                rows={2}
-                value={staffBio}
-                onChange={(e) => setStaffBio(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 p-2 text-sm"
-                placeholder="Short bio (optional)"
-              />
-              <button
-                type="submit"
-                disabled={saving}
-                className="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm"
-              >
-                Add Staff Member
-              </button>
-            </form>
-
-            {/* 3. Needed Works & Donations */}
-            <form onSubmit={handleAddWork} className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
-              <h2 className="text-lg font-semibold text-slate-900">3. Add Needed Work / Donation Campaign</h2>
-              <input
-                type="text"
-                required
-                value={workTitle}
-                onChange={(e) => setWorkTitle(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 p-2 text-sm"
-                placeholder="e.g. AC Repair or 2nd Floor Extension"
-              />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input
-                  type="number"
-                  value={workGoal}
-                  onChange={(e) => setWorkGoal(e.target.value)}
-                  className="rounded-lg border border-slate-300 p-2 text-sm"
-                  placeholder="Goal Amount (BDT)"
-                />
-                <input
-                  type="number"
-                  value={workRaised}
-                  onChange={(e) => setWorkRaised(e.target.value)}
-                  className="rounded-lg border border-slate-300 p-2 text-sm"
-                  placeholder="Raised Amount (BDT)"
-                />
-              </div>
-              <textarea
-                rows={2}
-                value={workDetails}
-                onChange={(e) => setWorkDetails(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 p-2 text-sm"
-                placeholder="bKash / Nagad / Bank Account details"
-              />
-              <button
-                type="submit"
-                disabled={saving}
-                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm"
-              >
-                Add Donation Work
-              </button>
-            </form>
+                  Add Donation Work
+                </button>
+              </form>
+            </div>
           </>
         )}
       </div>
