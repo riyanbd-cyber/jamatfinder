@@ -1,4 +1,5 @@
 'use client';
+import { AREA_MOSQUES } from '@/data/areaMosquesSeed';
 import Link from 'next/link';
 import LanguageToggle from '@/components/LanguageToggle';
 import { useEffect, useState } from 'react';
@@ -48,6 +49,8 @@ function getDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
   return R * c;
 }
 
+const NEW_AREA_ORDER=['Bashundhara R/A','Banani','Badda / Rampura','Maniknagar / Jatrabari'];function sortAreasNewFirst(a){return [...a].sort((x,y)=>{const ix=NEW_AREA_ORDER.indexOf(x),iy=NEW_AREA_ORDER.indexOf(y);if(ix>=0&&iy>=0)return ix-iy;if(ix>=0)return -1;if(iy>=0)return 1;return x.localeCompare(y);});}function mergeSeedMosques(db){const seen=new Set(db.map(m=>m.area.toLowerCase()+'::'+m.name.trim().toLowerCase()));const out=[];for(const area of sortAreasNewFirst(Object.keys(AREA_MOSQUES))){for(const name of AREA_MOSQUES[area]||[]){const k=area.toLowerCase()+'::'+name.trim().toLowerCase();if(seen.has(k)===false){seen.add(k);out.push({id:'seed-'+area+'-'+name,name,area,address:area,latitude:0,longitude:0,fajr_jamat:'',dhuhr_jamat:'',asr_jamat:'',maghrib_jamat:'',isha_jamat:'',jummah_jamat:'',has_ac:false,has_women_space:false,updated_at:''});}}}return [...db,...out];}
+
 export default function Home() {
   const [mosques, setMosques] = useState<Mosque[]>([]);
   const [loading, setLoading] = useState(true);
@@ -64,7 +67,7 @@ export default function Home() {
         .order('name', { ascending: true });
 
       if (!error && data) {
-        setMosques(data);
+        setMosques(mergeSeedMosques(data));
       }
       setLoading(false);
     }
