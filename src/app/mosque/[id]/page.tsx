@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import CopyButton from '@/components/CopyButton';
 import { createClient } from '@supabase/supabase-js';
 
 const supabase = createClient(
@@ -201,9 +202,9 @@ export default async function MosqueProfilePage({
                     {(work.bkash_number || work.nagad_number || work.bank_details) && (
                       <div className="mt-3 pt-3 border-t border-amber-200 text-xs text-gray-700 space-y-1">
                         <p className="font-semibold text-gray-900">How to donate:</p>
-                        {work.bkash_number && <p>bKash: <span className="font-mono font-medium">{work.bkash_number}</span></p>}
-                        {work.nagad_number && <p>Nagad: <span className="font-mono font-medium">{work.nagad_number}</span></p>}
-                        {work.bank_details && <p>Bank: {work.bank_details}</p>}
+                        {work.bkash_number && <p className="flex items-center flex-wrap gap-y-1"><span>bKash: <span className="font-mono font-medium">{work.bkash_number}</span></span><CopyButton value={work.bkash_number} /></p>}
+                        {work.nagad_number && <p className="flex items-center flex-wrap gap-y-1"><span>Nagad: <span className="font-mono font-medium">{work.nagad_number}</span></span><CopyButton value={work.nagad_number} /></p>}
+                        {work.bank_details && <p className="flex items-center flex-wrap gap-y-1"><span>Bank: {work.bank_details}</span><CopyButton value={work.bank_details} /></p>}
                       </div>
                     )}
                   </div>
