@@ -53,6 +53,21 @@ function getDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
 
 const NEW_AREA_ORDER=['Bashundhara R/A','Banani','Badda / Rampura','Maniknagar / Jatrabari'];function sortAreasNewFirst(a: string[]){return [...a].sort((x,y)=>{const ix=NEW_AREA_ORDER.indexOf(x),iy=NEW_AREA_ORDER.indexOf(y);if(ix>=0&&iy>=0)return ix-iy;if(ix>=0)return -1;if(iy>=0)return 1;return x.localeCompare(y);});}function mergeSeedMosques(db: Mosque[]){const seen=new Set(db.map((m: Mosque)=>m.area.toLowerCase()+'::'+m.name.trim().toLowerCase()));const out=[];for(const area of sortAreasNewFirst(Object.keys(AREA_MOSQUES))){for(const name of AREA_MOSQUES[area]||[]){const k=area.toLowerCase()+'::'+name.trim().toLowerCase();if(seen.has(k)===false){seen.add(k);out.push({id:'seed-'+area+'-'+name,name,area,address:area,latitude:0,longitude:0,fajr_jamat:'',dhuhr_jamat:'',asr_jamat:'',maghrib_jamat:'',isha_jamat:'',jummah_jamat:'',has_ac:false,has_women_space:false,has_elevator:false,has_washroom:false,updated_at:''});}}}return [...db,...out];}
 
+const FULL_FACILITY_MOSQUES = ['gulshan society jame masjid'];
+
+function applyKnownAmenities(m: Mosque): Mosque {
+  if (FULL_FACILITY_MOSQUES.includes(m.name.trim().toLowerCase())) {
+    return {
+      ...m,
+      has_ac: true,
+      has_women_space: true,
+      has_elevator: true,
+      has_washroom: true,
+    };
+  }
+  return m;
+}
+
 export default function Home() {
   const [mosques, setMosques] = useState<Mosque[]>([]);
   const [loading, setLoading] = useState(true);
