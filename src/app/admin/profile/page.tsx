@@ -15,6 +15,9 @@ export default function AdminProfilePage() {
   const [capacity, setCapacity] = useState('');
   const [description, setDescription] = useState('');
   const [coverUrl, setCoverUrl] = useState('');
+  const [announcementTitle, setAnnouncementTitle] = useState('');
+  const [announcementBody, setAnnouncementBody] = useState('');
+  const [announcementActive, setAnnouncementActive] = useState(false);
   const [galleryUrls, setGalleryUrls] = useState<string[]>([]);
 
   // Lists
@@ -59,6 +62,9 @@ export default function AdminProfilePage() {
       setCapacity(data.capacity?.toString() || '');
       setDescription(data.description || '');
       setCoverUrl(data.cover_image_url || '');
+      setAnnouncementTitle(data.announcement_title || '');
+      setAnnouncementBody(data.announcement_body || '');
+      setAnnouncementActive(Boolean(data.announcement_active));
       setGalleryUrls(Array.isArray(data.gallery_urls) ? data.gallery_urls : []);
       await loadLists(data.id);
     }
@@ -126,6 +132,9 @@ export default function AdminProfilePage() {
         capacity: capacity ? Number(capacity) : null,
         description,
         cover_image_url: coverUrl || null,
+        announcement_title: announcementTitle || null,
+        announcement_body: announcementBody || null,
+        announcement_active: announcementActive,
       })
       .eq('id', mosque.id);
 
