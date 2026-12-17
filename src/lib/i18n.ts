@@ -111,4 +111,12 @@ export const TRANSLATIONS: Array<{ en: string; bn: string }> = [
   { en: "All Areas", bn: "সব এলাকা" },
   { en: "Enable GPS to sort by distance", bn: "দূরত্ব অনুযায়ী সাজাতে জিপিএস চালু করুন" },
   { en: "away", bn: "দূরে" },
+  { en: "Gulshan", bn: "গুলশান" },
+  { en: "Kakrail", bn: "কাকরাইল" },
+  { en: "Mirpur", bn: "মিরপুর" },
+  { en: "Mohammadpur", bn: "মোহাম্মদপুর" },
+  { en: "Old Dhaka", bn: "পুরান ঢাকা" },
+  { en: "Paltan", bn: "পল্টন" },
+  { en: "Shahbagh", bn: "শাহবাগ" },
+  { en: "Uttara", bn: "উত্তরা" },
 ];
