@@ -12,9 +12,9 @@ export const instant = false;
 export default async function MosqueProfilePage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const { id } = params;
+  const { id } = await params;
 
   const [mosqueRes, staffRes, worksRes] = await Promise.all([
     supabase.from('mosques').select('*').eq('id', id).single(),
