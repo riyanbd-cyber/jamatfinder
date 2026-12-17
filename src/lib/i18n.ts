@@ -1,6 +1,24 @@
 export type Lang = 'en' | 'bn';
 
 export const TRANSLATIONS: Array<{ en: string; bn: string }> = [
+  // Mosque Names & Addresses
+  { en: 'Baitul Aman Jame Masjid', bn: 'বাইতুল আমান জামে মসজিদ' },
+  { en: 'Road 7, Dhanmondi, Dhaka 1205', bn: 'রোড ৭, ধানমন্ডি, ঢাকা ১২০৫' },
+  { en: 'Sobhanbagh Jame Masjid', bn: 'সোবহানবাগ জামে মসজিদ' },
+  { en: 'Mirpur Road, Sobhanbagh, Dhanmondi, Dhaka 1207', bn: 'মিরপুর রোড, সোবহানবাগ, ধানমন্ডি, ঢাকা ১২০৭' },
+  { en: 'Taqwa Masjid Dhanmondi', bn: 'তাকওয়া মসজিদ ধানমন্ডি' },
+  { en: 'Road 12/A, Dhanmondi, Dhaka 1209', bn: 'রোড ১২/এ, ধানমন্ডি, ঢাকা ১২০৯' },
+
+  // Common Location & Time Terms
+  { en: 'Dhanmondi', bn: 'ধানমন্ডি' },
+  { en: 'Sobhanbagh', bn: 'সোবহানবাগ' },
+  { en: 'Mirpur Road', bn: 'মিরপুর রোড' },
+  { en: 'Dhaka', bn: 'ঢাকা' },
+  { en: 'Masjid', bn: 'মসজিদ' },
+  { en: 'Jame Masjid', bn: 'জামে মসজিদ' },
+  { en: 'AM', bn: 'পূর্বাহ্ণ' },
+  { en: 'PM', bn: 'অপরাহ্ণ' },
+
   // Homepage Header, Search & Cards
   { en: 'JamatFinder', bn: 'জামাতফাইন্ডার' },
   { en: 'Live Mosque Jamat Timings & Locator • Dhanmondi, Dhaka', bn: 'লাইভ মসজিদ জামাতের সময়সূচি ও লোকেটার • ধানমন্ডি, ঢাকা' },

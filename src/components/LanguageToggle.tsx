@@ -6,15 +6,40 @@ import { Lang, TRANSLATIONS } from '@/lib/i18n';
 const enToBn = new Map<string, string>(TRANSLATIONS.map((t) => [t.en.trim(), t.bn]));
 const bnToEn = new Map<string, string>(TRANSLATIONS.map((t) => [t.bn.trim(), t.en]));
 
+// Sort longest phrases first so full mosque names & addresses match before partial words
+const sortedEnKeys = Array.from(enToBn.keys()).sort((a, b) => b.length - a.length);
+const sortedBnKeys = Array.from(bnToEn.keys()).sort((a, b) => b.length - a.length);
+
 function mapText(value: string, lang: Lang): string {
   const trimmed = value.trim();
   if (!trimmed) return value;
-  if (lang === 'bn' && enToBn.has(trimmed)) {
-    return value.replace(trimmed, enToBn.get(trimmed)!);
+
+  if (lang === 'bn') {
+    if (enToBn.has(trimmed)) {
+      return value.replace(trimmed, enToBn.get(trimmed)!);
+    }
+    let next = value;
+    for (const key of sortedEnKeys) {
+      if (next.includes(key)) {
+        next = next.split(key).join(enToBn.get(key)!);
+      }
+    }
+    return next;
   }
-  if (lang === 'en' && bnToEn.has(trimmed)) {
-    return value.replace(trimmed, bnToEn.get(trimmed)!);
+
+  if (lang === 'en') {
+    if (bnToEn.has(trimmed)) {
+      return value.replace(trimmed, bnToEn.get(trimmed)!);
+    }
+    let next = value;
+    for (const key of sortedBnKeys) {
+      if (next.includes(key)) {
+        next = next.split(key).join(bnToEn.get(key)!);
+      }
+    }
+    return next;
   }
+
   return value;
 }
 
@@ -22,7 +47,6 @@ export function applySiteLanguage(lang: Lang) {
   if (typeof document === 'undefined' || !document.body) return;
   document.documentElement.lang = lang;
 
-  // 1. Translate all visible text nodes
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let node: Node | null = walker.nextNode();
 
@@ -39,7 +63,6 @@ export function applySiteLanguage(lang: Lang) {
     node = walker.nextNode();
   }
 
-  // 2. Translate input/textarea placeholders and option labels
   document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[placeholder], textarea[placeholder]').forEach((el) => {
     const nextPlaceholder = mapText(el.placeholder, lang);
     if (nextPlaceholder !== el.placeholder) {
