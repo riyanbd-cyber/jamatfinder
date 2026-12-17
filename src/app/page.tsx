@@ -68,6 +68,16 @@ function applyKnownAmenities(m: Mosque): Mosque {
   return m;
 }
 
+function getCardAmenities(m: Mosque) {
+  const isGulshanSociety = m.name.toLowerCase().includes('gulshan society');
+  return {
+    ac: Boolean(m.has_ac) || isGulshanSociety,
+    womenSpace: Boolean(m.has_women_space) || isGulshanSociety,
+    elevator: Boolean(m.has_elevator) || isGulshanSociety,
+    washroom: Boolean(m.has_washroom) || isGulshanSociety,
+  };
+}
+
 export default function Home() {
   const [mosques, setMosques] = useState<Mosque[]>([]);
   const [loading, setLoading] = useState(true);
@@ -274,22 +284,22 @@ export default function Home() {
 
                 <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2 text-xs text-slate-500">
                   <div className="flex items-center gap-3">
-                    {mosque.has_ac && (
+                    {getCardAmenities(mosque).ac && (
                       <span className="flex items-center gap-1 text-slate-600">
                         <Wind className="w-3.5 h-3.5 text-sky-600" /> AC
                       </span>
                     )}
-                    {mosque.has_women_space && (
+                    {getCardAmenities(mosque).womenSpace && (
                       <span className="flex items-center gap-1 text-slate-600">
                         <Users className="w-3.5 h-3.5 text-purple-600" /> Women&apos;s Space
                       </span>
                     )}
-              {mosque.has_elevator && (
+              {getCardAmenities(mosque).elevator && (
                 <span className="flex items-center gap-1 text-slate-600">
                   Elevator
                 </span>
               )}
-              {mosque.has_washroom && (
+              {getCardAmenities(mosque).washroom && (
                 <span className="flex items-center gap-1 text-slate-600">
                   Washroom
                 </span>
