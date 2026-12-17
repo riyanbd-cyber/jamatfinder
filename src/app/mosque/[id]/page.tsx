@@ -118,9 +118,9 @@ export default async function MosqueProfilePage({
 
         {/* Staff Directory */}
         <section className="bg-white p-5 rounded-2xl shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Imam, Muazzin & Staff</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-4" data-en="Imam, Muazzin & Staff" data-bn="ইমাম, মুয়াজ্জিন ও স্টাফ">Imam, Muazzin & Staff</h2>
           {staff.length === 0 ? (
-            <p className="text-sm text-gray-500">No staff profiles added yet.</p>
+            <p className="text-sm text-gray-500" data-en="No staff profiles added yet." data-bn="এখনও কোনো স্টাফ প্রোফাইল যোগ করা হয়নি।">No staff profiles added yet.</p>
           ) : (
             <div className="grid sm:grid-cols-2 gap-4">
               {staff.map((person: any) => (
@@ -159,7 +159,7 @@ export default async function MosqueProfilePage({
             Needed Works & Donations
           </h2>
           {works.length === 0 ? (
-            <p className="text-sm text-gray-500">No active renovation or donation requests right now.</p>
+            <p className="text-sm text-gray-500" data-en="No active renovation or donation requests right now." data-bn="এই মুহূর্তে কোনো সংস্কার বা অনুদানের অনুরোধ নেই।">No active renovation or donation requests right now.</p>
           ) : (
             <div className="space-y-4">
               {works.map((work: any) => {
