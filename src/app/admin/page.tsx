@@ -112,7 +112,7 @@ export default function AdminPortal() {
     if (error) {
       setErrorMsg('Failed to update: ' + error.message);
     } else {
-      setMessage('Jamat timings and amenities updated live!');
+      setMessage('Jamat timings updated live!');
     }
   }
 
