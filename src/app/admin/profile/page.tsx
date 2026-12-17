@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import LanguageToggle from '@/components/LanguageToggle';
 import { supabase } from '@/lib/supabase';
 
 export default function AdminProfilePage() {

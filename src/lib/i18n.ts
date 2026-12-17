@@ -1,0 +1,61 @@
+export type Lang = 'en' | 'bn';
+
+export const TRANSLATIONS: Array<{ en: string; bn: string }> = [
+  // Navigation & Common
+  { en: 'Back to all mosques', bn: 'সব মসজিদে ফিরে যান' },
+  { en: 'Back to JamatFinder', bn: 'জামাতফাইন্ডারে ফিরে যান' },
+  { en: 'Back to Jamat Timings', bn: 'জামাতের সময়সূচিতে ফিরে যান' },
+  { en: 'Manage Profile, Photos, Staff & Donations →', bn: 'প্রোফাইল, ছবি, স্টাফ ও অনুদান পরিচালনা →' },
+  { en: 'Manage Mosque Profile', bn: 'মসজিদ প্রোফাইল পরিচালনা' },
+  { en: 'Loading mosque profile...', bn: 'মসজিদের প্রোফাইল লোড হচ্ছে...' },
+
+  // Mosque Public Page (/mosque/[id])
+  { en: 'Mosque Announcement', bn: 'মসজিদের ঘোষণা' },
+  { en: '✓ Verified by Mosque Committee', bn: '✓ মসজিদ কমিটি কর্তৃক যাচাইকৃত' },
+  { en: 'Share This Mosque', bn: 'এই মসজিদটি শেয়ার করুন' },
+  { en: 'Print a clean QR code poster for the mosque notice board so musallis can scan for live Jamat times.', bn: 'মসজিদের নোটিশ বোর্ডের জন্য একটি পরিচ্ছন্ন কিউআর কোড পোস্টার প্রিন্ট করুন যাতে মুসল্লিরা লাইভ জামাতের সময় স্ক্যান করে দেখতে পারেন।' },
+  { en: 'Print Notice-Board QR Poster', bn: 'নোটিশ বোর্ডের কিউআর পোস্টার প্রিন্ট করুন' },
+  { en: 'Imam, Muazzin & Staff', bn: 'ইমাম, মুয়াজ্জিন ও স্টাফ' },
+  { en: 'No staff profiles added yet.', bn: 'এখনও কোনো স্টাফ প্রোফাইল যোগ করা হয়নি।' },
+  { en: 'Needed Works & Donations', bn: 'প্রয়োজনীয় কাজ ও অনুদান' },
+  { en: 'No active renovation or donation requests right now.', bn: 'এই মুহূর্তে কোনো সংস্কার বা অনুদানের অনুরোধ নেই।' },
+  { en: 'How to donate:', bn: 'অনুদান পাঠানোর মাধ্যম:' },
+  { en: 'Gallery & Architectural Designs', bn: 'গ্যালারি ও স্থাপত্য নকশা' },
+  { en: 'Copy', bn: 'কপি' },
+  { en: 'Copied!', bn: 'কপি হয়েছে!' },
+
+  // Prayer / Jamat Names
+  { en: 'Fajr', bn: 'ফজর' },
+  { en: 'Dhuhr', bn: 'জোহর' },
+  { en: 'Asr', bn: 'আসর' },
+  { en: 'Maghrib', bn: 'মাগরিব' },
+  { en: 'Isha', bn: 'ইশা' },
+  { en: 'Jummah', bn: 'জুমআ' },
+
+  // Admin & Profile Management
+  { en: '1. Mosque Details & Photos', bn: '১. মসজিদের বিবরণ ও ছবি' },
+  { en: 'Capacity (Musallis)', bn: 'ধারণক্ষমতা (মুসল্লি সংখ্যা)' },
+  { en: 'Description / History', bn: 'বিবরণ / ইতিহাস' },
+  { en: 'Upload Cover Photo', bn: 'কভার ছবি আপলোড করুন' },
+  { en: 'Upload Gallery / Design Photo', bn: 'গ্যালারি / ডিজাইন ছবি আপলোড করুন' },
+  { en: 'Save Profile Details', bn: 'প্রোফাইল তথ্য সংরক্ষণ করুন' },
+  { en: '2. Staff Directory (Imam / Khatib / Muazzin)', bn: '২. স্টাফ তালিকা (ইমাম / খতিব / মুয়াজ্জিন)' },
+  { en: 'Full Name', bn: 'পূর্ণ নাম' },
+  { en: 'Role', bn: 'পদবি' },
+  { en: 'Phone Number (Optional)', bn: 'ফোন নম্বর (ঐচ্ছিক)' },
+  { en: 'Short Bio (Optional)', bn: 'সংক্ষিপ্ত পরিচিতি (ঐচ্ছিক)' },
+  { en: 'Add Staff Member', bn: 'স্টাফ যুক্ত করুন' },
+  { en: '3. Needed Works / Donation Campaigns', bn: '৩. প্রয়োজনীয় কাজ / অনুদান কার্যক্রম' },
+  { en: 'Campaign / Work Title', bn: 'কার্যক্রম / কাজের শিরোনাম' },
+  { en: 'Goal Amount (BDT)', bn: 'লক্ষ্যমাত্রা (টাকা)' },
+  { en: 'Raised Amount (BDT)', bn: 'সংগৃহীত পরিমাণ (টাকা)' },
+  { en: 'bKash / Nagad / Bank Account Details', bn: 'বিকাশ / নগদ / ব্যাংক অ্যাকাউন্টের তথ্য' },
+  { en: 'Add Donation Work', bn: 'অনুদান কার্যক্রম যুক্ত করুন' },
+  { en: '4. Jummah & Special Announcements', bn: '৪. জুমআ ও বিশেষ ঘোষণা' },
+  { en: 'Show Banner Publicly', bn: 'ব্যানার প্রকাশ্যে দেখান' },
+  { en: 'Announcement Headline (e.g. Jummah Khutbah / Notice)', bn: 'ঘোষণার শিরোনাম (যেমন: জুমআর খুতবা / বিজ্ঞপ্তি)' },
+  { en: 'Details or Timing Note', bn: 'বিস্তারিত বা সময়ের নোট' },
+  { en: 'Save Announcement', bn: 'ঘোষণা সংরক্ষণ করুন' },
+  { en: 'Delete', bn: 'মুছুন' },
+  { en: 'Remove', bn: 'সরান' },
+];

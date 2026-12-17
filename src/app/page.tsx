@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import LanguageToggle from '@/components/LanguageToggle';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { MapPin, Search, Navigation, Wind, Users, CheckCircle2 } from 'lucide-react';
@@ -146,6 +147,7 @@ export default function Home() {
             </button>
           </div>
         </div>
+        <div className="fixed top-4 right-4 z-50"><LanguageToggle /></div>
       </header>
 
       <main className="max-w-3xl mx-auto px-4 py-6">
