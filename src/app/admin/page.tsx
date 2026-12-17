@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Lock, LogOut, Save, CheckCircle2, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import LanguageToggle from '@/components/LanguageToggle';
 
 interface Mosque {
   id: string;
@@ -117,6 +118,7 @@ export default function AdminPortal() {
         <div className="max-w-xl mx-auto px-4 py-5 flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold">JamatFinder Committee Portal</h1>
+            <div className="mt-2"><LanguageToggle variant="light" /></div>
             <p className="text-emerald-200 text-xs mt-0.5">Verified Mosque Schedule Management</p>
           </div>
           <Link
