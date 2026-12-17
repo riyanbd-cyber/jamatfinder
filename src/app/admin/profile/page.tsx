@@ -252,9 +252,12 @@ export default function AdminProfilePage() {
             <h1 className="text-2xl font-bold text-slate-900">Manage Mosque Profile</h1>
             <p className="text-sm font-medium text-emerald-700">{mosque?.name || 'Not assigned'}</p>
           </div>
-          <Link href="/admin" className="text-sm font-semibold text-emerald-700 hover:underline">
-            ← Back to Jamat Timings
-          </Link>
+          <div className="flex items-center gap-3">
+            <LanguageToggle variant="light" />
+            <Link href="/admin" className="text-sm font-semibold text-emerald-700 hover:underline">
+              ← Back to Jamat Timings
+            </Link>
+          </div>
         </div>
 
         {message && (
