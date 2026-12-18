@@ -246,7 +246,7 @@ export default function AdminPortal() {
       .eq('id', claimId);
     if (!error) {
       setClaimOverrides((prev) => ({ ...prev, [claimId]: nextStatus }));
-      setClaimNotice(`Claim marked as ${nextStatus}.`);
+      setClaimNotice(nextStatus === 'approved' ? 'দাবিটি অনুমোদিত হিসেবে চিহ্নিত হয়েছে।' : 'দাবিটি প্রত্যাখ্যাত হিসেবে চিহ্নিত হয়েছে।');
     }
   };
 
@@ -571,11 +571,11 @@ export default function AdminPortal() {
       
           <section data-claim-queue="true" className="mt-8 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold text-amber-950">Committee Claim Requests</h2>
+              <h2 className="text-lg font-semibold text-amber-950">কমিটি দাবির অনুরোধসমূহ</h2>
               <div className="flex flex-wrap gap-1.5">
                 {(['all', 'pending', 'approved', 'rejected'] as const).map((tab) => (
                   <button
-                    key={tab}
+                    key={tab === 'all' ? 'সব' : tab === 'pending' ? 'অপেক্ষমাণ' : tab === 'approved' ? 'অনুমোদিত' : 'প্রত্যাখ্যাত'}
                     type="button"
                     onClick={() => setClaimFilter(tab)}
                     className={`rounded-full px-3 py-1 text-xs font-medium capitalize transition ${
@@ -595,7 +595,7 @@ export default function AdminPortal() {
               </p>
             )}
             {claimsList.length === 0 ? (
-              <p className="text-sm text-zinc-500">No claim requests found.</p>
+              <p className="text-sm text-zinc-500">কোনো দাবির অনুরোধ পাওয়া যায়নি।</p>
             ) : (
               <div className="space-y-3">
                 {claimsList.filter((c: any) => claimFilter === 'all' || (claimOverrides[c.id] ?? c.status) === claimFilter).map((rawClaim: any) => { const claim = { ...rawClaim, status: claimOverrides[rawClaim.id] ?? rawClaim.status }; return (
@@ -613,10 +613,10 @@ export default function AdminPortal() {
                         </p>
                       )}
                       <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-600">
-                        <span>Status: <span className="font-semibold uppercase text-emerald-900">{claim.status}</span></span>
+                        <span>অবস্থা: <span className="font-semibold uppercase text-emerald-900">{claim.status}</span></span>
                         {claim.mosque_id && (
                           <a href={`/mosque/${claim.mosque_id}`} className="font-medium text-amber-800 underline hover:text-amber-950">
-                            View Mosque
+                            মসজিদ দেখুন
                           </a>
                         )}
                       </div>

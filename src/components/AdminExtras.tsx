@@ -318,29 +318,29 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
           Direct Donation Channels (bKash, Nagad, Rocket, Upay &amp; Bank)
         </h3>
         <form onSubmit={handleSaveDonations} className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input value={bkashNumber} onChange={(e) => setBkashNumber(e.target.value)} placeholder="bKash Number" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={bkashNumber} onChange={(e) => setBkashNumber(e.target.value)} placeholder="বিকাশ নম্বর" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <select value={bkashType} onChange={(e) => setBkashType(e.target.value)} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white">
-            <option value="Personal">bKash Personal</option>
-            <option value="Merchant">bKash Merchant</option>
-            <option value="Agent">bKash Agent</option>
+            <option value="Personal">বিকাশ পার্সোনাল</option>
+            <option value="Merchant">বিকাশ মার্চেন্ট</option>
+            <option value="Agent">বিকাশ এজেন্ট</option>
           </select>
-          <input value={nagadNumber} onChange={(e) => setNagadNumber(e.target.value)} placeholder="Nagad Number" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={nagadNumber} onChange={(e) => setNagadNumber(e.target.value)} placeholder="নগদ নম্বর" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <select value={nagadType} onChange={(e) => setNagadType(e.target.value)} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white">
-            <option value="Personal">Nagad Personal</option>
-            <option value="Merchant">Nagad Merchant</option>
-            <option value="Agent">Nagad Agent</option>
+            <option value="Personal">নগদ পার্সোনাল</option>
+            <option value="Merchant">নগদ মার্চেন্ট</option>
+            <option value="Agent">নগদ এজেন্ট</option>
           </select>
-          <input value={rocketNumber} onChange={(e) => setRocketNumber(e.target.value)} placeholder="Rocket Number" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
-          <input value={upayNumber} onChange={(e) => setUpayNumber(e.target.value)} placeholder="Upay Number" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
-          <input value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="Bank Name" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
-          <input value={bankAccountName} onChange={(e) => setBankAccountName(e.target.value)} placeholder="Bank Account Name" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
-          <input value={bankAccountNumber} onChange={(e) => setBankAccountNumber(e.target.value)} placeholder="Bank Account Number" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
-          <input value={bankBranch} onChange={(e) => setBankBranch(e.target.value)} placeholder="Bank Branch" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
-          <input value={bankRoutingNumber} onChange={(e) => setBankRoutingNumber(e.target.value)} placeholder="Routing Number" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
-          <input value={donationNote} onChange={(e) => setDonationNote(e.target.value)} placeholder="Reference Note (e.g. Mention Wudu area)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={rocketNumber} onChange={(e) => setRocketNumber(e.target.value)} placeholder="রকেট নম্বর" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={upayNumber} onChange={(e) => setUpayNumber(e.target.value)} placeholder="উপায় নম্বর" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="ব্যাংকের নাম" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={bankAccountName} onChange={(e) => setBankAccountName(e.target.value)} placeholder="ব্যাংক অ্যাকাউন্টের নাম" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={bankAccountNumber} onChange={(e) => setBankAccountNumber(e.target.value)} placeholder="ব্যাংক অ্যাকাউন্ট নম্বর" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={bankBranch} onChange={(e) => setBankBranch(e.target.value)} placeholder="ব্যাংকের শাখা" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={bankRoutingNumber} onChange={(e) => setBankRoutingNumber(e.target.value)} placeholder="রাউটিং নম্বর" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={donationNote} onChange={(e) => setDonationNote(e.target.value)} placeholder="রেফারেন্স নোট (e.g. Mention Wudu area)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <button type="submit" disabled={savingDonations} className="md:col-span-2 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500">
             {donationSaved ? <Check className="w-4 h-4" /> : null}
-            {savingDonations ? 'Saving...' : donationSaved ? 'Saved!' : 'Save Donation Details'}
+            {savingDonations ? 'সংরক্ষণ হচ্ছে...' : donationSaved ? 'Saved!' : 'অনুদানের তথ্য সংরক্ষণ করুন'}
           </button>
         </form>
       </section>

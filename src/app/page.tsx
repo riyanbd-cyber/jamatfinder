@@ -78,6 +78,43 @@ function getCardAmenities(m: Mosque) {
   };
 }
 
+
+const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+function toBnDigitsKeepMeridiem(value: string): string {
+  return value.replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)] ?? d);
+}
+
+const AREA_BN: Record<string, string> = {
+  "Bashundhara R/A": "বসুন্ধরা আবাসিক এলাকা",
+  "Banani": "বনানী",
+  "Badda / Rampura": "বাড্ডা / রামপুরা",
+  "Maniknagar / Jatrabari": "মানিকনগর / যাত্রাবাড়ী",
+  "Dhanmondi": "ধানমন্ডি",
+  "Gulshan": "গুলশান",
+  "Uttara": "উত্তরা",
+  "Mohammadpur": "মোহাম্মদপুর",
+};
+
+const MOSQUE_PREFIX_BN: Array<[string, string]> = [
+  ["Abdullahpur", "আব্দুল্লাহপুর"],
+  ["Adabor Central", "আদাবর সেন্ট্রাল"],
+];
+
+function formatAreaLabel(area: string, lang: string): string {
+  if (lang !== "bn") return area;
+  return AREA_BN[area] ?? area;
+}
+
+function formatMosqueName(name: string, nameBn: string | null | undefined, lang: string): string {
+  if (lang !== "bn") return name;
+  if (nameBn && !/[A-Za-z]/.test(nameBn)) return nameBn;
+  let out = nameBn || name;
+  for (const [en, bn] of MOSQUE_PREFIX_BN) {
+    out = out.replace(new RegExp(`\\b${en}\\b`, "gi"), bn);
+  }
+  return out;
+}
+
 export default function Home() {
   const [mosques, setMosques] = useState<Mosque[]>([]);
   const [loading, setLoading] = useState(true);
@@ -276,7 +313,7 @@ export default function Home() {
                         {prayer.label}
                       </div>
                       <div className="text-sm font-bold text-slate-900 mt-0.5">
-                        {formatTime(prayer.time)}
+                        {toBnDigitsKeepMeridiem(formatTime(prayer.time))}
                       </div>
                     </div>
                   ))}
