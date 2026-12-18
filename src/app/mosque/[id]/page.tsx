@@ -559,7 +559,7 @@ function MosqueProfileContent() {
                   <div className="flex items-center justify-between p-3 rounded-xl border border-pink-100 bg-pink-50/60">
                     <div>
                       <p className="text-xs font-semibold text-pink-700">
-                        bKash ({mosque.bkash_type || 'Personal'})
+                        বিকাশ ({mosque.bkash_type === 'Agent' ? 'এজেন্ট' : mosque.bkash_type === 'Merchant' ? 'মার্চেন্ট' : 'পার্সোনাল'})
                       </p>
                       <p className="text-sm font-mono font-semibold text-zinc-900">
                         {mosque.bkash_number}
@@ -583,7 +583,7 @@ function MosqueProfileContent() {
                   <div className="flex items-center justify-between p-3 rounded-xl border border-orange-100 bg-orange-50/60">
                     <div>
                       <p className="text-xs font-semibold text-orange-700">
-                        Nagad ({mosque.nagad_type || 'Personal'})
+                        নগদ ({mosque.nagad_type === 'Agent' ? 'এজেন্ট' : mosque.nagad_type === 'Merchant' ? 'মার্চেন্ট' : 'পার্সোনাল'})
                       </p>
                       <p className="text-sm font-mono font-semibold text-zinc-900">
                         {mosque.nagad_number}
@@ -606,7 +606,7 @@ function MosqueProfileContent() {
                 {mosque.rocket_number && (
                   <div className="flex items-center justify-between p-3 rounded-xl border border-purple-100 bg-purple-50/60">
                     <div>
-                      <p className="text-xs font-semibold text-purple-700">Rocket</p>
+                      <p className="text-xs font-semibold text-purple-700">রকেট</p>
                       <p className="text-sm font-mono font-semibold text-zinc-900">
                         {mosque.rocket_number}
                       </p>
@@ -628,7 +628,7 @@ function MosqueProfileContent() {
                 {mosque.upay_number && (
                   <div className="flex items-center justify-between p-3 rounded-xl border border-blue-100 bg-blue-50/60">
                     <div>
-                      <p className="text-xs font-semibold text-blue-700">Upay</p>
+                      <p className="text-xs font-semibold text-blue-700">উপায়</p>
                       <p className="text-sm font-mono font-semibold text-zinc-900">
                         {mosque.upay_number}
                       </p>

@@ -86,7 +86,7 @@ export const TRANSLATIONS: Array<{ en: string; bn: string }> = [
   { en: 'Campaign / Work Title', bn: 'কার্যক্রম / কাজের শিরোনাম' },
   { en: 'Goal Amount (BDT)', bn: 'লক্ষ্যমাত্রা (টাকা)' },
   { en: 'Raised Amount (BDT)', bn: 'সংগৃহীত পরিমাণ (টাকা)' },
-  { en: 'bKash / Nagad / Bank Account Details', bn: 'বিকাশ / নগদ / ব্যাংক অ্যাকাউন্টের তথ্য' },
+  { en: 'bKash / Nagad / Bank Account Details', bn: 'বিকাশ / নগদ / ব্যাংক অ্যাকাউন্টের বিবরণ' },
   { en: 'Add Donation Work', bn: 'অনুদান কার্যক্রম যুক্ত করুন' },
   { en: '4. Jummah & Special Announcements', bn: '৪. জুমআ ও বিশেষ ঘোষণা' },
   { en: 'Show Banner Publicly', bn: 'ব্যানার প্রকাশ্যে দেখান' },

@@ -515,13 +515,13 @@ export default function AdminProfilePage() {
                 </div>
 
                 <div>
-                  <label className={labelClass}>bKash / Nagad / Bank Account Details</label>
+                  <label className={labelClass}>বিকাশ / নগদ / ব্যাংক অ্যাকাউন্টের বিবরণ</label>
                   <textarea
                     rows={2}
                     value={workDetails}
                     onChange={(e) => setWorkDetails(e.target.value)}
                     className={inputClass}
-                    placeholder="e.g. bKash Personal: 017XXXXXXXX | Bank: City Bank, A/C..."
+                    placeholder="যেমন: বিকাশ পার্সোনাল: ০১৭XXXXXXXX | ব্যাংক: সিটি ব্যাংক, অ্যাকাউন্ট..."
                   />
                 </div>
 

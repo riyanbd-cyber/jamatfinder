@@ -225,7 +225,7 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-6">
         <h3 className="text-lg font-semibold text-white flex items-center gap-2 mb-4">
           <Users className="w-5 h-5 text-emerald-400" />
-          কর্মকর্তা ও খাদেম তালিকা (Imam, Muazzin, Khadim &amp; Others)
+          কর্মকর্তা ও খাদেম তালিকা (ইমাম, মুয়াজ্জিন, খাদেম ও অন্যান্য)
         </h3>
         <form onSubmit={handleAddStaff} className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
           <input value={staffName} onChange={(e) => setStaffName(e.target.value)} placeholder="Full Name" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" required />
@@ -273,7 +273,7 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-6">
         <h3 className="text-lg font-semibold text-white flex items-center gap-2 mb-4">
           <Wrench className="w-5 h-5 text-emerald-400" />
-          Ongoing Works, মেরামত &amp; Construction
+          চলমান মেরামত ও নির্মাণ
         </h3>
         <form onSubmit={handleAddWork} className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
           <input value={workTitle} onChange={(e) => setWorkTitle(e.target.value)} placeholder="কাজের শিরোনাম (যেমন: অজুখানা মেরামত)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" required />
@@ -291,7 +291,7 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
           <textarea value={workDesc} onChange={(e) => setWorkDesc(e.target.value)} placeholder="কাজের বিবরণ লিখুন..." rows={2} className="md:col-span-2 rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <button type="submit" disabled={addingWork} className="md:col-span-2 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500">
             <Plus className="w-4 h-4" />
-            {addingWork ? 'Adding...' : 'Add Work Item'}
+            {addingWork ? 'যুক্ত হচ্ছে...' : 'কাজের তালিকা যুক্ত করুন'}
           </button>
         </form>
         <div className="space-y-3">
@@ -315,7 +315,7 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-6">
         <h3 className="text-lg font-semibold text-white flex items-center gap-2 mb-4">
           <Wallet className="w-5 h-5 text-emerald-400" />
-          Direct Donation Channels (bKash, Nagad, Rocket, Upay &amp; Bank)
+          সরাসরি অনুদানের মাধ্যম (বিকাশ, নগদ, রকেট, উপায় ও ব্যাংক)
         </h3>
         <form onSubmit={handleSaveDonations} className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <input value={bkashNumber} onChange={(e) => setBkashNumber(e.target.value)} placeholder="বিকাশ নম্বর" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
