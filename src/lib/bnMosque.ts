@@ -29,6 +29,31 @@ const AREA_MAP: Array<[string, string]> = [
 const MOSQUE_TOKENS: Array<[RegExp, string]> = [
   // Strip redundant English parentheticals in Bangla mode
   [/\s*\([^)]*[A-Za-z][^)]*\)/g, ""],
+  // Specific multi-word mosque & landmark mappings
+  [/\bUmme\s+Kulsum\b/gi, "উম্মে কুলসুম"],
+  [/\bMosjidul\s+Eqram\b/gi, "মসজিদুল একরাম"],
+  [/\bMoynarbag\b/gi, "ময়নারবাগ"],
+  [/\bVatara\s+Mor\b/gi, "ভাটারা মোড়"],
+  [/\bMasjid\s+An\s+Nur\b/gi, "মসজিদ আন নূর"],
+  [/\bNarikal\s+Bagan\s+Boro\b/gi, "নারিকেল বাগান বড়"],
+  [/\bMadrasha\s+Complex\b/gi, "মাদ্রাসা কমপ্লেক্স"],
+  [/\bSutikhal\s+Baytul\s+Momen\b/gi, "সুতিখাল বায়তুল মোমেন"],
+  [/\bMasjid-ut-Taqwa\b/gi, "মসজিদুত তাকওয়া"],
+  [/\bSobhanbagh\b/gi, "সোবহানবাগ"],
+  [/\bLake\s+Circus\b/gi, "লেক সার্কাস"],
+  [/\bStaff\s+Quarter\b/gi, "স্টাফ কোয়ার্টার"],
+  [/\bGulshan\s+Society\b/gi, "গুলশান সোসাইটি"],
+  [/\bBailey\s+Road\b/gi, "বেইলি রোড"],
+  [/\bLalmatia\s+Block\s+C\s*\/\s*A\b/gi, "লালমাটিয়া ব্লক সি / এ"],
+  [/\bLalmatia\s+Block\s+D\b/gi, "লালমাটিয়া ব্লক ডি"],
+  [/\bTajmahal\s+Road\b/gi, "তাজমহল রোড"],
+  [/\bAsad\s+Avenue\b/gi, "আসাদ অ্যাভিনিউ"],
+  [/\bTara\s+Masjid\b/gi, "তারা মসজিদ"],
+  [/\bLalbagh\s+Fort\b/gi, "লালবাগ কেল্লা"],
+  [/\bMusa\s+Khan\b/gi, "মুসা খান"],
+  [/\bNaya\s+Paltan\b/gi, "নয়া পল্টন"],
+  [/\bPurana\s+Paltan\b/gi, "পুরানা পল্টন"],
+  // Earlier batches
   [/\bAdabor\s+Central\b/gi, "আদাবর সেন্ট্রাল"],
   [/\bAdarsha\s+Nagar\b/gi, "আদর্শ নগর"],
   [/\bAbdullahpur\b/gi, "আব্দুল্লাহপুর"],
@@ -70,7 +95,6 @@ const MOSQUE_TOKENS: Array<[RegExp, string]> = [
   [/\bKazipara\b/gi, "কাজীপাড়া"],
   [/\bKazir\s+Dargha\b/gi, "কাজীর দরগা"],
   [/\bKhan\s+Mohammad\s+Mridha\b/gi, "খান মোহাম্মদ মৃধা"],
-  [/\bLalmatia\s+Block\s+D\b/gi, "লালমাটিয়া ব্লক ডি"],
   [/\bLoyhartec\b/gi, "লয়েহারটেক"],
   [/\bJannat\b/gi, "জান্নাত"],
   [/\bMadina\s+Monawaah\b/gi, "মদিনা মনোয়ারা"],
@@ -144,6 +168,7 @@ const MOSQUE_TOKENS: Array<[RegExp, string]> = [
   [/\bSouth\b/gi, "দক্ষিণ"],
   [/\bEast\b/gi, "পূর্ব"],
   [/\bWest\b/gi, "পশ্চিম"],
+  [/\band\b/gi, "ও"],
 ];
 
 export function localizeMosqueName(
