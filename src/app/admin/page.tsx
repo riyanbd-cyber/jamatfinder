@@ -467,7 +467,7 @@ export default function AdminPortal() {
             <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-4">
               <div>
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
-                  Assigned Mosque
+                  নির্ধারিত মসজিদ
                 </span>
                 <h2 className="text-xl font-bold text-slate-900 mt-1.5">{mosque.name}</h2>
                 <p className="text-xs text-slate-500">{mosque.address}</p>
