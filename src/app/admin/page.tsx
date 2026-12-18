@@ -5,8 +5,10 @@ import { supabase } from '@/lib/supabase';
 import { Lock, LogOut, Save, CheckCircle2, ArrowLeft, Clock, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import LanguageToggle from '@/components/LanguageToggle';
+import AdminExtras from '@/components/AdminExtras';
 
 interface Mosque {
+  watermark_url?: string;
   id: string;
   name: string;
   address: string;
@@ -17,6 +19,11 @@ interface Mosque {
   isha_jamat: string;
   jummah_jamat: string;
   has_ac: boolean;
+  has_wudu?: boolean;
+  has_parking?: boolean;
+  women_prayer_space?: boolean;
+  wheelchair_accessible?: boolean;
+  has_lift?: boolean;
   has_women_space: boolean;
   has_elevator: boolean;
   has_washroom: boolean;
@@ -30,6 +37,10 @@ interface MosqueOption {
 
 export default function AdminPortal() {
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [claimOverrides, setClaimOverrides] = useState<Record<string, string>>({});
+  const [claimsList, setClaimsList] = useState<any[]>([]);
+  const [claimFilter, setClaimFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
+  const [claimNotice, setClaimNotice] = useState<string>('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [user, setUser] = useState<any>(null);
@@ -86,8 +97,18 @@ export default function AdminPortal() {
         .limit(1),
       supabase.from('mosques').select('id, name, address').order('name', { ascending: true }),
     ]);
+      const { data: allClaims } = await supabase
+        .from('mosque_claims')
+        .select('id, status, mosque_id, committee_name, phone, user_email, mosques(name)')
+        .order('created_at', { ascending: false });
+      setClaimsList(allClaims || []);
 
     if (mosques) setMosqueList(mosques);
+    if (claims && claims.length > 0 && claims[0].status === 'approved') {
+      setPendingClaim(null);
+      await fetchAssignedMosque(userId);
+      return;
+    }
     if (claims && claims.length > 0 && claims[0].status === 'pending') {
       const m = claims[0].mosques as any;
       setPendingClaim({
@@ -197,6 +218,11 @@ export default function AdminPortal() {
         isha_jamat: mosque.isha_jamat,
         jummah_jamat: mosque.jummah_jamat,
         has_ac: Boolean(mosque.has_ac),
+        has_wudu: Boolean((mosque as any).has_wudu),
+        has_parking: Boolean((mosque as any).has_parking),
+        women_prayer_space: Boolean((mosque as any).women_prayer_space),
+        wheelchair_accessible: Boolean((mosque as any).wheelchair_accessible),
+        has_lift: Boolean((mosque as any).has_lift),
         has_women_space: Boolean(mosque.has_women_space),
         has_elevator: Boolean(mosque.has_elevator),
         has_washroom: Boolean(mosque.has_washroom),
@@ -212,8 +238,21 @@ export default function AdminPortal() {
     }
   }
 
+  
+  const handleClaimAction = async (claimId: string, nextStatus: 'approved' | 'rejected') => {
+    const { error } = await supabase
+      .from('mosque_claims')
+      .update({ status: nextStatus })
+      .eq('id', claimId);
+    if (!error) {
+      setClaimOverrides((prev) => ({ ...prev, [claimId]: nextStatus }));
+      setClaimNotice(`Claim marked as ${nextStatus}.`);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen sunnah-surface bg-slate-50 text-slate-900">
+      {mosque?.watermark_url && (<div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center opacity-10" style={{ backgroundImage: `url(${mosque.watermark_url})` }} />)}
       <header className="bg-emerald-900 text-white shadow">
         <div className="max-w-xl mx-auto px-4 py-5 flex items-center justify-between">
           <div>
@@ -236,7 +275,7 @@ export default function AdminPortal() {
         ) : !user ? (
           <form
             onSubmit={handleAuth}
-            className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4"
+            className="bg-white rounded-2xl sunnah-card border border-slate-200 shadow-sm p-6 space-y-4"
           >
             <div className="flex gap-2 bg-slate-100 p-1 rounded-xl">
               <button
@@ -485,6 +524,7 @@ export default function AdminPortal() {
                 />
                 Air Conditioned (AC)
               </label>
+                {[{ key: 'has_wudu', label: 'Wudu Area' },{ key: 'has_parking', label: 'Parking' },{ key: 'women_prayer_space', label: "Women's Prayer Area" },{ key: 'wheelchair_accessible', label: 'Wheelchair Access' },{ key: 'has_lift', label: 'Lift / Elevator' },].map((item) => (<label key={item.key} className="flex items-center gap-2 text-sm text-zinc-700 cursor-pointer"><input type="checkbox" checked={Boolean((mosque as any)[item.key])} onChange={(e) => setMosque({ ...mosque, [item.key]: e.target.checked })} className="h-4 w-4 rounded border-zinc-300 text-emerald-700 focus:ring-emerald-600" />{item.label}</label>))}
 
               <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
                 <input
@@ -527,6 +567,83 @@ export default function AdminPortal() {
             </button>
           </form>
         )}
+      {mosque && <AdminExtras mosque={mosque} onMosqueUpdated={(updated) => setMosque(updated)} />}
+      
+          <section data-claim-queue="true" className="mt-8 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-semibold text-amber-950">Committee Claim Requests</h2>
+              <div className="flex flex-wrap gap-1.5">
+                {(['all', 'pending', 'approved', 'rejected'] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setClaimFilter(tab)}
+                    className={`rounded-full px-3 py-1 text-xs font-medium capitalize transition ${
+                      claimFilter === tab
+                        ? 'bg-emerald-900 text-amber-50'
+                        : 'border border-amber-900/20 bg-amber-50/60 text-emerald-950 hover:bg-amber-100/70'
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {claimNotice && (
+              <p className="mb-3 rounded-lg border border-emerald-800/20 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
+                {claimNotice}
+              </p>
+            )}
+            {claimsList.length === 0 ? (
+              <p className="text-sm text-zinc-500">No claim requests found.</p>
+            ) : (
+              <div className="space-y-3">
+                {claimsList.filter((c: any) => claimFilter === 'all' || (claimOverrides[c.id] ?? c.status) === claimFilter).map((rawClaim: any) => { const claim = { ...rawClaim, status: claimOverrides[rawClaim.id] ?? rawClaim.status }; return (
+                  <div
+                    key={claim.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 p-4"
+                  >
+                    <div>
+                      <p className="font-medium text-zinc-900">
+                        {claim.mosques?.name || claim.mosque_id || 'Mosque Claim'}
+                      </p>
+                      {(claim.committee_name || claim.user_email || claim.phone) && (
+                        <p className="text-xs text-zinc-600">
+                          {[claim.committee_name, claim.user_email, claim.phone].filter(Boolean).join(' • ')}
+                        </p>
+                      )}
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-600">
+                        <span>Status: <span className="font-semibold uppercase text-emerald-900">{claim.status}</span></span>
+                        {claim.mosque_id && (
+                          <a href={`/mosque/${claim.mosque_id}`} className="font-medium text-amber-800 underline hover:text-amber-950">
+                            View Mosque
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                    {claim.status === 'pending' && (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleClaimAction(claim.id, 'approved')}
+                          className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800"
+                        >
+                          Approve
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleClaimAction(claim.id, 'rejected')}
+                          className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ); })}
+              </div>
+            )}
+          </section>
       </main>
     </div>
   );

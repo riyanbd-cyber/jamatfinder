@@ -238,7 +238,7 @@ export default function AdminProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-8 text-slate-700 font-medium">
+      <div className="min-h-screen sunnah-surface bg-slate-50 flex items-center justify-center p-8 text-slate-700 font-medium">
         Loading mosque profile...
       </div>
     );
@@ -274,7 +274,7 @@ export default function AdminProfilePage() {
         {mosque && (
           <>
             {/* 1. Profile & Media */}
-            <form onSubmit={handleSaveProfile} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <form onSubmit={handleSaveProfile} className="bg-white p-6 rounded-2xl sunnah-card border border-slate-200 shadow-sm space-y-4">
               <h2 className="text-lg font-bold text-slate-900">1. Mosque Details & Photos</h2>
 
               <div>
@@ -449,6 +449,20 @@ export default function AdminProfilePage() {
                         <p className="text-sm font-semibold text-slate-900">{work.title}</p>
                         <p className="text-xs text-slate-600 mt-0.5">
                           Raised: ৳{Number(work.raised_amount || 0).toLocaleString()} / Goal: ৳{Number(work.goal_amount || 0).toLocaleString()}
+
+                        <div data-admin-donation-bar="true" className="mt-2 space-y-1">
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-200">
+                            <div
+                              className="h-full rounded-full bg-emerald-600 transition-all"
+                              style={{
+                                width: `${Math.min(100, Math.round((Number(work.raised_amount || 0) / Math.max(Number(work.goal_amount || 1), 1)) * 100))}%`,
+                              }}
+                            />
+                          </div>
+                          <p className="text-[11px] font-medium text-emerald-700">
+                            {Math.min(100, Math.round((Number(work.raised_amount || 0) / Math.max(Number(work.goal_amount || 1), 1)) * 100))}% funded
+                          </p>
+                        </div>
                         </p>
                       </div>
                       <button
