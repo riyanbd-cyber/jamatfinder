@@ -22,10 +22,10 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
 
   const [works, setWorks] = useState<any[]>([]);
   const [workTitle, setWorkTitle] = useState('');
-  const [workType, setWorkType] = useState('Repair');
+  const [workType, setWorkType] = useState('মেরামত');
   const [workDesc, setWorkDesc] = useState('');
   const [workBudget, setWorkBudget] = useState('');
-  const [workStatus, setWorkStatus] = useState('In Progress');
+  const [workStatus, setWorkStatus] = useState('চলমান');
   const [addingWork, setAddingWork] = useState(false);
 
   const [bkashNumber, setBkashNumber] = useState('');
@@ -208,7 +208,7 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-6">
         <h3 className="text-lg font-semibold text-white flex items-center gap-2 mb-3">
           <ImageIcon className="w-5 h-5 text-emerald-400" />
-          Mosque Photo / Background Watermark
+          মসজিদের ছবি / ব্যাকগ্রাউন্ড ওয়াটারমার্ক
         </h3>
         <div className="flex flex-wrap items-center gap-4">
           {mosque?.watermark_url && (
@@ -216,7 +216,7 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
           )}
           <label className="cursor-pointer inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500">
             <Upload className="w-4 h-4" />
-            {uploadingWatermark ? 'Uploading...' : 'Upload Mosque Photo'}
+            {uploadingWatermark ? 'Uploading...' : 'মসজিদের ছবি আপলোড করুন'}
             <input type="file" accept="image/*" onChange={handleWatermarkUpload} className="hidden" />
           </label>
         </div>
@@ -225,18 +225,18 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-6">
         <h3 className="text-lg font-semibold text-white flex items-center gap-2 mb-4">
           <Users className="w-5 h-5 text-emerald-400" />
-          Staff Directory (Imam, Muazzin, Khadim &amp; Others)
+          কর্মকর্তা ও খাদেম তালিকা (Imam, Muazzin, Khadim &amp; Others)
         </h3>
         <form onSubmit={handleAddStaff} className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
           <input value={staffName} onChange={(e) => setStaffName(e.target.value)} placeholder="Full Name" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" required />
-          <input value={staffInitials} onChange={(e) => setStaffInitials(e.target.value)} placeholder="Initials / Short Title (e.g. M.A.)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={staffInitials} onChange={(e) => setStaffInitials(e.target.value)} placeholder="সংক্ষিপ্ত উপাধি (যেমন: এম.এ.)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <select value={staffRole} onChange={(e) => setStaffRole(e.target.value)} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white">
             <option value="Imam">Imam</option>
             <option value="Muazzin">Muazzin</option>
             <option value="Khadim">Khadim</option>
             <option value="Staff">Staff</option>
           </select>
-          <input value={staffDegrees} onChange={(e) => setStaffDegrees(e.target.value)} placeholder="Degrees / Qualifications (e.g. Hafiz, Maulana, Kamil)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={staffDegrees} onChange={(e) => setStaffDegrees(e.target.value)} placeholder="ডিগ্রি / যোগ্যতা (যেমন: হাফেজ, Maulana, Kamil)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <input type="file" accept="image/*" onChange={(e) => setStaffPhotoFile(e.target.files?.[0] || null)} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-zinc-300" />
           <button type="submit" disabled={addingStaff} className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500">
             <Plus className="w-4 h-4" />
@@ -273,22 +273,22 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-6">
         <h3 className="text-lg font-semibold text-white flex items-center gap-2 mb-4">
           <Wrench className="w-5 h-5 text-emerald-400" />
-          Ongoing Works, Repair &amp; Construction
+          Ongoing Works, মেরামত &amp; Construction
         </h3>
         <form onSubmit={handleAddWork} className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
-          <input value={workTitle} onChange={(e) => setWorkTitle(e.target.value)} placeholder="Work Title (e.g. Ablution Area Repair)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" required />
+          <input value={workTitle} onChange={(e) => setWorkTitle(e.target.value)} placeholder="কাজের শিরোনাম (যেমন: অজুখানা মেরামত)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" required />
           <select value={workType} onChange={(e) => setWorkType(e.target.value)} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white">
-            <option value="Repair">Repair</option>
-            <option value="Build">Build / Construction</option>
-            <option value="Maintenance">Maintenance</option>
+            <option value="মেরামত">মেরামত</option>
+            <option value="Build">নির্মাণ / সংযোজন</option>
+            <option value="রক্ষণাবেক্ষণ">রক্ষণাবেক্ষণ</option>
           </select>
-          <input type="number" value={workBudget} onChange={(e) => setWorkBudget(e.target.value)} placeholder="Estimated Budget (BDT)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input type="number" value={workBudget} onChange={(e) => setWorkBudget(e.target.value)} placeholder="আনুমানিক বাজেট (টাকা)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <select value={workStatus} onChange={(e) => setWorkStatus(e.target.value)} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white">
-            <option value="Planned">Planned</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Completed">Completed</option>
+            <option value="পরিকল্পিত">পরিকল্পিত</option>
+            <option value="চলমান">চলমান</option>
+            <option value="সম্পন্ন">সম্পন্ন</option>
           </select>
-          <textarea value={workDesc} onChange={(e) => setWorkDesc(e.target.value)} placeholder="Describe the nature of the work..." rows={2} className="md:col-span-2 rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <textarea value={workDesc} onChange={(e) => setWorkDesc(e.target.value)} placeholder="কাজের বিবরণ লিখুন..." rows={2} className="md:col-span-2 rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <button type="submit" disabled={addingWork} className="md:col-span-2 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500">
             <Plus className="w-4 h-4" />
             {addingWork ? 'Adding...' : 'Add Work Item'}
@@ -337,7 +337,7 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
           <input value={bankAccountNumber} onChange={(e) => setBankAccountNumber(e.target.value)} placeholder="ব্যাংক অ্যাকাউন্ট নম্বর" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <input value={bankBranch} onChange={(e) => setBankBranch(e.target.value)} placeholder="ব্যাংকের শাখা" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <input value={bankRoutingNumber} onChange={(e) => setBankRoutingNumber(e.target.value)} placeholder="রাউটিং নম্বর" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
-          <input value={donationNote} onChange={(e) => setDonationNote(e.target.value)} placeholder="রেফারেন্স নোট (e.g. Mention Wudu area)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={donationNote} onChange={(e) => setDonationNote(e.target.value)} placeholder="রেফারেন্স নোট (e.g. অজুখানা উল্লেখ করুন area)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <button type="submit" disabled={savingDonations} className="md:col-span-2 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500">
             {donationSaved ? <Check className="w-4 h-4" /> : null}
             {savingDonations ? 'সংরক্ষণ হচ্ছে...' : donationSaved ? 'Saved!' : 'অনুদানের তথ্য সংরক্ষণ করুন'}

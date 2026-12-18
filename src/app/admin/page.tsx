@@ -35,6 +35,11 @@ interface MosqueOption {
   address: string;
 }
 
+const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+function toBnDigitsKeepMeridiem(value: string): string {
+  return value.replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)] ?? d);
+}
+
 export default function AdminPortal() {
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [claimOverrides, setClaimOverrides] = useState<Record<string, string>>({});
@@ -194,7 +199,7 @@ export default function AdminPortal() {
     setMessage('Verification request submitted!');
   }
 
-  async function handleLogout() {
+  async function handleলগআউট() {
     await supabase.auth.signOut();
     setUser(null);
     setMosque(null);
@@ -362,10 +367,10 @@ export default function AdminPortal() {
               <Clock className="w-8 h-8 text-amber-500 mx-auto" />
               <p className="font-bold text-slate-800">Verification Pending</p>
               <p className="text-sm text-slate-500">
-                Your request to manage <strong>{pendingClaim.mosque_name}</strong> is under review by the JamatFinder team. Once verified, you will be able to update jamat timings here.
+                Your request to manage <strong>{pendingClaim.mosque_name}</strong> is under review by the জামাতFinder team. Once verified, you will be able to update jamat timings here.
               </p>
               <button
-                onClick={handleLogout}
+                onClick={handleলগআউট}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 bg-red-50 px-4 py-2 rounded-lg cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" /> Sign Out
@@ -385,10 +390,10 @@ export default function AdminPortal() {
                 </div>
                 <button
                   type="button"
-                  onClick={handleLogout}
+                  onClick={handleলগআউট}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-red-600 px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer"
                 >
-                  <LogOut className="w-3.5 h-3.5" /> Logout
+                  <LogOut className="w-3.5 h-3.5" /> লগআউট
                 </button>
               </div>
 
@@ -469,10 +474,10 @@ export default function AdminPortal() {
               </div>
               <button
                 type="button"
-                onClick={handleLogout}
+                onClick={handleলগআউট}
                 className="flex items-center gap-1 text-xs text-slate-500 hover:text-red-600 px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer"
               >
-                <LogOut className="w-3.5 h-3.5" /> Logout
+                <LogOut className="w-3.5 h-3.5" /> লগআউট
               </button>
             </div>
 
@@ -490,12 +495,12 @@ export default function AdminPortal() {
 
             <div className="grid grid-cols-2 gap-4">
               {[
-                { key: 'fajr_jamat', label: 'Fajr Jamat' },
-                { key: 'dhuhr_jamat', label: 'Dhuhr Jamat' },
-                { key: 'asr_jamat', label: 'Asr Jamat' },
-                { key: 'maghrib_jamat', label: 'Maghrib Jamat' },
-                { key: 'isha_jamat', label: 'Isha Jamat' },
-                { key: 'jummah_jamat', label: 'Jummah Jamat' },
+                { key: 'fajr_jamat', label: 'Fajr জামাত' },
+                { key: 'dhuhr_jamat', label: 'Dhuhr জামাত' },
+                { key: 'asr_jamat', label: 'Asr জামাত' },
+                { key: 'maghrib_jamat', label: 'Maghrib জামাত' },
+                { key: 'isha_jamat', label: 'Isha জামাত' },
+                { key: 'jummah_jamat', label: 'Jummah জামাত' },
               ].map((field) => (
                 <div key={field.key}>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -563,7 +568,7 @@ export default function AdminPortal() {
               className="w-full flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 rounded-xl text-sm transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
-              {saving ? 'Saving...' : 'Save & Publish Jamat Timings'}
+              {saving ? 'Saving...' : 'Save & Publish জামাত Timings'}
             </button>
           </form>
         )}
