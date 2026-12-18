@@ -527,7 +527,7 @@ export default function AdminPortal() {
                   onChange={(e) => setMosque({ ...mosque, has_ac: e.target.checked })}
                   className="rounded text-emerald-600"
                 />
-                Air Conditioned (AC)
+                শীতাতপ নিয়ন্ত্রিত (AC)
               </label>
                 {[{ key: 'has_wudu', label: 'অজুখানা' },{ key: 'has_parking', label: 'Parking' },{ key: 'women_prayer_space', label: "মহিলাদের নামাজের জায়গা" },{ key: 'wheelchair_accessible', label: 'হুইলচেয়ার সুবিধা' },{ key: 'has_lift', label: 'লিফট' },].map((item) => (<label key={item.key} className="flex items-center gap-2 text-sm text-zinc-700 cursor-pointer"><input type="checkbox" checked={Boolean((mosque as any)[item.key])} onChange={(e) => setMosque({ ...mosque, [item.key]: e.target.checked })} className="h-4 w-4 rounded border-zinc-300 text-emerald-700 focus:ring-emerald-600" />{item.label}</label>))}
 

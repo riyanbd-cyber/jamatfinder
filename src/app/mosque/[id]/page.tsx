@@ -166,9 +166,9 @@ function MosqueProfileContent() {
   const facilities = useMemo(() => {
     if (!mosque) return [];
     return [
-      mosque.has_ac && { label: lang === 'bn' ? 'এসি সুবিধা' : 'Air Conditioned', Icon: Wind },
+      mosque.has_ac && { label: lang === 'bn' ? 'এসি সুবিধা' : 'শীতাতপ নিয়ন্ত্রিত', Icon: Wind },
       mosque.has_women_space && {
-        label: lang === 'bn' ? 'মহিলাদের নামাজের জায়গা' : "Women's Prayer Space",
+        label: lang === 'bn' ? 'মহিলাদের নামাজের জায়গা' : "মহিলাদের নামাজের স্থান",
         Icon: Accessibility,
       },
       mosque.has_elevator && { label: lang === 'bn' ? 'লিফট' : 'Elevator', Icon: ArrowUpDown },
@@ -341,7 +341,7 @@ function MosqueProfileContent() {
             {/* Facility & Accessibility Badges */}
             <div className="mt-5 flex flex-wrap gap-2">
               {[
-                { key: "has_ac", labelEn: "Air Conditioned", labelBn: "এসি সুবিধা" },
+                { key: "has_ac", labelEn: "শীতাতপ নিয়ন্ত্রিত", labelBn: "এসি সুবিধা" },
                 { key: "has_wudu", labelEn: "Wudu Area", labelBn: "ওযুখানা" },
                 { key: "has_parking", labelEn: "Parking", labelBn: "পার্কিং" },
                 { key: "women_prayer_space", labelEn: "Women's Area", labelBn: "মহিলাদের নামাজের জায়গা" },
