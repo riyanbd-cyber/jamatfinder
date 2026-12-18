@@ -269,7 +269,7 @@ export default function AdminPortal() {
             href="/"
             className="flex items-center gap-1 text-xs bg-emerald-800 hover:bg-emerald-700 px-3 py-2 rounded-lg transition"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Public Site
+            <ArrowLeft className="w-3.5 h-3.5" /> মূল পাতা
           </Link>
         </div>
       </header>
@@ -365,9 +365,9 @@ export default function AdminPortal() {
           pendingClaim ? (
             <div className="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-3">
               <Clock className="w-8 h-8 text-amber-500 mx-auto" />
-              <p className="font-bold text-slate-800">Verification Pending</p>
+              <p className="font-bold text-slate-800">যাচাইকরণ প্রক্রিয়াধীন</p>
               <p className="text-sm text-slate-500">
-                Your request to manage <strong>{pendingClaim.mosque_name}</strong> is under review by the জামাতFinder team. Once verified, you will be able to update jamat timings here.
+                <strong>{pendingClaim.mosque_name}</strong> পরিচালনার জন্য আপনার অনুরোধটি জামাতফাইন্ডার টিম পর্যালোচনা করছে। যাচাই সম্পন্ন হলে আপনি এখান থেকে জামাতের সময়সূচি আপডেট করতে পারবেন।
               </p>
               <button
                 onClick={handleলগআউট}
@@ -529,7 +529,7 @@ export default function AdminPortal() {
                 />
                 Air Conditioned (AC)
               </label>
-                {[{ key: 'has_wudu', label: 'Wudu Area' },{ key: 'has_parking', label: 'Parking' },{ key: 'women_prayer_space', label: "Women's Prayer Area" },{ key: 'wheelchair_accessible', label: 'Wheelchair Access' },{ key: 'has_lift', label: 'Lift / Elevator' },].map((item) => (<label key={item.key} className="flex items-center gap-2 text-sm text-zinc-700 cursor-pointer"><input type="checkbox" checked={Boolean((mosque as any)[item.key])} onChange={(e) => setMosque({ ...mosque, [item.key]: e.target.checked })} className="h-4 w-4 rounded border-zinc-300 text-emerald-700 focus:ring-emerald-600" />{item.label}</label>))}
+                {[{ key: 'has_wudu', label: 'অজুখানা' },{ key: 'has_parking', label: 'Parking' },{ key: 'women_prayer_space', label: "মহিলাদের নামাজের জায়গা" },{ key: 'wheelchair_accessible', label: 'হুইলচেয়ার সুবিধা' },{ key: 'has_lift', label: 'লিফট' },].map((item) => (<label key={item.key} className="flex items-center gap-2 text-sm text-zinc-700 cursor-pointer"><input type="checkbox" checked={Boolean((mosque as any)[item.key])} onChange={(e) => setMosque({ ...mosque, [item.key]: e.target.checked })} className="h-4 w-4 rounded border-zinc-300 text-emerald-700 focus:ring-emerald-600" />{item.label}</label>))}
 
               <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
                 <input
@@ -548,7 +548,7 @@ export default function AdminPortal() {
                   onChange={(e) => setMosque({ ...mosque, has_elevator: e.target.checked })}
                   className="rounded text-emerald-600"
                 />
-                Elevator
+                লিফট
               </label>
 
               <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
@@ -558,7 +558,7 @@ export default function AdminPortal() {
                   onChange={(e) => setMosque({ ...mosque, has_washroom: e.target.checked })}
                   className="rounded text-emerald-600"
                 />
-                Washroom
+                ওয়াশরুম
               </label>
             </div>
 
@@ -568,7 +568,7 @@ export default function AdminPortal() {
               className="w-full flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 rounded-xl text-sm transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
-              {saving ? 'Saving...' : 'Save & Publish জামাত Timings'}
+              {saving ? 'Saving...' : 'জামাতের সময়সূচি সংরক্ষণ ও প্রকাশ করুন'}
             </button>
           </form>
         )}
@@ -589,7 +589,7 @@ export default function AdminPortal() {
                         : 'border border-amber-900/20 bg-amber-50/60 text-emerald-950 hover:bg-amber-100/70'
                     }`}
                   >
-                    {tab}
+                    {tab === 'all' ? 'সব' : tab === 'pending' ? 'অপেক্ষমাণ' : tab === 'approved' ? 'অনুমোদিত' : 'প্রত্যাখ্যাত'}
                   </button>
                 ))}
               </div>

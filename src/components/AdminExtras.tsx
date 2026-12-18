@@ -233,7 +233,7 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
           <select value={staffRole} onChange={(e) => setStaffRole(e.target.value)} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white">
             <option value="Imam">Imam</option>
             <option value="Muazzin">Muazzin</option>
-            <option value="Khadim">Khadim</option>
+            <option value="Khadim">খাদেম</option>
             <option value="Staff">Staff</option>
           </select>
           <input value={staffDegrees} onChange={(e) => setStaffDegrees(e.target.value)} placeholder="ডিগ্রি / যোগ্যতা (যেমন: হাফেজ, Maulana, Kamil)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
@@ -337,7 +337,7 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
           <input value={bankAccountNumber} onChange={(e) => setBankAccountNumber(e.target.value)} placeholder="ব্যাংক অ্যাকাউন্ট নম্বর" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <input value={bankBranch} onChange={(e) => setBankBranch(e.target.value)} placeholder="ব্যাংকের শাখা" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <input value={bankRoutingNumber} onChange={(e) => setBankRoutingNumber(e.target.value)} placeholder="রাউটিং নম্বর" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
-          <input value={donationNote} onChange={(e) => setDonationNote(e.target.value)} placeholder="রেফারেন্স নোট (e.g. অজুখানা উল্লেখ করুন area)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={donationNote} onChange={(e) => setDonationNote(e.target.value)} placeholder="রেফারেন্স নোট (যেমন: অজুখানা উল্লেখ করুন area)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <button type="submit" disabled={savingDonations} className="md:col-span-2 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500">
             {donationSaved ? <Check className="w-4 h-4" /> : null}
             {savingDonations ? 'সংরক্ষণ হচ্ছে...' : donationSaved ? 'Saved!' : 'অনুদানের তথ্য সংরক্ষণ করুন'}
