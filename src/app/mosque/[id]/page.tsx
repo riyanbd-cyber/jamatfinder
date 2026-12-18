@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import MosqueLedBoard from '@/components/MosqueLedBoard';
+import { localizeMosqueName } from "@/lib/bnMosque";
 
 const PRAYER_FIELDS = [
   { key: 'fajr_jamat', en: 'Fajr', bn: 'ফজর' },
@@ -256,12 +257,12 @@ function MosqueProfileContent() {
               {mosque.watermark_url && (
                 <img
                   src={mosque.watermark_url}
-                  alt={mosque.name}
+                  alt={localizeMosqueName(mosque.name, mosque.name_bn, lang)}
                   className="w-16 h-16 rounded-xl object-cover border-2 border-emerald-500/50 shadow"
                 />
               )}
               <div>
-                <h1 className="text-2xl md:text-3xl font-bold">{mosque.name}</h1>
+                <h1 className="text-2xl md:text-3xl font-bold">{localizeMosqueName(mosque.name, mosque.name_bn, lang)}</h1>
                 <p className="text-emerald-100 text-sm mt-0.5 flex items-center gap-1.5">
                   <MapPin className="w-4 h-4 shrink-0" />
                   {mosque.address || mosque.area || mosque.location || 'Dhaka'}
@@ -324,7 +325,7 @@ function MosqueProfileContent() {
 
           <div className="mb-6">
               <MosqueLedBoard
-                name={lang === 'bn' ? mosque.name_bn || mosque.name || '' : mosque.name || mosque.name_bn || ''}
+                name={localizeMosqueName(mosque.name, mosque.name_bn, lang)}
                 address={lang === 'bn' ? mosque.address_bn || mosque.address || mosque.area || '' : mosque.address || mosque.area || mosque.address_bn || ''}
                 courtesy={mosque.courtesy || mosque.submitted_by || ''}
                 lang={lang}

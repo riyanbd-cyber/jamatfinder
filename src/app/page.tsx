@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import AreaFilterBar from '@/components/AreaFilterBar';
 import { supabase } from '@/lib/supabase';
 import { MapPin, Search, Navigation, Wind, Users, CheckCircle2 } from 'lucide-react';
+import { localizeMosqueName } from "@/lib/bnMosque";
 
 interface Mosque {
   id: string;
@@ -265,7 +266,7 @@ export default function Home() {
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <Link href={`/mosque/${mosque.id}`} className="text-lg font-bold text-slate-900 hover:text-emerald-700 hover:underline">
-  {mosque.name}
+  {localizeMosqueName(mosque.name, mosque.name_bn, 'bn')}
 </Link>
 
                       {mosque.distanceKm !== undefined && (

@@ -6,11 +6,13 @@ import { Lock, LogOut, Save, CheckCircle2, ArrowLeft, Clock, UserPlus } from 'lu
 import Link from 'next/link';
 import LanguageToggle from '@/components/LanguageToggle';
 import AdminExtras from '@/components/AdminExtras';
+import { localizeMosqueName } from "@/lib/bnMosque";
 
 interface Mosque {
   watermark_url?: string;
   id: string;
   name: string;
+  name_bn?: string | null;
   address: string;
   fajr_jamat: string;
   dhuhr_jamat: string;
@@ -367,7 +369,7 @@ export default function AdminPortal() {
               <Clock className="w-8 h-8 text-amber-500 mx-auto" />
               <p className="font-bold text-slate-800">যাচাইকরণ প্রক্রিয়াধীন</p>
               <p className="text-sm text-slate-500">
-                <strong>{pendingClaim.mosque_name}</strong> পরিচালনার জন্য আপনার অনুরোধটি জামাতফাইন্ডার টিম পর্যালোচনা করছে। যাচাই সম্পন্ন হলে আপনি এখান থেকে জামাতের সময়সূচি আপডেট করতে পারবেন।
+                <strong>{localizeMosqueName(pendingClaim.mosque_name, undefined, 'bn')}</strong> পরিচালনার জন্য আপনার অনুরোধটি জামাতফাইন্ডার টিম পর্যালোচনা করছে। যাচাই সম্পন্ন হলে আপনি এখান থেকে জামাতের সময়সূচি আপডেট করতে পারবেন।
               </p>
               <button
                 onClick={handleলগআউট}
@@ -469,7 +471,7 @@ export default function AdminPortal() {
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
                   নির্ধারিত মসজিদ
                 </span>
-                <h2 className="text-xl font-bold text-slate-900 mt-1.5">{mosque.name}</h2>
+                <h2 className="text-xl font-bold text-slate-900 mt-1.5">{localizeMosqueName(mosque.name, mosque.name_bn, 'bn')}</h2>
                 <p className="text-xs text-slate-500">{mosque.address}</p>
               </div>
               <button

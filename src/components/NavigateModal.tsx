@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import 'leaflet/dist/leaflet.css';
+import { localizeMosqueName } from "@/lib/bnMosque";
 
 type NavigateModalProps = {
   mosque: {
     name: string;
-    address: string;
+    name_bn?: string | null; address: string;
     latitude: number;
     longitude: number;
   };
@@ -79,7 +80,7 @@ export default function NavigateModal({ mosque, onClose }: NavigateModalProps) {
         weight: 3,
       })
         .addTo(map)
-        .bindPopup(mosque.name)
+        .bindPopup(localizeMosqueName(mosque.name, mosque.name_bn, isBangla ? 'bn' : 'en'))
         .openPopup();
 
       if (!navigator.geolocation) {
@@ -196,7 +197,7 @@ export default function NavigateModal({ mosque, onClose }: NavigateModalProps) {
             <p className="text-xs uppercase tracking-wider text-emerald-100 font-semibold">
               {isBangla ? 'লাইভ নেভিগেশন' : 'Live Navigation'}
             </p>
-            <h2 className="text-lg font-bold leading-snug">{mosque.name}</h2>
+            <h2 className="text-lg font-bold leading-snug">{localizeMosqueName(mosque.name, mosque.name_bn, isBangla ? 'bn' : 'en')}</h2>
             <p className="text-xs text-emerald-100">{mosque.address}</p>
           </div>
           <button
