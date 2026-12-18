@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { Lock, LogOut, Save, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { Lock, LogOut, Save, CheckCircle2, ArrowLeft, Clock, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import LanguageToggle from '@/components/LanguageToggle';
 
@@ -22,11 +22,26 @@ interface Mosque {
   has_washroom: boolean;
 }
 
+interface MosqueOption {
+  id: string;
+  name: string;
+  address: string;
+}
+
 export default function AdminPortal() {
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [user, setUser] = useState<any>(null);
   const [mosque, setMosque] = useState<Mosque | null>(null);
+  const [mosqueList, setMosqueList] = useState<MosqueOption[]>([]);
+  const [pendingClaim, setPendingClaim] = useState<{ mosque_name?: string; status: string } | null>(null);
+
+  const [selectedMosqueId, setSelectedMosqueId] = useState('');
+  const [committeeName, setCommitteeName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [submittingClaim, setSubmittingClaim] = useState(false);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
@@ -53,35 +68,116 @@ export default function AdminPortal() {
 
     if (!error && data) {
       setMosque(data);
+      setPendingClaim(null);
     } else {
       setMosque(null);
+      await fetchClaimData(userId);
     }
     setLoading(false);
   }
 
-  async function handleLogin(e: React.FormEvent) {
+  async function fetchClaimData(userId: string) {
+    const [{ data: claims }, { data: mosques }] = await Promise.all([
+      supabase
+        .from('mosque_claims')
+        .select('status, mosque_id, mosques(name)')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+        .limit(1),
+      supabase.from('mosques').select('id, name, address').order('name', { ascending: true }),
+    ]);
+
+    if (mosques) setMosqueList(mosques);
+    if (claims && claims.length > 0 && claims[0].status === 'pending') {
+      const m = claims[0].mosques as any;
+      setPendingClaim({
+        status: claims[0].status,
+        mosque_name: m?.name || 'your selected mosque',
+      });
+    } else {
+      setPendingClaim(null);
+    }
+  }
+
+  async function handleAuth(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg('');
+    setMessage('');
     setLoading(true);
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
+    if (authMode === 'login') {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        setErrorMsg(error.message);
+        setLoading(false);
+      } else if (data.user) {
+        setUser(data.user);
+        await fetchAssignedMosque(data.user.id);
+      }
+    } else {
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      if (error) {
+        setErrorMsg(error.message);
+        setLoading(false);
+      } else if (data.session?.user) {
+        setUser(data.session.user);
+        await fetchAssignedMosque(data.session.user.id);
+      } else {
+        setMessage('Account created! Check your email to confirm, then sign in.');
+        setAuthMode('login');
+        setLoading(false);
+      }
+    }
+  }
+
+  async function handleClaimSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!user || !selectedMosqueId) return;
+    setSubmittingClaim(true);
+    setErrorMsg('');
+    setMessage('');
+
+    const { error } = await supabase.from('mosque_claims').insert({
+      user_id: user.id,
+      user_email: user.email,
+      mosque_id: selectedMosqueId,
+      committee_name: committeeName.trim(),
+      phone: phone.trim(),
     });
 
     if (error) {
-      setErrorMsg(error.message);
-      setLoading(false);
-    } else if (data.user) {
-      setUser(data.user);
-      await fetchAssignedMosque(data.user.id);
+      setSubmittingClaim(false);
+      setErrorMsg('Failed to submit request: ' + error.message);
+      return;
     }
+
+    const picked = mosqueList.find((m) => m.id === selectedMosqueId);
+
+    try {
+      await fetch('/api/notify-claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mosqueName: picked?.name || selectedMosqueId,
+          committeeName: committeeName.trim(),
+          phone: phone.trim(),
+          email: user.email,
+        }),
+      });
+    } catch {
+      // Claim is already saved in Supabase even if the alert fails
+    }
+
+    setSubmittingClaim(false);
+    setPendingClaim({ status: 'pending', mosque_name: picked?.name || 'your mosque' });
+    setMessage('Verification request submitted!');
   }
 
   async function handleLogout() {
     await supabase.auth.signOut();
     setUser(null);
     setMosque(null);
+    setPendingClaim(null);
   }
 
   async function handleSave(e: React.FormEvent) {
@@ -139,15 +235,45 @@ export default function AdminPortal() {
           <div className="text-center py-12 text-slate-500">Checking credentials...</div>
         ) : !user ? (
           <form
-            onSubmit={handleLogin}
+            onSubmit={handleAuth}
             className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4"
           >
+            <div className="flex gap-2 bg-slate-100 p-1 rounded-xl">
+              <button
+                type="button"
+                onClick={() => { setAuthMode('login'); setErrorMsg(''); }}
+                className={`flex-1 py-2 text-xs font-semibold rounded-lg transition cursor-pointer ${
+                  authMode === 'login' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-500'
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => { setAuthMode('signup'); setErrorMsg(''); }}
+                className={`flex-1 py-2 text-xs font-semibold rounded-lg transition cursor-pointer ${
+                  authMode === 'signup' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-500'
+                }`}
+              >
+                Committee Sign Up
+              </button>
+            </div>
+
             <div className="flex items-center gap-2 text-emerald-800 font-bold text-lg">
-              <Lock className="w-5 h-5" /> Mosque Admin Login
+              {authMode === 'login' ? <Lock className="w-5 h-5" /> : <UserPlus className="w-5 h-5" />}
+              {authMode === 'login' ? 'Mosque Admin Login' : 'Create Committee Account'}
             </div>
             <p className="text-sm text-slate-500">
-              Sign in with your assigned mosque committee email and password to update jamat timings.
+              {authMode === 'login'
+                ? 'Sign in with your committee email and password to update jamat timings.'
+                : 'Create an account, then select your mosque so our team can verify and link your access.'}
             </p>
+
+            {message && (
+              <div className="bg-emerald-50 text-emerald-800 text-xs p-3 rounded-lg border border-emerald-200">
+                {message}
+              </div>
+            )}
 
             {errorMsg && (
               <div className="bg-red-50 text-red-700 text-xs p-3 rounded-lg border border-red-200">
@@ -176,6 +302,7 @@ export default function AdminPortal() {
               <input
                 type="password"
                 required
+                minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
@@ -187,22 +314,107 @@ export default function AdminPortal() {
               type="submit"
               className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer"
             >
-              Sign In
+              {authMode === 'login' ? 'Sign In' : 'Create Account'}
             </button>
           </form>
         ) : !mosque ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-3">
-            <p className="font-bold text-slate-800">No Mosque Assigned Yet</p>
-            <p className="text-sm text-slate-500">
-              Logged in as <strong>{user.email}</strong>, but your account has not been linked to a mosque in Supabase yet.
-            </p>
-            <button
-              onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 bg-red-50 px-4 py-2 rounded-lg cursor-pointer"
+          pendingClaim ? (
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-3">
+              <Clock className="w-8 h-8 text-amber-500 mx-auto" />
+              <p className="font-bold text-slate-800">Verification Pending</p>
+              <p className="text-sm text-slate-500">
+                Your request to manage <strong>{pendingClaim.mosque_name}</strong> is under review by the JamatFinder team. Once verified, you will be able to update jamat timings here.
+              </p>
+              <button
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 bg-red-50 px-4 py-2 rounded-lg cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" /> Sign Out
+              </button>
+            </div>
+          ) : (
+            <form
+              onSubmit={handleClaimSubmit}
+              className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4"
             >
-              <LogOut className="w-3.5 h-3.5" /> Sign Out
-            </button>
-          </div>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h2 className="font-bold text-lg text-slate-900">Request Mosque Access</h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Logged in as <strong>{user.email}</strong>
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-red-600 px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" /> Logout
+                </button>
+              </div>
+
+              {errorMsg && (
+                <div className="bg-red-50 text-red-700 text-xs p-3 rounded-lg border border-red-200">
+                  {errorMsg}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                  Select Your Mosque
+                </label>
+                <select
+                  required
+                  value={selectedMosqueId}
+                  onChange={(e) => setSelectedMosqueId(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                >
+                  <option value="">-- Choose an enlisted mosque --</option>
+                  {mosqueList.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name} — {m.address}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                  Your Name &amp; Role
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={committeeName}
+                  onChange={(e) => setCommitteeName(e.target.value)}
+                  placeholder="e.g., Karim Uddin, Secretary"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                  Phone / WhatsApp Number
+                </label>
+                <input
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="01XXXXXXXXX"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={submittingClaim}
+                className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer"
+              >
+                {submittingClaim ? 'Submitting...' : 'Submit Verification Request'}
+              </button>
+            </form>
+          )
         ) : (
           <form
             onSubmit={handleSave}
