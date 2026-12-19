@@ -305,58 +305,60 @@ export default function Home() {
 
                 <div className="mt-4 grid grid-cols-3 sm:grid-cols-6 gap-2">
                   {[
-                    { label: 'Fajr', time: mosque.fajr_jamat },
-                    { label: 'Dhuhr', time: mosque.dhuhr_jamat },
-                    { label: 'Asr', time: mosque.asr_jamat },
-                    { label: 'Maghrib', time: mosque.maghrib_jamat },
-                    { label: 'Isha', time: mosque.isha_jamat },
-                    { label: 'Jummah', time: mosque.jummah_jamat, highlight: true },
-                  ].map((prayer) => (
-                    <div
-                      key={prayer.label}
-                      className={`rounded-xl p-2.5 text-center border ${
-                        prayer.highlight
-                          ? 'bg-amber-50/70 border-amber-200'
-                          : 'bg-slate-50 border-slate-100'
-                      }`}
-                    >
-                      <div className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">
-                        {prayer.label}
-                      </div>
-                      <div className="text-sm font-bold text-slate-900 mt-0.5">
-                        {toBnDigitsKeepMeridiem(formatTime(prayer.time))}
-                      </div>
-                    </div>
-                  ))}
+            { label: true ? "\u09ab\u099c\u09b0" : "Fajr", time: mosque.fajr_jamat },
+            { label: true ? "\u09af\u09cb\u09b9\u09b0" : "Dhuhr", time: mosque.dhuhr_jamat },
+            { label: true ? "\u0986\u09b8\u09b0" : "Asr", time: mosque.asr_jamat },
+            { label: true ? "\u09ae\u09be\u0997\u09b0\u09bf\u09ac" : "Maghrib", time: mosque.maghrib_jamat },
+            { label: true ? "\u0987\u09b6\u09be" : "Isha", time: mosque.isha_jamat },
+            { label: true ? "\u099c\u09c1\u09ae\u09be" : "Jummah", time: mosque.jummah_jamat, highlight: true },
+          ].map((prayer) => (
+            <div
+              key={prayer.label}
+              className={`rounded-xl p-2.5 text-center border transition ${
+                prayer.highlight
+                  ? "bg-[#f5efe6] border-[#d8cbb8] ring-1 ring-[#b08968]/25"
+                  : "bg-[#faf8f5] border-[#e8e2d9]"
+              }`}
+            >
+              <div className={`text-[11px] font-semibold tracking-wide ${
+                prayer.highlight ? "text-[#9a7250]" : "text-[#1b4332]/80"
+              }`}>
+                {prayer.label}
+              </div>
+              <div className="text-sm font-bold text-[#1f2937] mt-0.5">
+                {toBnDigitsKeepMeridiem(formatTime(prayer.time))}
+              </div>
+            </div>
+          ))}
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2 text-xs text-slate-500">
-                  <div className="flex items-center gap-3">
-                    {getCardAmenities(mosque).ac && (
-                      <span className="flex items-center gap-1 text-slate-600">
-                        <Wind className="w-3.5 h-3.5 text-sky-600" /> AC
-                      </span>
-                    )}
-                    {getCardAmenities(mosque).womenSpace && (
-                      <span className="flex items-center gap-1 text-slate-600">
-                        <Users className="w-3.5 h-3.5 text-purple-600" /> Women&apos;s Space
-                      </span>
-                    )}
-              {getCardAmenities(mosque).elevator && (
-                <span className="flex items-center gap-1 text-slate-600">
-                  Elevator
-                </span>
-              )}
-              {getCardAmenities(mosque).washroom && (
-                <span className="flex items-center gap-1 text-slate-600">
-                  Washroom
-                </span>
-              )}
-                  </div>
-                  <span className="flex items-center gap-1 text-emerald-700 font-medium">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Verified Schedule
-                  </span>
-                </div>
+                <div className="mt-4 pt-3 border-t border-[#ece6dc] flex items-center justify-between flex-wrap gap-2 text-xs text-[#6b7280]">
+        <div className="flex items-center flex-wrap gap-2">
+          {getCardAmenities(mosque).ac && (
+            <span className="inline-flex items-center gap-1 rounded-lg border border-[#e5e0d8] bg-[#faf8f5] px-2.5 py-1 text-[#1b4332]">
+              <Wind className="w-3.5 h-3.5 text-[#2d6a4f]" /> {true ? "\u098f\u09b8\u09bf" : "AC"}
+            </span>
+          )}
+          {getCardAmenities(mosque).womenSpace && (
+            <span className="inline-flex items-center gap-1 rounded-lg border border-[#e5e0d8] bg-[#faf8f5] px-2.5 py-1 text-[#1b4332]">
+              <Users className="w-3.5 h-3.5 text-[#9a7250]" /> {true ? "\u09ae\u09b9\u09bf\u09b2\u09be \u09b8\u09cd\u09aa\u09c7\u09b8" : "Women's Space"}
+            </span>
+          )}
+          {getCardAmenities(mosque).elevator && (
+            <span className="inline-flex items-center gap-1 rounded-lg border border-[#e5e0d8] bg-[#faf8f5] px-2.5 py-1 text-[#4b5563]">
+              {true ? "\u09b2\u09bf\u09ab\u09cd\u099f" : "Elevator"}
+            </span>
+          )}
+          {getCardAmenities(mosque).washroom && (
+            <span className="inline-flex items-center gap-1 rounded-lg border border-[#e5e0d8] bg-[#faf8f5] px-2.5 py-1 text-[#4b5563]">
+              {true ? "\u0993\u09af\u09bc\u09be\u09b6\u09b0\u09c1\u09ae" : "Washroom"}
+            </span>
+          )}
+        </div>
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#e9f2ee] px-2.5 py-1 text-[#1b4332] font-medium">
+          <CheckCircle2 className="w-3.5 h-3.5" /> {true ? "\u09af\u09be\u099a\u09be\u0987\u0995\u09c3\u09a4 \u09b8\u09ae\u09af\u09bc\u09b8\u09c2\u099a\u09bf" : "Verified Schedule"}
+        </span>
+      </div>
               </div>
             ))}
           </div>
