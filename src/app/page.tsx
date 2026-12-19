@@ -107,7 +107,7 @@ const AREA_BN: Record<string, string> = {
 
 const MOSQUE_PREFIX_BN: Array<[string, string]> = [
   ["Abdullahpur", "আব্দুল্লাহপুর"],
-  ["Adabor Central", "আদাবর সেন্ট্রাল"],
+  ["Adabor Central", "আদাবর কেন্দ্রীয় জামে মসজিদ"],
 ];
 
 function formatAreaLabel(area: string, lang: string): string {

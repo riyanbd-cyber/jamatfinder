@@ -1,3 +1,93 @@
+const EXTRA_BN_TERMS: Record<string, string> = {
+  "abdullahpur": "আব্দুল্লাহপুর",
+  "adabor": "আদাবর",
+  "adarsha nagar": "আদর্শ নগর",
+  "adarshonagar": "আদর্শ নগর",
+  "agargaon": "আগারগাঁও",
+  "asad avenue": "আসাদ এভিনিউ",
+  "azimpur dayerha sharif": "আজিমপুর দায়েরা শরীফ",
+  "azimpur": "আজিমপুর",
+  "aziz super market": "আজিজ সুপার মার্কেট",
+  "babubazar": "বাবুবাজার",
+  "bailey road": "বেইলি রোড",
+  "baitul huda": "বায়তুল হুদা",
+  "abedin": "আবেদীন",
+  "aman": "আমান",
+  "majid": "মজিদ",
+  "masjid": "মসজিদ",
+  "jame masjid": "জামে মসজিদ",
+  "kendriya jame masjid": "কেন্দ্রীয় জামে মসজিদ",
+  "badda / rampura": "বাড্ডা / রামপুরা",
+  "badda": "বাড্ডা",
+  "rampura": "রামপুরা",
+  "banani": "বনানী",
+  "bashundhara r/a": "বসুন্ধরা আবাসিক এলাকা",
+  "bashundhara residential area": "বসুন্ধরা আবাসিক এলাকা",
+  "bashundhara": "বসুন্ধরা",
+  "maniknagar": "মানিকনগর",
+  "jatrabari": "যাত্রাবাড়ী",
+  "jattrabari": "যাত্রাবাড়ী",
+  "dhanmondi": "ধানমন্ডি",
+  "gulshan": "গুলশান",
+  "kakrail": "কাকরাইল",
+  "uttara": "উত্তরা",
+  "mohammadpur": "মোহাম্মদপুর",
+  "motijheel": "মতিঝিল",
+  "mirpur": "মিরপুর",
+  "baridhara": "বারিধারা",
+  "khilkhet": "খিলক্ষেত",
+  "banasree": "বনশ্রী",
+  "aftabnagar": "আফতাবনগর",
+  "niketon": "নিকেতন",
+  "mohakhali": "মহাখালী",
+  "farmgate": "ফার্মগেট",
+  "shahbagh": "শাহবাগ",
+  "tejgaon": "তেজগাঁও",
+  "malibagh": "মালিবাগ",
+  "moghbazar": "মগবাজার",
+  "shantinagar": "শান্তিনগর",
+  "lalmatia": "লালমাটিয়া",
+  "jigatola": "জিগাতলা",
+  "shonkor": "শংকর",
+  "hatirpool": "হাতিরপুল",
+  "panthapath": "পান্থপথ",
+  "khilgaon": "খিলগাঁও",
+  "mugda": "মুগদা",
+  "demra": "ডেমরা",
+  "old dhaka": "পুরান ঢাকা",
+  "puran dhaka": "পুরান ঢাকা",
+  "narayanganj": "নারায়ণগঞ্জ",
+  "savar": "সাভার",
+  "gazipur": "গাজীপুর",
+  "chattogram": "চট্টগ্রাম",
+  "chittagong": "চট্টগ্রাম",
+  "cox's bazar": "কক্সবাজার",
+  "sylhet": "সিলেট",
+  "rajshahi": "রাজশাহী",
+  "khulna": "খুলনা",
+  "barishal": "বরিশাল",
+  "rangpur": "রংপুর",
+  "mymensingh": "ময়মনসিংহ",
+  "cumilla": "কুমিল্লা",
+  "kushtia": "কুষ্টিয়া",
+  "pirojpur": "পিরোজপুর",
+  "jhalokathi": "ঝালকাঠি",
+  "naogaon": "নওগাঁ"
+};
+const SORTED_EXTRA_KEYS = Object.keys(EXTRA_BN_TERMS).sort((a, b) => b.length - a.length);
+function escapeTerm(s: string): string { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"); }
+export function forceBanglaText(value: string | null | undefined, lang?: string): string {
+  const raw = (value ?? "").trim();
+  if (!raw) return "";
+  if (lang && lang !== "bn") return raw;
+  let out = raw;
+  for (const key of SORTED_EXTRA_KEYS) {
+    const re = new RegExp("(^|[^\\p{L}\\p{N}])(" + escapeTerm(key) + ")(?=$|[^\\p{L}\\p{N}])", "giu");
+    out = out.replace(re, (_, prefix) => prefix + EXTRA_BN_TERMS[key]);
+  }
+  return out;
+}
+
 const AREA_MAP: Array<[string, string]> = [
   ["Bashundhara R/A", "\u09ac\u09b8\u09c1\u09a8\u09cd\u09a7\u09b0\u09be \u0986\u09ac\u09be\u09b8\u09bf\u0995 \u098f\u09b2\u09be\u0995\u09be"],
   ["Maniknagar / Jatrabari", "\u09ae\u09be\u09a8\u09bf\u0995\u09a8\u0997\u09b0 / \u09af\u09be\u09a4\u09cd\u09b0\u09be\u09ac\u09be\u09a1\u09bc\u09c0"],
@@ -60,20 +150,10 @@ const MOSQUE_TOKENS: Array<[RegExp, string]> = [
   [/\band\b/gi, "\u0993"],
 ];
 
-export function localizeMosqueName(
-  name: string | null | undefined,
-  nameBn: string | null | undefined,
-  lang: string
-): string {
-  const base = (name || "").trim();
-  const bn = (nameBn || "").trim();
-  if (lang !== "bn") return base || bn;
-
-  let candidate = bn || base;
-  for (const [rx, replacement] of MOSQUE_TOKENS) {
-    candidate = candidate.replace(rx, replacement);
-  }
-  return candidate.replace(/\s{2,}/g, " ").trim();
+function _legacyLocalizeMosqueName(name?: string | null, nameBn?: string | null, lang?: string): string {
+  if (lang !== "bn") return (name || nameBn || "").trim();
+  const base = (nameBn && /[\u0980-\u09FF]/.test(nameBn) ? nameBn : name) || "";
+  return forceBanglaText(base, "bn");
 }
 
 export function localizeAreaName(area: string | null | undefined, lang: string): string {
@@ -87,4 +167,96 @@ export function localizeAreaName(area: string | null | undefined, lang: string):
     out = out.replace(new RegExp(en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), bn);
   }
   return out;
+}
+
+const _CARD_BN_WORDS: Record<string, string> = {
+  "abdullahpur": "আব্দুল্লাহপুর",
+  "adabor": "আদাবর",
+  "adabor central": "আদাবর কেন্দ্রীয়",
+  "adarsha nagar": "আদর্শ নগর",
+  "adarshonagar": "আদর্শ নগর",
+  "agargaon": "আগারগাঁও",
+  "asad avenue": "আসাদ এভিনিউ",
+  "azimpur dayerha sharif": "আজিমপুর দায়েরা শরীফ",
+  "azimpur": "আজিমপুর",
+  "aziz super market": "আজিজ সুপার মার্কেট",
+  "babubazar": "বাবুবাজার",
+  "bailey road": "বেইলি রোড",
+  "baitul huda": "বায়তুল হুদা",
+  "abedin": "আবেদীন",
+  "aman": "আমান",
+  "majid": "মজিদ",
+  "masjid": "মসজিদ",
+  "jame masjid": "জামে মসজিদ",
+  "kendriya jame masjid": "কেন্দ্রীয় জামে মসজিদ",
+  "central": "কেন্দ্রীয়",
+  "badda / rampura": "বাড্ডা / রামপুরা",
+  "badda": "বাড্ডা",
+  "rampura": "রামপুরা",
+  "banani": "বনানী",
+  "bashundhara r/a": "বসুন্ধরা আবাসিক এলাকা",
+  "bashundhara residential area": "বসুন্ধরা আবাসিক এলাকা",
+  "bashundhara": "বসুন্ধরা",
+  "maniknagar": "মানিকনগর",
+  "jatrabari": "যাত্রাবাড়ী",
+  "jattrabari": "যাত্রাবাড়ী",
+  "dhanmondi": "ধানমন্ডি",
+  "gulshan": "গুলশান",
+  "kakrail": "কাকরাইল",
+  "uttara": "উত্তরা",
+  "mohammadpur": "মোহাম্মদপুর",
+  "motijheel": "মতিঝিল",
+  "mirpur": "মিরপুর",
+  "baridhara": "বারিধারা",
+  "khilkhet": "খিলক্ষেত",
+  "banasree": "বনশ্রী",
+  "aftabnagar": "আফতাবনগর",
+  "niketon": "নিকেতন",
+  "mohakhali": "মহাখালী",
+  "farmgate": "ফার্মগেট",
+  "shahbagh": "শাহবাগ",
+  "tejgaon": "তেজগাঁও",
+  "malibagh": "মালিবাগ",
+  "moghbazar": "মগবাজার",
+  "shantinagar": "শান্তিনগর",
+  "lalmatia": "লালমাটিয়া",
+  "jigatola": "জিগাতলা",
+  "shonkor": "শংকর",
+  "hatirpool": "হাতিরপুল",
+  "panthapath": "পান্থপথ",
+  "khilgaon": "খিলগাঁও",
+  "mugda": "মুগদা",
+  "demra": "ডেমরা",
+  "old dhaka": "পুরান ঢাকা",
+  "puran dhaka": "পুরান ঢাকা",
+  "narayanganj": "নারায়ণগঞ্জ",
+  "savar": "সাভার",
+  "gazipur": "গাজীপুর",
+  "chattogram": "চট্টগ্রাম",
+  "chittagong": "চট্টগ্রাম",
+  "cox's bazar": "কক্সবাজার",
+  "sylhet": "সিলেট",
+  "rajshahi": "রাজশাহী",
+  "khulna": "খুলনা",
+  "barishal": "বরিশাল",
+  "rangpur": "রংপুর",
+  "mymensingh": "ময়মনসিংহ",
+  "cumilla": "কুমিল্লা",
+  "kushtia": "কুষ্টিয়া",
+  "pirojpur": "পিরোজপুর",
+  "jhalokathi": "ঝালকাঠি",
+  "naogaon": "নওগাঁ"
+};
+const _CARD_BN_KEYS = Object.keys(_CARD_BN_WORDS).sort((a, b) => b.length - a.length);
+function _escapeCardKey(s: string): string { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"); }
+export function localizeMosqueName(name?: string | null, nameBn?: string | null, lang?: string): string {
+  const rawName = (name ?? "").trim();
+  const rawBn = (nameBn ?? "").trim();
+  if (lang !== "bn") return rawName || rawBn;
+  let out = (rawBn && /[\u0980-\u09FF]/.test(rawBn) ? rawBn : rawName || rawBn);
+  for (const key of _CARD_BN_KEYS) {
+    const re = new RegExp("(^|[^\\p{L}\\p{N}])(" + _escapeCardKey(key) + ")(?=$|[^\\p{L}\\p{N}])", "giu");
+    out = out.replace(re, (_, prefix) => prefix + _CARD_BN_WORDS[key]);
+  }
+  return out.replace(/\s+/g, " ").trim();
 }
