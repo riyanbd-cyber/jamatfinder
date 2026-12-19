@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminEnglishGuard } from "@/components/AdminEnglishGuard";
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import LanguageToggle from '@/components/LanguageToggle';
@@ -246,6 +247,8 @@ export default function AdminProfilePage() {
   }
 
   return (
+    <>
+      <AdminEnglishGuard lang={uiLang === "bn" ? "bn" : "en"} />
     <div className="min-h-screen bg-slate-50 p-6">
       <div className="max-w-3xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -539,5 +542,6 @@ export default function AdminProfilePage() {
         )}
       </div>
     </div>
+    </>
   );
 }

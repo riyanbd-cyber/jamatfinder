@@ -1,6 +1,6 @@
 'use client';
 
-
+import { AdminEnglishGuard } from "@/components/AdminEnglishGuard";
 const ADMIN_COPY = {
   bn: {
   noClaims: 'No claim requests found.',
@@ -268,7 +268,9 @@ export default function AdminPortal() {
   };
 
   return (
-    <div className="min-h-screen sunnah-surface bg-[#faf6ef] text-[#1b4332]">
+    <>
+      <AdminEnglishGuard lang={uiLang === "bn" ? "bn" : "en"} />
+      <div className="min-h-screen sunnah-surface bg-[#faf6ef] text-[#1b4332]">
       {mosque?.watermark_url && (<div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center opacity-10" style={{ backgroundImage: `url(${mosque.watermark_url})` }} />)}
       <header className="bg-emerald-900 text-white shadow flex flex-wrap  justify-between gap-4 flex  gap-3 sm:flex-row sm: sm:justify-between flex  gap-3 sm:flex-row sm: sm:justify-between sm:text-left flex flex-row items-center justify-between gap-4 text-left">
         <div className="max-w-xl mx-auto px-4 py-5 flex items-center justify-between">
@@ -663,5 +665,6 @@ export default function AdminPortal() {
           </section>
       </main>
     </div>
+      </>
   );
 }
