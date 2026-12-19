@@ -236,9 +236,17 @@ export default function Home() {
                 Live Mosque Jamat Timings & Locator • Dhanmondi, Dhaka
               </p>
             </div>
-            <span className="bg-emerald-700/80 border border-emerald-500/40 text-xs px-3 py-1 rounded-full font-medium">
-              Dhaka Pilot
-            </span>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/admin"
+                className="bg-white/95 hover:bg-white text-[#1b4332] text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-sm transition shrink-0"
+              >
+                {siteLang === 'bn' ? 'কমিটি লগইন / সাইন আপ' : 'Committee Login / Sign Up'}
+              </Link>
+              <span className="bg-emerald-700/80 border border-emerald-500/40 text-xs px-3 py-1 rounded-full font-medium shrink-0">
+                {siteLang === 'bn' ? 'ঢাকা পাইলট' : 'Dhaka Pilot'}
+              </span>
+            </div>
           </div>
 
           <div className="mt-5 flex flex-col sm:flex-row gap-3">
@@ -262,7 +270,7 @@ export default function Home() {
             </button>
           </div>
         </div>
-        <div className="fixed top-4 right-4 z-50"><LanguageToggle /></div>
+        <div className="fixed bottom-5 right-5 z-50"><LanguageToggle /></div>
       </header>
 
       <main className="max-w-3xl mx-auto px-4 py-6">
