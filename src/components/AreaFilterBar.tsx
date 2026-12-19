@@ -9,27 +9,6 @@ type AreaFilterBarProps = {
   onRequestLocation: () => void;
 };
 
-
-const AREA_EN_MAP: Record<string, string> = {
-  "বাড্ডা / রামপুরা": "Badda / Rampura",
-  "বনানী": "Banani",
-  "বসুন্ধরা আবাসিক এলাকা": "Bashundhara R/A",
-  "ধানমন্ডি": "Dhanmondi",
-  "গুলশান": "Gulshan",
-  "কাকরাইল": "Kakrail",
-  "মানিকনগর / যাত্রাবাড়ী": "Maniknagar / Jatrabari",
-  "মানিকনগর": "Maniknagar",
-  "যাত্রাবাড়ী": "Jatrabari",
-  "মিরপুর": "Mirpur",
-  "উত্তরা": "Uttara",
-  "মোহাম্মদপুর": "Mohammadpur",
-  "মগবাজার": "Mogbazar",
-  "মতিঝিল": "Motijheel",
-};
-function formatAreaLabel(label: string, lang: string) {
-  return lang === 'en' ? (AREA_EN_MAP[label] || label) : label;
-}
-
 export default function AreaFilterBar({
   areas,
   selectedArea,
@@ -61,7 +40,7 @@ export default function AreaFilterBar({
           const active = selectedArea === area;
           return (
             <button
-              key={formatAreaLabel(String(area), typeof window !== 'undefined' ? (localStorage.getItem('jf_lang') || 'en') : 'en')}
+              key={area}
               type="button"
               onClick={() => onSelectArea(area)}
               className={`shrink-0 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer border shadow-xs ${

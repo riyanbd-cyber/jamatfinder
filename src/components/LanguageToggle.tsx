@@ -1,21 +1,5 @@
 'use client';
 
-const AREA_EN_MAP: Record<string, string> = {
-  "বাড্ডা / রামপুরা": "Badda / Rampura",
-  "বনানী": "Banani",
-  "বসুন্ধরা আবাসিক এলাকা": "Bashundhara R/A",
-  "ধানমন্ডি": "Dhanmondi",
-  "গুলশান": "Gulshan",
-  "কাকরাইল": "Kakrail",
-  "মানিকনগর / যাত্রাবাড়ী": "Maniknagar / Jatrabari",
-  "মানিকনগর": "Maniknagar",
-  "যাত্রাবাড়ী": "Jatrabari",
-  "মিরপুর": "Mirpur",
-  "উত্তরা": "Uttara",
-  "মোহাম্মদপুর": "Mohammadpur",
-  "মগবাজার": "Mogbazar",
-  "মতিঝিল": "Motijheel",
-};
 import { useEffect, useState } from 'react';
 import { Lang, TRANSLATIONS } from '@/lib/i18n';
 
