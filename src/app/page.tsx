@@ -29,6 +29,7 @@ interface Mosque {
   has_elevator?: boolean;
   has_washroom?: boolean;
   updated_at: string;
+  admin_user_id?: string | null;
   distanceKm?: number;
 }
 
@@ -377,9 +378,23 @@ export default function Home() {
             </span>
           )}
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#e9f2ee] px-2.5 py-1 text-[#1b4332] font-medium">
-          <CheckCircle2 className="w-3.5 h-3.5" /> {siteLang === 'bn' ? "যাচাইকৃত সময়সূচি" : "Verified Schedule"}
-        </span>
+        {mosque.admin_user_id ? (
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#e9f2ee] px-2.5 py-1 text-[#1b4332] font-medium">
+            <CheckCircle2 className="w-3.5 h-3.5" /> {siteLang === 'bn' ? 'কমিটি কর্তৃক যাচাইকৃত' : 'Verified by Committee'}
+          </span>
+        ) : (
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 text-amber-800 font-medium">
+              {siteLang === 'bn' ? 'যাচাইয়ের অপেক্ষায়' : 'Pending Verification'}
+            </span>
+            <Link
+              href={`/admin?mosqueId=${encodeURIComponent(mosque.id)}`}
+              className="inline-flex items-center rounded-full bg-[#1b4332] hover:bg-[#143326] px-2.5 py-1 text-white font-semibold transition"
+            >
+              {siteLang === 'bn' ? 'কমিটি দাবি করুন →' : 'Claim Mosque →'}
+            </Link>
+          </div>
+        )}
       </div>
               </div>
             ))}

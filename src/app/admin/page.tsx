@@ -73,6 +73,8 @@ export default function AdminPortal() {
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
+    const preselectId = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('mosqueId') : null;
+    if (preselectId) setSelectedMosqueId(preselectId);
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       if (session?.user) {

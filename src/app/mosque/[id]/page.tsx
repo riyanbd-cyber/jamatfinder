@@ -272,6 +272,24 @@ function MosqueProfileContent() {
               </div>
             </div>
 
+            {mosque.admin_user_id ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-900/70 border border-emerald-400/40 text-xs font-semibold text-emerald-100 mt-2 w-fit">
+                ✓ {lang === 'bn' ? 'মসজিদ কমিটি কর্তৃক যাচাইকৃত' : 'Verified by Mosque Committee'}
+              </span>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2 mt-2">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-500/20 border border-amber-300/50 text-xs font-semibold text-amber-100">
+                  {lang === 'bn' ? 'যাচাইয়ের অপেক্ষায়' : 'Pending Verification'}
+                </span>
+                <Link
+                  href={`/admin?mosqueId=${encodeURIComponent(mosque.id)}`}
+                  className="inline-flex items-center px-3 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition"
+                >
+                  {lang === 'bn' ? 'এই মসজিদের কমিটি? ৬০ সেকেন্ডে দাবি করুন →' : 'Committee member? Claim in 60s →'}
+                </Link>
+              </div>
+            )}
+
             {mapsUrl && (
               <a
                 href={mapsUrl}
