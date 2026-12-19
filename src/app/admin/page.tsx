@@ -362,7 +362,7 @@ export default function AdminPortal() {
 
             <div>
               <label className="block text-xs font-semibold text-[#1f2937] uppercase mb-1">
-                Email
+                {uiLang === 'bn' ? 'ইমেইল' : 'Email'}
               </label>
               <input
                 type="email"
@@ -376,7 +376,7 @@ export default function AdminPortal() {
 
             <div>
               <label className="block text-xs font-semibold text-[#1f2937] uppercase mb-1">
-                Password
+                {uiLang === 'bn' ? 'পাসওয়ার্ড' : 'Password'}
               </label>
               <input
                 type="password"
