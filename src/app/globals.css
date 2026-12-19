@@ -21,3 +21,32 @@ body {
 .font-arabic {
   font-family: var(--font-arabic), serif;
 }
+
+/* Modern Medina Public Page Utilities */
+body {
+  background-color: #faf6ef;
+  color: #1f2937;
+}
+
+.medina-pattern {
+  background-color: #1b4332;
+  background-image:
+    radial-gradient(rgba(176, 137, 104, 0.16) 1px, transparent 1px),
+    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+}
+
+.medina-card {
+  background-color: #ffffff;
+  border: 1px solid #e8e2d9;
+  border-radius: 1rem;
+  box-shadow: 0 2px 10px rgba(27, 67, 50, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.medina-card:hover {
+  border-color: #b08968;
+  box-shadow: 0 8px 24px rgba(27, 67, 50, 0.09);
+  transform: translateY(-1px);
+}

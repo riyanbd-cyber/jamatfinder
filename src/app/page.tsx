@@ -209,7 +209,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-[#faf6ef] text-[#1b4332]">
       <div className="mx-auto w-full max-w-5xl px-4 pt-4">
         <SunnahBanner />
       </div>
@@ -235,7 +235,7 @@ export default function Home() {
                 placeholder="Search mosque name or road (e.g., Baitul Aman, Road 7)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white text-[#1b4332] placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
               />
             </div>
             <button
@@ -260,22 +260,22 @@ export default function Home() {
         onRequestLocation={() => handleSelectArea(selectedArea)}
       />
 {loading ? (
-          <div className="text-center py-12 text-slate-500">Loading Dhanmondi mosques...</div>
+          <div className="text-center py-12 text-[#6b7280]">Loading Dhanmondi mosques...</div>
         ) : processedMosques.length === 0 ? (
-          <div className="text-center py-12 bg-white rounded-2xl border border-slate-200">
-            <p className="text-slate-600 font-medium">No mosques matched your search.</p>
+          <div className="text-center py-12 bg-white rounded-2xl border border-[#e8e2d9]">
+            <p className="text-[#4b5563] font-medium">No mosques matched your search.</p>
           </div>
         ) : (
           <div className="space-y-4">
 {processedMosques.map((mosque) => (
               <div
                 key={mosque.id}
-                className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 hover:border-emerald-300 transition"
+                className="bg-white rounded-2xl border border-[#e8e2d9] shadow-sm p-5 hover:border-[#b08968] transition"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <Link href={`/mosque/${mosque.id}`} className="text-lg font-bold text-slate-900 hover:text-emerald-700 hover:underline">
+                      <Link href={`/mosque/${mosque.id}`} className="text-lg font-bold text-[#1b4332] hover:text-emerald-700 hover:underline">
   {localizeMosqueName(mosque.name, mosque.name_bn, 'bn')}
 </Link>
 
@@ -287,7 +287,7 @@ export default function Home() {
                         </span>
                       )}
                     </div>
-                    <p className="text-slate-500 text-sm flex items-center gap-1.5 mt-1">
+                    <p className="text-[#6b7280] text-sm flex items-center gap-1.5 mt-1">
                       <MapPin className="w-4 h-4 text-emerald-600 shrink-0" />
                       {mosque.address}
                     </p>
@@ -363,7 +363,22 @@ export default function Home() {
             ))}
           </div>
         )}
-      </main>
+      
+      <footer className="medina-footer mt-14 border-t border-[#e8e2d9] pt-8 pb-10 text-center">
+        <div className="mx-auto mb-3 h-[2px] w-12 rounded-full bg-[#b08968]/70" />
+        <p className="text-sm font-semibold text-[#1b4332]">
+          \u09b8\u09be\u09b2\u09be\u09a4 \u09ae\u09c1\u09ae\u09bf\u09a8\u09c7\u09b0 \u09ae\u09bf\u09b0\u09be\u099c
+        </p>
+        <p className="mt-1 text-xs text-[#6b7280]">
+          \u099c\u09be\u09ae\u09be\u09a4 \u09ab\u09be\u0987\u09a8\u09cd\u09a1\u09be\u09b0 \u2022 \u09a2\u09be\u0995\u09be, \u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b6
+        </p>
+        <div className="mt-4 flex items-center justify-center gap-4 text-xs font-medium text-[#1b4332]">
+          <a href="/admin" className="rounded-full border border-[#d8cbb8] bg-[#f5efe6] px-3.5 py-1.5 transition hover:border-[#b08968] hover:bg-[#efe6d8]">
+            \u09ae\u09b8\u099c\u09bf\u09a6 \u0985\u09cd\u09af\u09be\u09a1\u09ae\u09bf\u09a8 \u09aa\u09cb\u09b0\u09cd\u099f\u09be\u09b2
+          </a>
+        </div>
+      </footer>
+    </main>
     </div>
   );
 }
