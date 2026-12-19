@@ -1,5 +1,12 @@
 'use client';
 
+
+const ADMIN_COPY = {
+  bn: {
+    noClaims: "{ADMIN_COPY.bn.noClaims}",
+  },
+} as const;
+
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Lock, LogOut, Save, CheckCircle2, ArrowLeft, Clock, UserPlus } from 'lucide-react';
@@ -260,7 +267,7 @@ export default function AdminPortal() {
   return (
     <div className="min-h-screen sunnah-surface bg-[#faf6ef] text-[#1b4332]">
       {mosque?.watermark_url && (<div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center opacity-10" style={{ backgroundImage: `url(${mosque.watermark_url})` }} />)}
-      <header className="bg-emerald-900 text-white shadow flex flex-wrap  justify-between gap-4 flex  gap-3 sm:flex-row sm: sm:justify-between flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:text-left">
+      <header className="bg-emerald-900 text-white shadow flex flex-wrap  justify-between gap-4 flex  gap-3 sm:flex-row sm: sm:justify-between flex  gap-3 sm:flex-row sm: sm:justify-between sm:text-left flex flex-row items-center justify-between gap-4 text-left">
         <div className="max-w-xl mx-auto px-4 py-5 flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold">জামাত ফাইন্ডার কমিটি পোর্টাল</h1>
@@ -602,7 +609,7 @@ export default function AdminPortal() {
               </p>
             )}
             {claimsList.length === 0 ? (
-              <p className="text-sm text-zinc-500">কোনো দাবির অনুরোধ পাওয়া যায়নি।</p>
+              <p className="text-sm text-zinc-500">{ADMIN_COPY.bn.noClaims}</p>
             ) : (
               <div className="space-y-3">
                 {claimsList.filter((c: any) => claimFilter === 'all' || (claimOverrides[c.id] ?? c.status) === claimFilter).map((rawClaim: any) => { const claim = { ...rawClaim, status: claimOverrides[rawClaim.id] ?? rawClaim.status }; return (
