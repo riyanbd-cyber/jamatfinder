@@ -3,26 +3,8 @@
 import { useEffect } from 'react';
 
 const PHRASE_MAP: [string, string][] = [
-  ['যেমন: বিকাশ পার্সোনাল: ০১৭XXXXXXXX | ব্যাংক: সিটি ব্যাংক, অ্যাকাউন্ট ...', 'e.g., bKash Personal: 017XXXXXXXX | Bank: City Bank, Account ...'],
-  ['প্রত্যাখ্যান', 'Reject'],
-  ['অনুমোদন', 'Approve'],
-  ['পর্যালোচনা', 'Review'],
-  ['অবস্থা', 'Status'],
-  ['মসজিদের নাম নেই', 'Mosque name unavailable'],
-  ['জামাতের সময়সূচি সংরক্ষণ ও প্রকাশ করুন', 'Save & Publish Jamat Timings'],
-  ['সংরক্ষণ হচ্ছে...', 'Saving...'],
-  ['ওয়াশরুম', 'Washroom'],
-  ['লিফট', 'Elevator'],
-  ['মহিলাদের নামাজের জায়গা', 'Women Prayer Area'],
-  ['ওজুখানা', 'Wudu Area'],
-  ['শীতাতপ নিয়ন্ত্রিত (AC)', 'Air Conditioned (AC)'],
-  ['Jummah জামাত', 'Jummah Jamat'],
-  ['Isha জামাত', 'Isha Jamat'],
-  ['Maghrib জামাত', 'Maghrib Jamat'],
-  ['একটি অ্যাকাউন্ট তৈরি করুন এবং আপনার মসজিদ নির্বাচন করুন যাতে আমাদের টিম যাচাই করে অ্যাক্সেস যুক্ত করতে পারে।', 'Create an account and select your mosque so our team can verify and grant access.'],
-  ['একটি অ্যাকাউন্ট তৈরি করুন এবং Select Your Mosque যাতে আমাদের টিম যাচাই করে অ্যাক্সেস যুক্ত করতে পারে।', 'Create an account and select your mosque so our team can verify and grant access.'],
-  ['জামাত ফাইন্ডার', 'JamatFinder'],
   ['জামাতফাইন্ডার', 'JamatFinder'],
+  ['জামাত ফাইন্ডার', 'JamatFinder'],
   ['জামাত ফাইন্ডার Committee পোর্টাল', 'JamatFinder Committee Portal'],
   ['জামাত ফাইন্ডার কমিটি পোর্টাল', 'JamatFinder Committee Portal'],
   ['← মূল পাতা', '← Home'],
@@ -35,6 +17,8 @@ const PHRASE_MAP: [string, string][] = [
   ['কমিটির দাবির অনুরোধসমূহ', 'Committee Claim Requests'],
   ['মসজিদ অ্যাডমিন লগইন', 'Masjid Admin Login'],
   ['কমিটি অ্যাকাউন্ট তৈরি করুন', 'Create Committee Account'],
+  ['একটি অ্যাকাউন্ট তৈরি করুন এবং Select Your Mosque যাতে আমাদের টিম যাচাই করে অ্যাক্সেস যুক্ত করতে পারে।', 'Create an account and select your mosque so our team can verify and grant access.'],
+  ['একটি অ্যাকাউন্ট তৈরি করুন এবং আপনার মসজিদ নির্বাচন করুন যাতে আমাদের টিম যাচাই করে অ্যাক্সেস যুক্ত করতে পারে।', 'Create an account and select your mosque so our team can verify and grant access.'],
   ['জামাতের সময়সূচি আপডেট করতে আপনার কমিটির ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন।', 'Sign in with your committee email and password to update Jamat timings.'],
   ['আপনার মসজিদ নির্বাচন করুন', 'Select Your Mosque'],
   ['আপনার তালিকাভুক্ত মসজিদ নির্বাচন করুন', 'Select your listed mosque'],
@@ -42,8 +26,24 @@ const PHRASE_MAP: [string, string][] = [
   ['ফোন / হোয়াটসঅ্যাপ নম্বর', 'Phone / WhatsApp Number'],
   ['যাচাইকরণের অনুরোধ জমা দিন', 'Submit Verification Request'],
   ['জামাতের সময়সূচি সংরক্ষণ করুন', 'Save Jamat Timings'],
+  ['সংরক্ষণ হচ্ছে...', 'Saving...'],
+  ['জামাতের সময়সূচি সংরক্ষণ ও প্রকাশ করুন', 'Save & Publish Jamat Timings'],
   ['কোনো দাবির অনুরোধ পাওয়া যায়নি।', 'No claim requests found.'],
+  ['মসজিদের নাম নেই', 'Mosque name unavailable'],
   ['বিকাশ / নগদ / ব্যাংক অ্যাকাউন্টের বিবরণ', 'bKash / Nagad / Bank Account Details'],
+  ['যেমন: বিকাশ পার্সোনাল: ০১৭XXXXXXXX | ব্যাংক: সিটি ব্যাংক, অ্যাকাউন্ট ...', 'e.g., bKash Personal: 017XXXXXXXX | Bank: City Bank, Account ...'],
+  ['Maghrib জামাত', 'Maghrib Jamat'],
+  ['Isha জামাত', 'Isha Jamat'],
+  ['Jummah জামাত', 'Jummah Jamat'],
+  ['শীতাতপ নিয়ন্ত্রিত (AC)', 'Air Conditioned (AC)'],
+  ['ওজুখানা', 'Wudu Area'],
+  ['মহিলাদের নামাজের জায়গা', 'Women Prayer Area'],
+  ['লিফট', 'Elevator'],
+  ['ওয়াশরুম', 'Washroom'],
+  ['অবস্থা', 'Status'],
+  ['পর্যালোচনা', 'Review'],
+  ['অনুমোদন', 'Approve'],
+  ['প্রত্যাখ্যান', 'Reject'],
   ['সাইন ইন', 'Sign In'],
   ['লগআউট', 'Logout'],
   ['সব', 'All'],
@@ -77,6 +77,7 @@ export function AdminEnglishGuard({ lang }: { lang: 'en' | 'bn' }) {
 
     const root = document.body;
     const originals = new Map<Node, string>();
+    const attrOriginals = new Map<Element, Map<string, string>>();
 
     const applyToNode = (node: Node) => {
       if (node.nodeType === Node.TEXT_NODE) {
@@ -94,7 +95,16 @@ export function AdminEnglishGuard({ lang }: { lang: 'en' | 'bn' }) {
         for (const attr of ['placeholder', 'title', 'aria-label']) {
           const val = el.getAttribute(attr);
           if (val && /[\u0980-\u09FF]/.test(val)) {
-            el.setAttribute(attr, translateBanglaToEnglish(val));
+            const next = translateBanglaToEnglish(val);
+            if (next !== val) {
+              let map = attrOriginals.get(el);
+              if (!map) {
+                map = new Map<string, string>();
+                attrOriginals.set(el, map);
+              }
+              if (!map.has(attr)) map.set(attr, val);
+              el.setAttribute(attr, next);
+            }
           }
         }
       }
@@ -131,6 +141,11 @@ export function AdminEnglishGuard({ lang }: { lang: 'en' | 'bn' }) {
       observer.disconnect();
       originals.forEach((prev, node) => {
         if (node.isConnected) node.nodeValue = prev;
+      });
+      attrOriginals.forEach((attrs, el) => {
+        if (el.isConnected) {
+          attrs.forEach((prev, attr) => el.setAttribute(attr, prev));
+        }
       });
     };
   }, [lang]);
