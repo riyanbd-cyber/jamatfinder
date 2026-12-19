@@ -1,6 +1,5 @@
 'use client';
 
-
 import { localizeDisplayText } from "@/lib/banglaNames";
 type AreaFilterBarProps = {
   areas: string[];
@@ -41,7 +40,7 @@ export default function AreaFilterBar({
           const active = selectedArea === area;
           return (
             <button
-              key={localizeDisplayText(area, true)}
+              key={area}
               type="button"
               onClick={() => onSelectArea(area)}
               className={`shrink-0 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer border shadow-xs ${
