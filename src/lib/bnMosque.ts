@@ -249,7 +249,7 @@ const _CARD_BN_WORDS: Record<string, string> = {
 };
 const _CARD_BN_KEYS = Object.keys(_CARD_BN_WORDS).sort((a, b) => b.length - a.length);
 function _escapeCardKey(s: string): string { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"); }
-export function localizeMosqueName(name?: string | null, nameBn?: string | null, lang?: string): string {
+function _prevLocalizeMosqueName(name?: string | null, nameBn?: string | null, lang?: string): string {
   const rawName = (name ?? "").trim();
   const rawBn = (nameBn ?? "").trim();
   if (lang !== "bn") return rawName || rawBn;
@@ -259,4 +259,210 @@ export function localizeMosqueName(name?: string | null, nameBn?: string | null,
     out = out.replace(re, (_, prefix) => prefix + _CARD_BN_WORDS[key]);
   }
   return out.replace(/\s+/g, " ").trim();
+}
+
+const _SEED_BN_PHRASES: Record<string, string> = {
+  "umme kulsum jame mosque": "উম্মে কুলসুম জামে মসজিদ",
+  "bashundhara mosque": "বসুন্ধরা মসজিদ",
+  "jamuna future park central masjid": "যমুনা ফিউচার পার্ক কেন্দ্রীয় মসজিদ",
+  "banani central jame masjid": "বনানী কেন্দ্রীয় জামে মসজিদ",
+  "jamia madania baridhara mosque": "জামিয়া মাদানিয়া বারিধারা মসজিদ",
+  "dohs baridhara mosque": "ডিওএইচএস বারিধারা মসজিদ",
+  "masjid al mustafa": "মসজিদ আল মোস্তফা",
+  "baiting huda jame masjid complex": "বায়তুল হুদা জামে মসজিদ কমপ্লেক্স",
+  "baitul huda jame masjid complex": "বায়তুল হুদা জামে মসজিদ কমপ্লেক্স",
+  "sayednogor mosjid madrasa": "সৈয়দনগর মসজিদ মাদ্রাসা",
+  "adarsha nagar jame mosjid": "আদর্শ নগর জামে মসজিদ",
+  "moddho badda puratun paka jame mosjid": "মধ্য বাড্ডা পুরাতন পাকা জামে মসজিদ",
+  "moddho badda school road jame mosjid": "মধ্য বাড্ডা স্কুল রোড জামে মসজিদ",
+  "baitul abedin jame mosjid": "বায়তুল আবেদীন জামে মসজিদ",
+  "mosjidul eqram": "মসজিদুল একরাম",
+  "moynarbag mosjid": "ময়নারবাগ মসজিদ",
+  "loyhartec baitul jannat jame mosjid": "লোয়ারটেক বায়তুল জান্নাত জামে মসজিদ",
+  "vatara mor shahi jame masjid": "ভাটারা মোড় শাহী জামে মসজিদ",
+  "maniknagar jame masjid": "মানিকনগর জামে মসজিদ",
+  "manik nagar jheelpar jame mosjid": "মানিকনগর ঝিলপাড় জামে মসজিদ",
+  "maniknagar model high school jame masjid": "মানিকনগর মডেল হাই স্কুল জামে মসজিদ",
+  "madina monawaah jame masjid": "মদিনা মনোয়ারা জামে মসজিদ",
+  "east maniknagar jame masjid": "পূর্ব মানিকনগর জামে মসজিদ",
+  "baitul mojid jame masjid": "বায়তুল মজিদ জামে মসজিদ",
+  "south mugda madrasha-mosque": "দক্ষিণ মুগদা মাদ্রাসা-মসজিদ",
+  "kazir dargha jame masjid": "কাজীর দরগা জামে মসজিদ",
+  "gausul azam jame masjid": "গাউসুল আজম জামে মসজিদ",
+  "saidabad baitul rahmat jame masjid": "সায়েদাবাদ বায়তুল রহমত জামে মসজিদ",
+  "masjid an nur": "মসজিদ আন নূর",
+  "mohammadia jame masjid": "মোহাম্মাদিয়া জামে মসজিদ",
+  "dhalpur narikel bagan mosque": "ধলপুর নারিকেল বাগান মসজিদ",
+  "narikal bagan boro jame masjid and madrasha complex": "নারিকেল বাগান বড় জামে মসজিদ ও মাদ্রাসা কমপ্লেক্স",
+  "dhalpur jakerin jame mosque": "ধলপুর জাকেরিন জামে মসজিদ",
+  "sutikhal baytul momen jame masjid": "সুতীখাল বায়তুল মোমেন জামে মসজিদ",
+  "baitul aman jame masjid": "বায়তুল আমান জামে মসজিদ",
+  "masjid-ut-taqwa": "মসজিদ-উত-তাকওয়া",
+  "dhanmondi eidgah jame masjid": "ধানমন্ডি ঈদগাহ জামে মসজিদ",
+  "sobhanbagh jame masjid": "সোবহানবাগ জামে মসজিদ",
+  "kalabagan jame masjid": "কলাবাগান জামে মসজিদ",
+  "green road jame masjid": "গ্রিন রোড জামে মসজিদ",
+  "dhanmondi 32 jame masjid": "ধানমন্ডি ৩২ জামে মসজিদ",
+  "lake circus / kalabagan staff quarter jame masjid": "লেক সার্কাস / কলাবাগান স্টাফ কোয়ার্টার জামে মসজিদ",
+  "gulshan central mosque": "গুলশান সেন্ট্রাল মসজিদ",
+  "gulshan society jame masjid": "গুলশান সোসাইটি জামে মসজিদ",
+  "gulshan 1 jame masjid": "গুলশান ১ জামে মসজিদ",
+  "niketan society jame masjid": "নিকেতন সোসাইটি জামে মসজিদ",
+  "baridhara central jame masjid": "বারিধারা কেন্দ্রীয় জামে মসজিদ",
+  "shahjadpur jame masjid": "শাহজাদপুর জামে মসজিদ",
+  "kakrail markaz masjid": "কাকরাইল মারকাজ মসজিদ",
+  "kakrail circuit house jame masjid": "কাকরাইল সার্কিট হাউস জামে মসজিদ",
+  "shantinagar jame masjid": "শান্তিনগর জামে মসজিদ",
+  "siddheshwari jame masjid": "সিদ্ধেশ্বরী জামে মসজিদ",
+  "bailey road jame masjid": "বেইলি রোড জামে মসজিদ",
+  "malibagh jame masjid": "মালিবাগ জামে মসজিদ",
+  "mirpur 10 central jame masjid": "মিরপুর ১০ কেন্দ্রীয় জামে মসজিদ",
+  "shah ali shrine mosque": "শাহ আলী মাজার মসজিদ",
+  "mirpur 11 central jame masjid": "মিরপুর ১১ কেন্দ্রীয় জামে মসজিদ",
+  "mirpur 12 central jame masjid": "মিরপুর ১২ কেন্দ্রীয় জামে মসজিদ",
+  "mirpur 14 central jame masjid": "মিরপুর ১৪ কেন্দ্রীয় জামে মসজিদ",
+  "mirpur dohs central jame masjid": "মিরপুর ডিওএইচএস কেন্দ্রীয় জামে মসজিদ",
+  "pallabi central jame masjid": "পল্লবী কেন্দ্রীয় জামে মসজিদ",
+  "kazipara jame masjid": "কাজীপাড়া জামে মসজিদ",
+  "shewrapara central jame masjid": "শেওড়াপাড়া কেন্দ্রীয় জামে মসজিদ",
+  "agargaon jame masjid": "আগারগাঁও জামে মসজিদ",
+  "section 6 central jame masjid": "সেকশন ৬ কেন্দ্রীয় জামে মসজিদ",
+  "section 2 central jame masjid": "সেকশন ২ কেন্দ্রীয় জামে মসজিদ",
+  "sat gambuj mosque": "সাত গম্বুজ মসজিদ",
+  "lalmatia block d jame masjid": "লালমাটিয়া ব্লক ডি জামে মসজিদ",
+  "lalmatia block c / a jame masjid": "লালমাটিয়া ব্লক সি / এ জামে মসজিদ",
+  "mohammadpur town hall jame masjid": "মোহাম্মদপুর টাউন হল জামে মসজিদ",
+  "tajmahal road jame masjid": "তাজমহল রোড জামে মসজিদ",
+  "noorjahan road jame masjid": "নূরজাহান রোড জামে মসজিদ",
+  "asad avenue jame masjid": "আসাদ এভিনিউ জামে মসজিদ",
+  "shia mosque": "শিয়া মসজিদ",
+  "bosila central jame masjid": "বছিলা কেন্দ্রীয় জামে মসজিদ",
+  "adabor central jame masjid": "আদাবর কেন্দ্রীয় জামে মসজিদ",
+  "geneva camp jame masjid": "জেনেভা ক্যাম্প জামে মসজিদ",
+  "tara masjid": "তারা মসজিদ",
+  "chawk bazar shahi mosque": "চকবাজার শাহী মসজিদ",
+  "khan mohammad mridha mosque": "খান মোহাম্মদ মৃধা মসজিদ",
+  "lalbagh fort mosque": "লালবাগ কেল্লা মসজিদ",
+  "musa khan mosque": "মুসা খান মসজিদ",
+  "sitara begum mosque": "সিতারা বেগম মসজিদ",
+  "binat bibi mosque": "বিনত বিবি মসজিদ",
+  "kartalab khan mosque": "কারতালাব খান মসজিদ",
+  "azimpur dayera sharif jame masjid": "আজিমপুর দায়েরা শরীফ জামে মসজিদ",
+  "babubazar jame masjid": "বাবুবাজার জামে মসজিদ",
+  "nayabazar jame masjid": "নয়াবাজার জামে মসজিদ",
+  "wari central jame masjid": "ওয়ারী কেন্দ্রীয় জামে মসজিদ",
+  "baitul mukarram national mosque": "বায়তুল মোকাররম জাতীয় মসজিদ",
+  "paltan central jame masjid": "পল্টন কেন্দ্রীয় জামে মসজিদ",
+  "naya paltan jame masjid": "নয়া পল্টন জামে মসজিদ",
+  "purana paltan jame masjid": "পুরানা পল্টন জামে মসজিদ",
+  "segunbagicha jame masjid": "সেগুনবাগিচা জামে মসজিদ",
+  "motijheel central jame masjid": "মতিঝিল কেন্দ্রীয় জামে মসজিদ",
+  "dilkusha jame masjid": "দিলকুশা জামে মসজিদ",
+  "bijoynagar jame masjid": "বিজয়নগর জামে মসজিদ",
+  "dhaka university central mosque": "ঢাকা বিশ্ববিদ্যালয় কেন্দ্রীয় মসজিদ",
+  "shahbagh jame masjid": "শাহবাগ জামে মসজিদ",
+  "aziz supermarket jame masjid": "আজিজ সুপার মার্কেট জামে মসজিদ",
+  "katabon central jame masjid": "কাঁটাবন কেন্দ্রীয় জামে মসজিদ",
+  "hatirpool jame masjid": "হাতিরপুল জামে মসজিদ",
+  "nilkhet jame masjid": "নীলক্ষেত জামে মসজিদ",
+  "ramna park / high court mazar mosque": "রমনা পার্ক / হাইকোর্ট মাজার মসজিদ",
+  "elephant road jame masjid": "এলিফ্যান্ট রোড জামে মসজিদ",
+  "uttara sector 1 jame masjid": "উত্তরা সেক্টর ১ জামে মসজিদ",
+  "uttara sector 3 central jame masjid": "উত্তরা সেক্টর ৩ কেন্দ্রীয় জামে মসজিদ",
+  "uttara sector 4 central jame masjid": "উত্তরা সেক্টর ৪ কেন্দ্রীয় জামে মসজিদ",
+  "uttara sector 6 central jame masjid": "উত্তরা সেক্টর ৬ কেন্দ্রীয় জামে মসজিদ",
+  "uttara sector 7 central jame masjid": "উত্তরা সেক্টর ৭ কেন্দ্রীয় জামে মসজিদ",
+  "uttara sector 10 central jame masjid": "উত্তরা সেক্টর ১০ কেন্দ্রীয় জামে মসজিদ",
+  "uttara sector 11 central jame masjid": "উত্তরা সেক্টর ১১ কেন্দ্রীয় জামে মসজিদ",
+  "uttara sector 13 central jame masjid": "উত্তরা সেক্টর ১৩ কেন্দ্রীয় জামে মসজিদ",
+  "uttara sector 14 central jame masjid": "উত্তরা সেক্টর ১৪ কেন্দ্রীয় জামে মসজিদ",
+  "uttara azampur jame masjid": "উত্তরা আজমপুর জামে মসজিদ",
+  "uttara diabari jame masjid": "উত্তরা দিয়াবাড়ি জামে মসজিদ",
+  "abdullahpur jame masjid": "আব্দুল্লাহপুর জামে মসজিদ"
+};
+const _SEED_BN_WORDS: Record<string, string> = {
+  "abdullahpur": "আব্দুল্লাহপুর",
+  "adabor": "আদাবর",
+  "adarsha": "আদর্শ",
+  "agargaon": "আগারগাঁও",
+  "asad": "আসাদ",
+  "avenue": "এভিনিউ",
+  "azimpur": "আজিমপুর",
+  "babubazar": "বাবুবাজার",
+  "bailey": "বেইলি",
+  "baitul": "বায়তুল",
+  "baiting": "বায়তুল",
+  "banani": "বনানী",
+  "baridhara": "বারিধারা",
+  "bashundhara": "বসুন্ধরা",
+  "badda": "বাড্ডা",
+  "rampura": "রামপুরা",
+  "dhanmondi": "ধানমন্ডি",
+  "dohs": "ডিওএইচএস",
+  "eidgah": "ঈদগাহ",
+  "dilkusha": "দিলকুশা",
+  "gulshan": "গুলশান",
+  "kakrail": "কাকরাইল",
+  "uttara": "উত্তরা",
+  "mohammadpur": "মোহাম্মদপুর",
+  "motijheel": "মতিঝিল",
+  "mirpur": "মিরপুর",
+  "maniknagar": "মানিকনগর",
+  "jatrabari": "যাত্রাবাড়ী",
+  "jame": "জামে",
+  "masjid": "মসজিদ",
+  "mosjid": "মসজিদ",
+  "mosque": "মসজিদ",
+  "central": "কেন্দ্রীয়",
+  "complex": "কমপ্লেক্স",
+  "madrasa": "মাদ্রাসা",
+  "madrasha": "মাদ্রাসা",
+  "road": "রোড",
+  "sector": "সেক্টর",
+  "section": "সেকশন",
+  "block": "ব্লক",
+  "shahi": "শাহী",
+  "national": "জাতীয়",
+  "old": "পুরান",
+  "purana": "পুরানা",
+  "puratun": "পুরাতন",
+  "paka": "পাকা",
+  "east": "পূর্ব",
+  "west": "পশ্চিম",
+  "north": "উত্তর",
+  "south": "দক্ষিণ",
+  "and": "ও"
+};
+const _BN_DIGIT_MAP: Record<string, string> = { "0":"০","1":"১","2":"২","3":"৩","4":"৪","5":"৫","6":"৬","7":"৭","8":"৮","9":"৯" };
+function _toBnDigits(s: string): string { return s.replace(/[0-9]/g, (d) => _BN_DIGIT_MAP[d] ?? d); }
+function _escapePat(s: string): string { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"); }
+function _phoneticBn(token: string): string {
+  const low = token.toLowerCase();
+  if (_SEED_BN_WORDS[low]) return _SEED_BN_WORDS[low];
+  const pairs: [string, string][] = [["sh","শ"],["ch","চ"],["kh","খ"],["gh","ঘ"],["th","থ"],["dh","ধ"],["ph","ফ"],["bh","ভ"],["ng","ং"]];
+  const singles: Record<string, string> = { a:"আ",b:"ব",c:"ক",d:"দ",e:"এ",f:"ফ",g:"গ",h:"হ",i:"ই",j:"জ",k:"ক",l:"ল",m:"ম",n:"ন",o:"ও",p:"প",q:"ক",r:"র",s:"স",t:"ত",u:"উ",v:"ভ",w:"ও",x:"ক্স",y:"ই",z:"জ" };
+  let s = low;
+  for (const [k, v] of pairs) s = s.split(k).join(v);
+  let out = "";
+  for (const ch of s) out += singles[ch] ?? ch;
+  return out;
+}
+export function localizeMosqueName(name?: string | null, nameBn?: string | null, lang?: string): string {
+  const rawName = (name ?? "").trim();
+  const rawBn = (nameBn ?? "").trim();
+  if (lang !== "bn") return rawName || rawBn;
+  const base = rawBn && /[\u0980-\u09FF]/.test(rawBn) ? rawBn : rawName || rawBn;
+  const norm = base.toLowerCase().replace(/\s+/g, " ").trim();
+  if (_SEED_BN_PHRASES[norm]) return _SEED_BN_PHRASES[norm];
+  let out = base;
+  const phraseKeys = Object.keys(_SEED_BN_PHRASES).sort((a, b) => b.length - a.length);
+  for (const k of phraseKeys) {
+    out = out.replace(new RegExp("(^|[^\\p{L}\\p{N}])(" + _escapePat(k) + ")(?=$|[^\\p{L}\\p{N}])", "giu"), (_, pre) => pre + _SEED_BN_PHRASES[k]);
+  }
+  const wordKeys = Object.keys(_SEED_BN_WORDS).sort((a, b) => b.length - a.length);
+  for (const k of wordKeys) {
+    out = out.replace(new RegExp("(^|[^\\p{L}\\p{N}])(" + _escapePat(k) + ")(?=$|[^\\p{L}\\p{N}])", "giu"), (_, pre) => pre + _SEED_BN_WORDS[k]);
+  }
+  out = out.replace(/[A-Za-z]{2,}/g, (tok) => _phoneticBn(tok));
+  return _toBnDigits(out).replace(/\s+/g, " ").trim();
 }
