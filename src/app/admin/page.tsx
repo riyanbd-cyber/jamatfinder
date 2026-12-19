@@ -3,7 +3,7 @@
 
 const ADMIN_COPY = {
   bn: {
-    noClaims: "{uiLang === 'bn' ? 'কোনো দাবির অনুরোধ পাওয়া যায়নি।' : 'No claim requests found.'}",
+  noClaims: 'No claim requests found.',
   },
 } as const;
 
