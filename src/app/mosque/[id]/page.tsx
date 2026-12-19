@@ -1,5 +1,7 @@
 'use client';
 
+
+import { formatAreaName } from "@/lib/areaLocalization";
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';

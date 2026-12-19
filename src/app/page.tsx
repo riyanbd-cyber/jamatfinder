@@ -1,4 +1,6 @@
 "use client";
+
+import { formatAreaName } from "@/lib/areaLocalization";
 import SunnahBanner from "../components/SunnahBanner";
 import { AREA_MOSQUES } from '@/data/areaMosquesSeed';
 import Link from 'next/link';
