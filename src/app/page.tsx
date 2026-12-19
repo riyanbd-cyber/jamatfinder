@@ -246,6 +246,7 @@ export default function Home() {
               <span className="bg-emerald-700/80 border border-emerald-500/40 text-xs px-3 py-1 rounded-full font-medium shrink-0">
                 {siteLang === 'bn' ? 'ঢাকা পাইলট' : 'Dhaka Pilot'}
               </span>
+              <LanguageToggle />
             </div>
           </div>
 
@@ -270,7 +271,6 @@ export default function Home() {
             </button>
           </div>
         </div>
-        <div className="fixed bottom-5 right-5 z-50"><LanguageToggle /></div>
       </header>
 
       <main className="max-w-3xl mx-auto px-4 py-6">
