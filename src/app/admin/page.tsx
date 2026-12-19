@@ -260,7 +260,7 @@ export default function AdminPortal() {
   return (
     <div className="min-h-screen sunnah-surface bg-[#faf6ef] text-[#1b4332]">
       {mosque?.watermark_url && (<div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center opacity-10" style={{ backgroundImage: `url(${mosque.watermark_url})` }} />)}
-      <header className="bg-emerald-900 text-white shadow flex flex-wrap items-center justify-between gap-4">
+      <header className="bg-emerald-900 text-white shadow flex flex-wrap items-center justify-between gap-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="max-w-xl mx-auto px-4 py-5 flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold">জামাত ফাইন্ডার কমিটি পোর্টাল</h1>
