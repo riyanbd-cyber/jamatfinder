@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from "react";
 import { localizeDisplayText } from "@/lib/banglaNames";
 type AreaFilterBarProps = {
   areas: string[];
@@ -16,6 +17,23 @@ export default function AreaFilterBar({
   hasLocation,
   onRequestLocation,
 }: AreaFilterBarProps) {
+  const [isBn, setIsBn] = useState(false);
+
+  useEffect(() => {
+    const syncLang = () => {
+      try {
+        setIsBn(window.localStorage.getItem("jf_lang") === "bn");
+      } catch {}
+    };
+    syncLang();
+    window.addEventListener("storage", syncLang);
+    window.addEventListener("jamatfinder-lang-change", syncLang);
+    return () => {
+      window.removeEventListener("storage", syncLang);
+      window.removeEventListener("jamatfinder-lang-change", syncLang);
+    };
+  }, []);
+
   const allAreas = ['All Areas', ...areas];
 
   return (
@@ -49,7 +67,7 @@ export default function AreaFilterBar({
                   : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/70 hover:text-emerald-800'
               }`}
             >
-              {localizeDisplayText(area, true)}
+              {localizeDisplayText(area, isBn)}
             </button>
           );
         })}
