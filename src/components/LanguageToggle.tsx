@@ -114,6 +114,7 @@ export default function LanguageToggle({ variant = 'dark' }: { variant?: 'dark' 
     const next: Lang = lang === 'en' ? 'bn' : 'en';
     setLang(next);
     localStorage.setItem('jf_lang', next);
+      window.dispatchEvent(new Event('jamatfinder-lang-change'));
     applySiteLanguage(next);
   }
 

@@ -51,6 +51,24 @@ function toBnDigitsKeepMeridiem(value: string): string {
 
 export default function AdminPortal() {
   const [uiLang, setUiLang] = useState<'en' | 'bn'>('en');
+  useEffect(() => {
+    const syncLang = () => {
+      try {
+        const saved =
+          window.localStorage.getItem('jamatfinder_ui_lang') ||
+          window.localStorage.getItem('jamatfinder_lang') ||
+          window.localStorage.getItem('lang');
+        if (saved === 'bn' || saved === 'en') setUiLang(saved);
+      } catch {}
+    };
+    syncLang();
+    window.addEventListener('storage', syncLang);
+    window.addEventListener('jamatfinder-lang-change', syncLang);
+    return () => {
+      window.removeEventListener('storage', syncLang);
+      window.removeEventListener('jamatfinder-lang-change', syncLang);
+    };
+  }, []);
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [claimOverrides, setClaimOverrides] = useState<Record<string, string>>({});
   const [claimsList, setClaimsList] = useState<any[]>([]);
