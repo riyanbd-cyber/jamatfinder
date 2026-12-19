@@ -260,7 +260,7 @@ export default function AdminPortal() {
   return (
     <div className="min-h-screen sunnah-surface bg-[#faf6ef] text-[#1b4332]">
       {mosque?.watermark_url && (<div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center opacity-10" style={{ backgroundImage: `url(${mosque.watermark_url})` }} />)}
-      <header className="bg-emerald-900 text-white shadow flex flex-wrap items-center justify-between gap-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <header className="bg-emerald-900 text-white shadow flex flex-wrap  justify-between gap-4 flex  gap-3 sm:flex-row sm: sm:justify-between flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:text-left">
         <div className="max-w-xl mx-auto px-4 py-5 flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold">জামাত ফাইন্ডার কমিটি পোর্টাল</h1>
@@ -619,7 +619,7 @@ export default function AdminPortal() {
                           {[claim.committee_name, claim.user_email, claim.phone].filter(Boolean).join(' • ')}
                         </p>
                       )}
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-600">
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-600 justify-between flex-wrap">
                         <span>অবস্থা: <span className="font-semibold uppercase text-emerald-900">{claim.status}</span></span>
                         {claim.mosque_id && (
                           <a href={`/mosque/${claim.mosque_id}`} className="font-medium text-amber-800 underline hover:text-amber-950">
