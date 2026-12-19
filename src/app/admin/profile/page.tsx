@@ -6,6 +6,7 @@ import LanguageToggle from '@/components/LanguageToggle';
 import { supabase } from '@/lib/supabase';
 
 export default function AdminProfilePage() {
+  const [uiLang, setUiLang] = useState<'en' | 'bn'>('en');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
@@ -515,7 +516,7 @@ export default function AdminProfilePage() {
                 </div>
 
                 <div>
-                  <label className={labelClass}>বিকাশ / নগদ / ব্যাংক অ্যাকাউন্টের বিবরণ</label>
+                  <label className={labelClass}>{uiLang === 'bn' ? 'বিকাশ / নগদ / ব্যাংক অ্যাকাউন্টের বিবরণ' : 'bKash / Nagad / Bank Account Details'}</label>
                   <textarea
                     rows={2}
                     value={workDetails}

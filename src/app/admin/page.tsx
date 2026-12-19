@@ -3,7 +3,7 @@
 
 const ADMIN_COPY = {
   bn: {
-    noClaims: "{lang === 'bn' ? 'কোনো দাবির অনুরোধ পাওয়া যায়নি।' : 'No claim requests found.'}",
+    noClaims: "{uiLang === 'bn' ? 'কোনো দাবির অনুরোধ পাওয়া যায়নি।' : 'No claim requests found.'}",
   },
 } as const;
 
@@ -50,6 +50,7 @@ function toBnDigitsKeepMeridiem(value: string): string {
 }
 
 export default function AdminPortal() {
+  const [uiLang, setUiLang] = useState<'en' | 'bn'>('en');
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [claimOverrides, setClaimOverrides] = useState<Record<string, string>>({});
   const [claimsList, setClaimsList] = useState<any[]>([]);
@@ -287,7 +288,7 @@ export default function AdminPortal() {
 
       <main className="max-w-xl mx-auto px-4 py-8">
         {loading ? (
-          <div className="text-center py-12 text-[#6b7280]">তথ্য যাচাই করা হচ্ছে...</div>
+          <div className="text-center py-12 text-[#6b7280]">{uiLang === 'bn' ? 'তথ্য যাচাই করা হচ্ছে...' : 'Checking session...'}</div>
         ) : !user ? (
           <form
             onSubmit={handleAuth}
@@ -316,11 +317,11 @@ export default function AdminPortal() {
 
             <div className="flex items-center gap-2 text-emerald-800 font-bold text-lg">
               {authMode === 'login' ? <Lock className="w-5 h-5" /> : <UserPlus className="w-5 h-5" />}
-              {authMode === 'login' ? 'মসজিদ অ্যাডমিন লগইন' : 'কমিটি অ্যাকাউন্ট তৈরি করুন'}
+              {authMode === 'login' ? uiLang === 'bn' ? 'মসজিদ অ্যাডমিন লগইন' : 'Masjid Admin Login' : uiLang === 'bn' ? 'কমিটি অ্যাকাউন্ট তৈরি করুন' : 'Create Committee Account'}
             </div>
             <p className="text-sm text-[#6b7280]">
               {authMode === 'login'
-                ? 'জামাতের সময়সূচি আপডেট করতে আপনার কমিটির ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন।'
+                ? uiLang === 'bn' ? 'জামাতের সময়সূচি আপডেট করতে আপনার কমিটির ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন।' : 'Sign in with your committee email and password to update Jamat timings.'
                 : 'একটি অ্যাকাউন্ট তৈরি করুন এবং আপনার মসজিদ নির্বাচন করুন যাতে আমাদের টিম যাচাই করে অ্যাক্সেস যুক্ত করতে পারে।'}
             </p>
 
@@ -466,7 +467,7 @@ export default function AdminPortal() {
                 disabled={submittingClaim}
                 className="w-full bg-[#1b4332] hover:bg-[#143326] text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer"
               >
-                {submittingClaim ? 'জমা দেওয়া হচ্ছে...' : 'যাচাইকরণের অনুরোধ জমা দিন'}
+                {submittingClaim ? 'জমা দেওয়া হচ্ছে...' : uiLang === 'bn' ? 'যাচাইকরণের অনুরোধ জমা দিন' : 'Submit Verification Request'}
               </button>
             </form>
           )
@@ -506,12 +507,12 @@ export default function AdminPortal() {
 
             <div className="grid grid-cols-2 gap-4">
               {[
-                { key: 'fajr_jamat', label: 'Fajr জামাত' },
-                { key: 'dhuhr_jamat', label: 'Dhuhr জামাত' },
-                { key: 'asr_jamat', label: 'Asr জামাত' },
-                { key: 'maghrib_jamat', label: 'Maghrib জামাত' },
-                { key: 'isha_jamat', label: 'Isha জামাত' },
-                { key: 'jummah_jamat', label: 'Jummah জামাত' },
+                { key: 'fajr_jamat', label: uiLang === 'bn' ? 'Fajr জামাত' : 'Fajr Jamat' },
+                { key: 'dhuhr_jamat', label: uiLang === 'bn' ? 'Dhuhr জামাত' : 'Dhuhr Jamat' },
+                { key: 'asr_jamat', label: uiLang === 'bn' ? 'Asr জামাত' : 'Asr Jamat' },
+                { key: 'maghrib_jamat', label: uiLang === 'bn' ? 'Maghrib জামাত' : 'Maghrib Jamat' },
+                { key: 'isha_jamat', label: uiLang === 'bn' ? 'Isha জামাত' : 'Isha Jamat' },
+                { key: 'jummah_jamat', label: uiLang === 'bn' ? 'Jummah জামাত' : 'Jummah Jamat' },
               ].map((field) => (
                 <div key={field.key}>
                   <label className="block text-xs font-semibold text-[#1f2937] mb-1">
@@ -540,7 +541,7 @@ export default function AdminPortal() {
                 />
                 শীতাতপ নিয়ন্ত্রিত (AC)
               </label>
-                {[{ key: 'has_wudu', label: 'অজুখানা' },{ key: 'has_parking', label: 'Parking' },{ key: 'women_prayer_space', label: "মহিলাদের নামাজের জায়গা" },{ key: 'wheelchair_accessible', label: 'হুইলচেয়ার সুবিধা' },{ key: 'has_lift', label: 'লিফট' },].map((item) => (<label key={item.key} className="flex items-center gap-2 text-sm text-zinc-700 cursor-pointer"><input type="checkbox" checked={Boolean((mosque as any)[item.key])} onChange={(e) => setMosque({ ...mosque, [item.key]: e.target.checked })} className="h-4 w-4 rounded border-zinc-300 text-[#1b4332] focus:ring-emerald-600" />{item.label}</label>))}
+                {[{ key: 'has_wudu', label: 'অজুখানা' },{ key: 'has_parking', label: 'Parking' },{ key: 'women_prayer_space', label: "মহিলাদের নামাজের জায়গা" },{ key: 'wheelchair_accessible', label: uiLang === 'bn' ? 'হুইলচেয়ার সুবিধা' : 'Wheelchair Access' },{ key: 'has_lift', label: uiLang === 'bn' ? 'লিফট' : 'Elevator' },].map((item) => (<label key={item.key} className="flex items-center gap-2 text-sm text-zinc-700 cursor-pointer"><input type="checkbox" checked={Boolean((mosque as any)[item.key])} onChange={(e) => setMosque({ ...mosque, [item.key]: e.target.checked })} className="h-4 w-4 rounded border-zinc-300 text-[#1b4332] focus:ring-emerald-600" />{item.label}</label>))}
 
               <label className="flex items-center gap-2 text-sm text-[#1f2937] cursor-pointer">
                 <input
@@ -591,7 +592,7 @@ export default function AdminPortal() {
               <div className="flex flex-wrap gap-1.5">
                 {(['all', 'pending', 'approved', 'rejected'] as const).map((tab) => (
                   <button
-                    key={tab === 'all' ? 'সব' : tab === 'pending' ? 'অপেক্ষমাণ' : tab === 'approved' ? 'অনুমোদিত' : 'প্রত্যাখ্যাত'}
+                    key={tab === 'all' ? uiLang === 'bn' ? 'সব' : 'All' : tab === 'pending' ? uiLang === 'bn' ? 'অপেক্ষমাণ' : 'Pending' : tab === 'approved' ? uiLang === 'bn' ? 'অনুমোদিত' : 'Approved' : 'প্রত্যাখ্যাত'}
                     type="button"
                     onClick={() => setClaimFilter(tab)}
                     className={`rounded-full px-3 py-1 text-xs font-medium capitalize transition ${
@@ -600,7 +601,7 @@ export default function AdminPortal() {
                         : 'border border-amber-900/20 bg-amber-50/60 text-emerald-950 hover:bg-amber-100/70'
                     }`}
                   >
-                    {tab === 'all' ? 'সব' : tab === 'pending' ? 'অপেক্ষমাণ' : tab === 'approved' ? 'অনুমোদিত' : 'প্রত্যাখ্যাত'}
+                    {tab === 'all' ? uiLang === 'bn' ? 'সব' : 'All' : tab === 'pending' ? uiLang === 'bn' ? 'অপেক্ষমাণ' : 'Pending' : tab === 'approved' ? uiLang === 'bn' ? 'অনুমোদিত' : 'Approved' : 'প্রত্যাখ্যাত'}
                   </button>
                 ))}
               </div>
