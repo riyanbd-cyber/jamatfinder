@@ -1,31 +1,32 @@
 export const BN_NAME_MAP: Record<string, string> = {
-  "azimpur dayerha sharif": "আজিমপুর দায়েরা শরীফ",
-  "bashundhara residential area": "বসুন্ধরা আবাসিক এলাকা",
-  "bashundhara r/a": "বসুন্ধরা আবাসিক এলাকা",
-  "aziz super market": "আজিজ সুপার মার্কেট",
-  "asad avenue": "আসাদ এভিনিউ",
-  "bailey road": "বেইলি রোড",
-  "baitul huda": "বায়তুল হুদা",
-  "jame masjid": "জামে মসজিদ",
-  "adarsha nagar": "আদর্শ নগর",
-  "adarshonagar": "আদর্শ নগর",
-  "badda / rampura": "বাড্ডা / রামপুরা",
   "abdullahpur": "আব্দুল্লাহপুর",
   "adabor": "আদাবর",
+  "adarsha nagar": "আদর্শ নগর",
+  "adarshonagar": "আদর্শ নগর",
   "agargaon": "আগারগাঁও",
+  "asad avenue": "আসাদ এভিনিউ",
+  "azimpur dayerha sharif": "আজিমপুর দায়েরা শরীফ",
   "azimpur": "আজিমপুর",
+  "aziz super market": "আজিজ সুপার মার্কেট",
   "babubazar": "বাবুবাজার",
+  "bailey road": "বেইলি রোড",
+  "baitul huda": "বায়তুল হুদা",
   "abedin": "আবেদীন",
   "aman": "আমান",
   "majid": "মজিদ",
   "masjid": "মসজিদ",
+  "jame masjid": "জামে মসজিদ",
+  "kendriya jame masjid": "কেন্দ্রীয় জামে মসজিদ",
+  "badda / rampura": "বাড্ডা / রামপুরা",
+  "badda": "বাড্ডা",
+  "rampura": "রামপুরা",
+  "banani": "বনানী",
+  "bashundhara r/a": "বসুন্ধরা আবাসিক এলাকা",
+  "bashundhara residential area": "বসুন্ধরা আবাসিক এলাকা",
+  "bashundhara": "বসুন্ধরা",
   "maniknagar": "মানিকনগর",
   "jatrabari": "যাত্রাবাড়ী",
   "jattrabari": "যাত্রাবাড়ী",
-  "banani": "বনানী",
-  "bashundhara": "বসুন্ধরা",
-  "rampura": "রামপুরা",
-  "badda": "বাড্ডা",
   "dhanmondi": "ধানমন্ডি",
   "gulshan": "গুলশান",
   "gulshan 1": "গুলশান ১",
@@ -76,13 +77,13 @@ export const BN_NAME_MAP: Record<string, string> = {
   "naogaon": "নওগাঁ"
 };
 const SORTED_KEYS = Object.keys(BN_NAME_MAP).sort((a, b) => b.length - a.length);
-function escapeRegex(s: string): string { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"); }
+function escapeRe(s: string): string { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"); }
 export function localizeDisplayText(text: string | null | undefined, isBangla = true): string {
   const raw = (text ?? "").trim();
   if (!raw || !isBangla) return raw;
   let out = raw;
   for (const key of SORTED_KEYS) {
-    const re = new RegExp("(^|[^\\p{L}\\p{N}])(" + escapeRegex(key) + ")(?=$|[^\\p{L}\\p{N}])", "giu");
+    const re = new RegExp("(^|[^\\p{L}\\p{N}])(" + escapeRe(key) + ")(?=$|[^\\p{L}\\p{N}])", "giu");
     out = out.replace(re, (_, prefix) => prefix + BN_NAME_MAP[key]);
   }
   return out;
