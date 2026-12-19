@@ -55,7 +55,7 @@ export function AdminEnglishGuard({ lang }: { lang: 'en' | 'bn' }) {
   useEffect(() => {
     if (lang !== 'en') return;
 
-    const root = document.querySelector('main') || document.body;
+    const root = document.body;
     const originals = new Map<Node, string>();
 
     const applyToNode = (node: Node) => {
