@@ -200,7 +200,7 @@ function MosqueProfileContent() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-zinc-50 text-zinc-700 gap-4">
         <p>{lang === 'bn' ? 'মসজিদ পাওয়া যায়নি।' : 'Mosque not found.'}</p>
-        <Link href="/" className="text-emerald-700 font-medium hover:underline">
+        <Link href="/" className="text-[#1b4332] font-medium hover:underline">
           ← {lang === 'bn' ? 'সব মসজিদে ফিরুন' : 'Back to all mosques'}
         </Link>
       </div>
@@ -217,7 +217,7 @@ function MosqueProfileContent() {
         />
       )}
 
-      <header className="relative z-10 bg-emerald-800 text-white py-8 px-4 shadow-sm">
+      <header className="relative z-10 bg-[#1b4332] text-white py-8 px-4 shadow-sm">
         <div className="max-w-3xl mx-auto">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <Link
@@ -275,7 +275,7 @@ function MosqueProfileContent() {
                 href={mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white text-emerald-900 font-semibold text-sm hover:bg-emerald-50 transition shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white text-emerald-900 font-semibold text-sm hover:bg-[#e9f2ee] transition shrink-0"
               >
                 {lang === 'bn' ? 'ম্যাপে দেখুন' : 'Get Directions'}
                 <ExternalLink className="w-4 h-4" />
@@ -303,7 +303,7 @@ function MosqueProfileContent() {
               onClick={() => setLang((prev) => (prev === "bn" ? "en" : "bn"))}
               className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 shadow-sm hover:bg-zinc-50"
             >
-              <Languages className="h-3.5 w-3.5 text-emerald-700" />
+              <Languages className="h-3.5 w-3.5 text-[#1b4332]" />
               {lang === "bn" ? "English" : "বাংলা"}
             </button>
       </header>
@@ -312,11 +312,11 @@ function MosqueProfileContent() {
         <section className="bg-white/95 backdrop-blur rounded-2xl sunnah-card border border-zinc-200 shadow-sm p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h2 className="text-lg font-semibold text-zinc-900 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-emerald-700" />
+              <Clock className="w-5 h-5 text-[#1b4332]" />
               {lang === 'bn' ? 'জামাতের সময়সূচি' : 'Live Jamat Timings'}
             </h2>
             {nextPrayerInfo && (
-              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#e9f2ee] text-emerald-800 border border-[#c7dfd3]">
                 {lang === 'bn' ? 'পরবর্তী জামাত:' : 'Next:'} {nextPrayerInfo.label} (
                 {nextPrayerInfo.time}) • {nextPrayerInfo.countdown}
               </span>
@@ -353,7 +353,7 @@ function MosqueProfileContent() {
                 .map((item) => (
                   <span
                     key={item.key}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#c7dfd3] bg-[#e9f2ee] px-3 py-1 text-xs font-medium text-emerald-800"
                   >
                     <Accessibility className="h-3.5 w-3.5" />
                     {lang === "bn" ? item.labelBn : item.labelEn}
@@ -376,7 +376,7 @@ function MosqueProfileContent() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-sm font-medium text-zinc-800 shadow-sm hover:bg-zinc-50"
               >
-                <MapPin className="h-4 w-4 text-emerald-700" />
+                <MapPin className="h-4 w-4 text-[#1b4332]" />
                 {lang === "bn" ? "গুগল ম্যাপে দিকনির্দেশনা" : "Google Maps Directions"}
                 <ExternalLink className="h-3.5 w-3.5 text-zinc-500" />
               </a>
@@ -401,7 +401,7 @@ function MosqueProfileContent() {
                 <div className="mt-5 space-y-3 rounded-xl border border-zinc-200 bg-zinc-50/80 p-4">
                   <div className="flex items-center justify-between text-sm font-semibold text-zinc-800">
                     <span>{lang === "bn" ? "অনুদান অগ্রগতি" : "Donation Progress"}</span>
-                    <Wallet className="h-4 w-4 text-emerald-700" />
+                    <Wallet className="h-4 w-4 text-[#1b4332]" />
                   </div>
                   {items.map((c: Record<string, unknown>, idx: number) => {
                     const r = Number(c.raised ?? 0);
@@ -448,9 +448,9 @@ function MosqueProfileContent() {
                     // User cancelled share sheet
                   }
                 }}
-                className="inline-flex items-center gap-2 rounded-lg border border-emerald-700/20 bg-emerald-50 px-3.5 py-2 text-sm font-medium text-emerald-900 hover:bg-emerald-100"
+                className="inline-flex items-center gap-2 rounded-lg border border-emerald-700/20 bg-[#e9f2ee] px-3.5 py-2 text-sm font-medium text-emerald-900 hover:bg-emerald-100"
               >
-                <Share2 className="h-4 w-4 text-emerald-700" />
+                <Share2 className="h-4 w-4 text-[#1b4332]" />
                 {lang === "bn" ? "শেয়ার করুন" : "Share Mosque"}
               </button>
             </div>
@@ -464,7 +464,7 @@ function MosqueProfileContent() {
 
         <section className="bg-white/95 backdrop-blur rounded-2xl border border-zinc-200 shadow-sm p-6">
           <h2 className="text-lg font-semibold text-zinc-900 flex items-center gap-2 mb-4">
-            <Users className="w-5 h-5 text-emerald-700" />
+            <Users className="w-5 h-5 text-[#1b4332]" />
             {lang === 'bn' ? 'ইমাম, মুয়াজ্জিন ও স্টাফ' : 'Imam, Muazzin & Staff'}
           </h2>
           {staff.length === 0 ? (
@@ -482,7 +482,7 @@ function MosqueProfileContent() {
                     <img
                       src={s.photo_url}
                       alt={s.name}
-                      className="w-12 h-12 rounded-full object-cover border border-emerald-200"
+                      className="w-12 h-12 rounded-full object-cover border border-[#c7dfd3]"
                     />
                   ) : (
                     <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm">
@@ -496,7 +496,7 @@ function MosqueProfileContent() {
                         <span className="text-zinc-500 font-normal">({s.initials})</span>
                       ) : null}
                     </p>
-                    <p className="text-xs font-medium text-emerald-700">{s.role}</p>
+                    <p className="text-xs font-medium text-[#1b4332]">{s.role}</p>
                     {s.degrees && <p className="text-xs text-zinc-500 truncate">{s.degrees}</p>}
                   </div>
                 </div>
@@ -507,7 +507,7 @@ function MosqueProfileContent() {
 
         <section className="bg-white/95 backdrop-blur rounded-2xl border border-zinc-200 shadow-sm p-6">
           <h2 className="text-lg font-semibold text-zinc-900 flex items-center gap-2 mb-4">
-            <Wrench className="w-5 h-5 text-emerald-700" />
+            <Wrench className="w-5 h-5 text-[#1b4332]" />
             {lang === 'bn' ? 'চলমান ও প্রয়োজনীয় কাজ' : 'Needed Works & Renovations'}
           </h2>
           {works.length === 0 ? (
@@ -528,7 +528,7 @@ function MosqueProfileContent() {
                         {w.status}
                       </span>
                     </div>
-                    <p className="text-xs text-emerald-700 font-medium mt-1">
+                    <p className="text-xs text-[#1b4332] font-medium mt-1">
                       {w.work_type}
                       {budget > 0
                         ? ` • ${lang === 'bn' ? 'লক্ষ্য:' : 'Budget:'} ৳${budget.toLocaleString()}`
@@ -544,7 +544,7 @@ function MosqueProfileContent() {
 
         <section className="bg-white/95 backdrop-blur rounded-2xl border border-zinc-200 shadow-sm p-6">
           <h2 className="text-lg font-semibold text-zinc-900 flex items-center gap-2 mb-4">
-            <Wallet className="w-5 h-5 text-emerald-700" />
+            <Wallet className="w-5 h-5 text-[#1b4332]" />
             {lang === 'bn' ? 'সরাসরি দান করার মাধ্যম' : 'Direct Donation Channels'}
           </h2>
           {!hasDonations ? (
@@ -675,7 +675,7 @@ function MosqueProfileContent() {
                       </p>
                       <button
                         onClick={() => copyValue('bank', mosque.bank_account_number)}
-                        className="text-emerald-700 hover:text-emerald-900"
+                        className="text-[#1b4332] hover:text-emerald-900"
                         title="Copy account number"
                       >
                         {copiedKey === 'bank' ? (
@@ -701,7 +701,7 @@ function MosqueProfileContent() {
               )}
 
               {mosque.donation_note && (
-                <p className="text-xs text-zinc-600 bg-emerald-50 border border-emerald-100 rounded-lg p-3">
+                <p className="text-xs text-zinc-600 bg-[#e9f2ee] border border-emerald-100 rounded-lg p-3">
                   <span className="font-semibold text-emerald-800">Note:</span>{' '}
                   {mosque.donation_note}
                 </p>

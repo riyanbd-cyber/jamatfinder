@@ -50,3 +50,23 @@ body {
   box-shadow: 0 8px 24px rgba(27, 67, 50, 0.09);
   transform: translateY(-1px);
 }
+
+.medina-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.medina-divider::before,
+.medina-divider::after {
+  content: "";
+  height: 1px;
+  width: 3rem;
+  background-color: #d8cbb8;
+}
+.medina-divider-diamond {
+  width: 6px;
+  height: 6px;
+  background-color: #b08968;
+  transform: rotate(45deg);
+}
