@@ -312,7 +312,7 @@ export default function Home() {
                     </div>
                     <p className="text-[#6b7280] text-sm flex items-center gap-1.5 mt-1">
                       <MapPin className="w-4 h-4 text-emerald-600 shrink-0" />
-                      {localizeMosqueName(mosque.address, undefined, 'bn')}
+                      {localizeMosqueName(mosque.address, undefined, siteLang)}
                     </p>
                   </div>
 
