@@ -169,9 +169,9 @@ function MosqueProfileContent() {
   const facilities = useMemo(() => {
     if (!mosque) return [];
     return [
-      mosque.has_ac && { label: lang === 'bn' ? 'এসি সুবিধা' : 'শীতাতপ নিয়ন্ত্রিত', Icon: Wind },
+      mosque.has_ac && { label: lang === 'bn' ? 'এসি সুবিধা' : 'AC', Icon: Wind },
       mosque.has_women_space && {
-        label: lang === 'bn' ? 'মহিলাদের নামাজের জায়গা' : "মহিলাদের নামাজের স্থান",
+        label: lang === 'bn' ? 'মহিলাদের নামাজের জায়গা' : "Women's Space",
         Icon: Accessibility,
       },
       mosque.has_elevator && { label: lang === 'bn' ? 'লিফট' : 'Elevator', Icon: ArrowUpDown },
@@ -267,7 +267,7 @@ function MosqueProfileContent() {
                 <h1 className="text-2xl md:text-3xl font-bold">{localizeMosqueName(mosque.name, mosque.name_bn, lang)}</h1>
                 <p className="text-emerald-100 text-sm mt-0.5 flex items-center gap-1.5">
                   <MapPin className="w-4 h-4 shrink-0" />
-                  {mosque.address || mosque.area || mosque.location || 'Dhaka'}
+                  {lang === 'bn' ? localizeMosqueName(mosque.address_bn || mosque.address || mosque.area || mosque.location || 'Dhaka', undefined, 'bn') : (mosque.address || mosque.area || mosque.location || 'Dhaka')}
                 </p>
               </div>
             </div>
@@ -299,15 +299,6 @@ function MosqueProfileContent() {
             </div>
           )}
         </div>
-            <button
-              type="button"
-              data-lang-toggle="true"
-              onClick={() => setLang((prev) => (prev === "bn" ? "en" : "bn"))}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 shadow-sm hover:bg-zinc-50"
-            >
-              <Languages className="h-3.5 w-3.5 text-[#1b4332]" />
-              {lang === "bn" ? "English" : "বাংলা"}
-            </button>
       </header>
 
       <main className="relative z-10 max-w-3xl mx-auto px-4 py-8 space-y-6">
@@ -344,7 +335,7 @@ function MosqueProfileContent() {
             {/* Facility & Accessibility Badges */}
             <div className="mt-5 flex flex-wrap gap-2">
               {[
-                { key: "has_ac", labelEn: "শীতাতপ নিয়ন্ত্রিত", labelBn: "এসি সুবিধা" },
+                { key: "has_ac", labelEn: "AC", labelBn: "এসি সুবিধা" },
                 { key: "has_wudu", labelEn: "Wudu Area", labelBn: "ওযুখানা" },
                 { key: "has_parking", labelEn: "Parking", labelBn: "পার্কিং" },
                 { key: "women_prayer_space", labelEn: "Women's Area", labelBn: "মহিলাদের নামাজের জায়গা" },
@@ -659,18 +650,18 @@ function MosqueProfileContent() {
                   </p>
                   {mosque.bank_name && (
                     <p className="text-sm text-zinc-800">
-                      <span className="font-medium">Bank:</span> {mosque.bank_name}
+                      <span className="font-medium">{lang === 'bn' ? 'ব্যাংক:' : 'Bank:'}</span> {mosque.bank_name}
                     </p>
                   )}
                   {mosque.bank_account_name && (
                     <p className="text-sm text-zinc-800">
-                      <span className="font-medium">Account Name:</span> {mosque.bank_account_name}
+                      <span className="font-medium">{lang === 'bn' ? 'অ্যাকাউন্টের নাম:' : 'Account Name:'}</span> {mosque.bank_account_name}
                     </p>
                   )}
                   {mosque.bank_account_number && (
                     <div className="flex items-center gap-2">
                       <p className="text-sm text-zinc-800">
-                        <span className="font-medium">Account No:</span>{' '}
+                        <span className="font-medium">{lang === 'bn' ? 'অ্যাকাউন্ট নম্বর:' : 'Account No:'}</span>{' '}
                         <span className="font-mono font-semibold">
                           {mosque.bank_account_number}
                         </span>
@@ -690,12 +681,12 @@ function MosqueProfileContent() {
                   )}
                   {mosque.bank_branch && (
                     <p className="text-sm text-zinc-800">
-                      <span className="font-medium">Branch:</span> {mosque.bank_branch}
+                      <span className="font-medium">{lang === 'bn' ? 'শাখা:' : 'Branch:'}</span> {mosque.bank_branch}
                     </p>
                   )}
                   {mosque.bank_routing_number && (
                     <p className="text-sm text-zinc-800">
-                      <span className="font-medium">Routing No:</span>{' '}
+                      <span className="font-medium">{lang === 'bn' ? 'রাউটিং নম্বর:' : 'Routing No:'}</span>{' '}
                       <span className="font-mono">{mosque.bank_routing_number}</span>
                     </p>
                   )}
@@ -704,7 +695,7 @@ function MosqueProfileContent() {
 
               {mosque.donation_note && (
                 <p className="text-xs text-zinc-600 bg-[#e9f2ee] border border-emerald-100 rounded-lg p-3">
-                  <span className="font-semibold text-emerald-800">Note:</span>{' '}
+                  <span className="font-semibold text-emerald-800">{lang === 'bn' ? 'নোট:' : 'Note:'}</span>{' '}
                   {mosque.donation_note}
                 </p>
               )}
