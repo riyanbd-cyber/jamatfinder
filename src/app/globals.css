@@ -1,39 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --bg-sand: #faf8f5;
+  --bg-card: #ffffff;
+  --emerald-deep: #1b4332;
+  --emerald-mid: #2d6a4f;
+  --emerald-soft: #e9f2ee;
+  --gold-muted: #b08968;
+  --gold-soft: #f5efe6;
+  --text-main: #1f2937;
+  --text-muted: #6b7280;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-sand);
+  color: var(--text-main);
+  font-family: var(--font-bangla), system-ui, sans-serif;
 }
 
-.sunnah-surface {
-  background-color: #faf7f2;
-  background-image:
-    radial-gradient(circle at 1px 1px, rgba(180, 83, 9, 0.08) 1px, transparent 0),
-    radial-gradient(circle at 17px 17px, rgba(6, 78, 59, 0.06) 1px, transparent 0);
-  background-size: 32px 32px;
-}
-
-.sunnah-card {
-  border-top: 3px solid #b45309;
-  box-shadow: 0 10px 30px -18px rgba(6, 78, 59, 0.35);
+.font-arabic {
+  font-family: var(--font-arabic), serif;
 }

@@ -1,4 +1,5 @@
-'use client';
+"use client";
+import SunnahBanner from "../components/SunnahBanner";
 import { AREA_MOSQUES } from '@/data/areaMosquesSeed';
 import Link from 'next/link';
 import LanguageToggle from '@/components/LanguageToggle';
@@ -36,6 +37,12 @@ function formatTime(timeStr: string) {
   const ampm = hours >= 12 ? 'PM' : 'AM';
   hours = hours % 12 || 12;
   return `${hours}:${minutesStr} ${ampm}`;
+}
+
+function formatTimeLocalized(timeStr: string, lang: string = "en") {
+  const base = formatTime(timeStr);
+  if (lang !== "bn" || base === "--:--") return base;
+  return base.replace("AM", "\u09aa\u09c2\u09b0\u09cd\u09ac\u09be\u09b9\u09cd\u09a3").replace("PM", "\u0985\u09aa\u09b0\u09be\u09b9\u09cd\u09a3");
 }
 
 function getDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
@@ -203,6 +210,9 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
+      <div className="mx-auto w-full max-w-5xl px-4 pt-4">
+        <SunnahBanner />
+      </div>
       <header className="bg-emerald-800 text-white shadow-md">
         <div className="max-w-3xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
