@@ -258,7 +258,7 @@ export default function AdminPortal() {
   };
 
   return (
-    <div className="min-h-screen sunnah-surface bg-slate-50 text-slate-900">
+    <div className="min-h-screen sunnah-surface bg-[#faf6ef] text-[#1b4332]">
       {mosque?.watermark_url && (<div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center opacity-10" style={{ backgroundImage: `url(${mosque.watermark_url})` }} />)}
       <header className="bg-emerald-900 text-white shadow">
         <div className="max-w-xl mx-auto px-4 py-5 flex items-center justify-between">
@@ -269,7 +269,7 @@ export default function AdminPortal() {
           </div>
           <Link
             href="/"
-            className="flex items-center gap-1 text-xs bg-emerald-800 hover:bg-emerald-700 px-3 py-2 rounded-lg transition"
+            className="flex items-center gap-1 text-xs bg-emerald-800 hover:bg-[#1b4332] px-3 py-2 rounded-lg transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> মূল পাতা
           </Link>
@@ -278,18 +278,18 @@ export default function AdminPortal() {
 
       <main className="max-w-xl mx-auto px-4 py-8">
         {loading ? (
-          <div className="text-center py-12 text-slate-500">Checking credentials...</div>
+          <div className="text-center py-12 text-[#6b7280]">Checking credentials...</div>
         ) : !user ? (
           <form
             onSubmit={handleAuth}
-            className="bg-white rounded-2xl sunnah-card border border-slate-200 shadow-sm p-6 space-y-4"
+            className="bg-white rounded-2xl sunnah-card border border-[#e8e2d9] shadow-sm p-6 space-y-4"
           >
             <div className="flex gap-2 bg-slate-100 p-1 rounded-xl">
               <button
                 type="button"
                 onClick={() => { setAuthMode('login'); setErrorMsg(''); }}
                 className={`flex-1 py-2 text-xs font-semibold rounded-lg transition cursor-pointer ${
-                  authMode === 'login' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-500'
+                  authMode === 'login' ? 'bg-white text-emerald-800 shadow-sm' : 'text-[#6b7280]'
                 }`}
               >
                 Sign In
@@ -298,7 +298,7 @@ export default function AdminPortal() {
                 type="button"
                 onClick={() => { setAuthMode('signup'); setErrorMsg(''); }}
                 className={`flex-1 py-2 text-xs font-semibold rounded-lg transition cursor-pointer ${
-                  authMode === 'signup' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-500'
+                  authMode === 'signup' ? 'bg-white text-emerald-800 shadow-sm' : 'text-[#6b7280]'
                 }`}
               >
                 Committee Sign Up
@@ -309,14 +309,14 @@ export default function AdminPortal() {
               {authMode === 'login' ? <Lock className="w-5 h-5" /> : <UserPlus className="w-5 h-5" />}
               {authMode === 'login' ? 'Mosque Admin Login' : 'Create Committee Account'}
             </div>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-[#6b7280]">
               {authMode === 'login'
                 ? 'Sign in with your committee email and password to update jamat timings.'
                 : 'Create an account, then select your mosque so our team can verify and link your access.'}
             </p>
 
             {message && (
-              <div className="bg-emerald-50 text-emerald-800 text-xs p-3 rounded-lg border border-emerald-200">
+              <div className="bg-[#e9f2ee] text-emerald-800 text-xs p-3 rounded-lg border border-[#c7dfd3]">
                 {message}
               </div>
             )}
@@ -328,7 +328,7 @@ export default function AdminPortal() {
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+              <label className="block text-xs font-semibold text-[#1f2937] uppercase mb-1">
                 Email
               </label>
               <input
@@ -342,7 +342,7 @@ export default function AdminPortal() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+              <label className="block text-xs font-semibold text-[#1f2937] uppercase mb-1">
                 Password
               </label>
               <input
@@ -358,17 +358,17 @@ export default function AdminPortal() {
 
             <button
               type="submit"
-              className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer"
+              className="w-full bg-[#1b4332] hover:bg-[#143326] text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer"
             >
               {authMode === 'login' ? 'Sign In' : 'Create Account'}
             </button>
           </form>
         ) : !mosque ? (
           pendingClaim ? (
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-3">
+            <div className="bg-white rounded-2xl border border-[#e8e2d9] p-6 text-center space-y-3">
               <Clock className="w-8 h-8 text-amber-500 mx-auto" />
               <p className="font-bold text-slate-800">যাচাইকরণ প্রক্রিয়াধীন</p>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-[#6b7280]">
                 <strong>{localizeMosqueName(pendingClaim.mosque_name, undefined, 'bn')}</strong> পরিচালনার জন্য আপনার অনুরোধটি জামাতফাইন্ডার টিম পর্যালোচনা করছে। যাচাই সম্পন্ন হলে আপনি এখান থেকে জামাতের সময়সূচি আপডেট করতে পারবেন।
               </p>
               <button
@@ -381,19 +381,19 @@ export default function AdminPortal() {
           ) : (
             <form
               onSubmit={handleClaimSubmit}
-              className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4"
+              className="bg-white rounded-2xl border border-[#e8e2d9] shadow-sm p-6 space-y-4"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h2 className="font-bold text-lg text-slate-900">Request Mosque Access</h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <h2 className="font-bold text-lg text-[#1b4332]">Request Mosque Access</h2>
+                  <p className="text-xs text-[#6b7280] mt-0.5">
                     Logged in as <strong>{user.email}</strong>
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleলগআউট}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-red-600 px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#6b7280] hover:text-red-600 px-2.5 py-1.5 rounded-lg border border-[#e8e2d9] cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" /> লগআউট
                 </button>
@@ -406,7 +406,7 @@ export default function AdminPortal() {
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                <label className="block text-xs font-semibold text-[#1f2937] uppercase mb-1">
                   Select Your Mosque
                 </label>
                 <select
@@ -425,7 +425,7 @@ export default function AdminPortal() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                <label className="block text-xs font-semibold text-[#1f2937] uppercase mb-1">
                   Your Name &amp; Role
                 </label>
                 <input
@@ -439,7 +439,7 @@ export default function AdminPortal() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                <label className="block text-xs font-semibold text-[#1f2937] uppercase mb-1">
                   Phone / WhatsApp Number
                 </label>
                 <input
@@ -455,7 +455,7 @@ export default function AdminPortal() {
               <button
                 type="submit"
                 disabled={submittingClaim}
-                className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer"
+                className="w-full bg-[#1b4332] hover:bg-[#143326] text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer"
               >
                 {submittingClaim ? 'Submitting...' : 'Submit Verification Request'}
               </button>
@@ -464,27 +464,27 @@ export default function AdminPortal() {
         ) : (
           <form
             onSubmit={handleSave}
-            className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5"
+            className="bg-white rounded-2xl border border-[#e8e2d9] shadow-sm p-6 space-y-5"
           >
-            <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-4">
+            <div className="flex items-start justify-between gap-2 border-b border-[#ece6dc] pb-4">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#1b4332] bg-[#e9f2ee] px-2.5 py-0.5 rounded-full">
                   নির্ধারিত মসজিদ
                 </span>
-                <h2 className="text-xl font-bold text-slate-900 mt-1.5">{localizeMosqueName(mosque.name, mosque.name_bn, 'bn')}</h2>
-                <p className="text-xs text-slate-500">{mosque.address}</p>
+                <h2 className="text-xl font-bold text-[#1b4332] mt-1.5">{localizeMosqueName(mosque.name, mosque.name_bn, 'bn')}</h2>
+                <p className="text-xs text-[#6b7280]">{mosque.address}</p>
               </div>
               <button
                 type="button"
                 onClick={handleলগআউট}
-                className="flex items-center gap-1 text-xs text-slate-500 hover:text-red-600 px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer"
+                className="flex items-center gap-1 text-xs text-[#6b7280] hover:text-red-600 px-2.5 py-1.5 rounded-lg border border-[#e8e2d9] cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" /> লগআউট
               </button>
             </div>
 
             {message && (
-              <div className="bg-emerald-50 text-emerald-800 text-xs font-medium p-3 rounded-xl border border-emerald-200 flex items-center gap-2">
+              <div className="bg-[#e9f2ee] text-emerald-800 text-xs font-medium p-3 rounded-xl border border-[#c7dfd3] flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> {message}
               </div>
             )}
@@ -505,7 +505,7 @@ export default function AdminPortal() {
                 { key: 'jummah_jamat', label: 'Jummah জামাত' },
               ].map((field) => (
                 <div key={field.key}>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#1f2937] mb-1">
                     {field.label}
                   </label>
                   <input
@@ -522,7 +522,7 @@ export default function AdminPortal() {
             </div>
 
             <div className="flex flex-wrap items-center gap-6 pt-2">
-              <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <label className="flex items-center gap-2 text-sm text-[#1f2937] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={Boolean(mosque.has_ac)}
@@ -531,9 +531,9 @@ export default function AdminPortal() {
                 />
                 শীতাতপ নিয়ন্ত্রিত (AC)
               </label>
-                {[{ key: 'has_wudu', label: 'অজুখানা' },{ key: 'has_parking', label: 'Parking' },{ key: 'women_prayer_space', label: "মহিলাদের নামাজের জায়গা" },{ key: 'wheelchair_accessible', label: 'হুইলচেয়ার সুবিধা' },{ key: 'has_lift', label: 'লিফট' },].map((item) => (<label key={item.key} className="flex items-center gap-2 text-sm text-zinc-700 cursor-pointer"><input type="checkbox" checked={Boolean((mosque as any)[item.key])} onChange={(e) => setMosque({ ...mosque, [item.key]: e.target.checked })} className="h-4 w-4 rounded border-zinc-300 text-emerald-700 focus:ring-emerald-600" />{item.label}</label>))}
+                {[{ key: 'has_wudu', label: 'অজুখানা' },{ key: 'has_parking', label: 'Parking' },{ key: 'women_prayer_space', label: "মহিলাদের নামাজের জায়গা" },{ key: 'wheelchair_accessible', label: 'হুইলচেয়ার সুবিধা' },{ key: 'has_lift', label: 'লিফট' },].map((item) => (<label key={item.key} className="flex items-center gap-2 text-sm text-zinc-700 cursor-pointer"><input type="checkbox" checked={Boolean((mosque as any)[item.key])} onChange={(e) => setMosque({ ...mosque, [item.key]: e.target.checked })} className="h-4 w-4 rounded border-zinc-300 text-[#1b4332] focus:ring-emerald-600" />{item.label}</label>))}
 
-              <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <label className="flex items-center gap-2 text-sm text-[#1f2937] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={Boolean(mosque.has_women_space)}
@@ -543,7 +543,7 @@ export default function AdminPortal() {
                 Women&apos;s Prayer Space
               </label>
 
-              <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <label className="flex items-center gap-2 text-sm text-[#1f2937] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={Boolean(mosque.has_elevator)}
@@ -553,7 +553,7 @@ export default function AdminPortal() {
                 লিফট
               </label>
 
-              <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <label className="flex items-center gap-2 text-sm text-[#1f2937] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={Boolean(mosque.has_washroom)}
@@ -567,7 +567,7 @@ export default function AdminPortal() {
             <button
               type="submit"
               disabled={saving}
-              className="w-full flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 rounded-xl text-sm transition cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 bg-[#1b4332] hover:bg-[#143326] text-white font-semibold py-3 rounded-xl text-sm transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
               {saving ? 'Saving...' : 'জামাতের সময়সূচি সংরক্ষণ ও প্রকাশ করুন'}
@@ -597,7 +597,7 @@ export default function AdminPortal() {
               </div>
             </div>
             {claimNotice && (
-              <p className="mb-3 rounded-lg border border-emerald-800/20 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
+              <p className="mb-3 rounded-lg border border-emerald-800/20 bg-[#e9f2ee] px-3 py-2 text-xs font-medium text-emerald-900">
                 {claimNotice}
               </p>
             )}
@@ -633,7 +633,7 @@ export default function AdminPortal() {
                         <button
                           type="button"
                           onClick={() => handleClaimAction(claim.id, 'approved')}
-                          className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800"
+                          className="rounded-lg bg-[#1b4332] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#143326]"
                         >
                           Approve
                         </button>
