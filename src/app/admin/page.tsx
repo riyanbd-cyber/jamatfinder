@@ -3,7 +3,7 @@
 
 const ADMIN_COPY = {
   bn: {
-    noClaims: "{ADMIN_COPY.bn.noClaims}",
+    noClaims: "কোনো দাবির অনুরোধ পাওয়া যায়নি।",
   },
 } as const;
 
@@ -208,7 +208,7 @@ export default function AdminPortal() {
     setMessage('Verification request submitted!');
   }
 
-  async function handleলগআউট() {
+  async function handleLogout() {
     await supabase.auth.signOut();
     setUser(null);
     setMosque(null);
@@ -285,7 +285,7 @@ export default function AdminPortal() {
 
       <main className="max-w-xl mx-auto px-4 py-8">
         {loading ? (
-          <div className="text-center py-12 text-[#6b7280]">Checking credentials...</div>
+          <div className="text-center py-12 text-[#6b7280]">তথ্য যাচাই করা হচ্ছে...</div>
         ) : !user ? (
           <form
             onSubmit={handleAuth}
@@ -314,12 +314,12 @@ export default function AdminPortal() {
 
             <div className="flex items-center gap-2 text-emerald-800 font-bold text-lg">
               {authMode === 'login' ? <Lock className="w-5 h-5" /> : <UserPlus className="w-5 h-5" />}
-              {authMode === 'login' ? 'মসজিদ অ্যাডমিন লগইন' : 'Create Committee Account'}
+              {authMode === 'login' ? 'মসজিদ অ্যাডমিন লগইন' : 'কমিটি অ্যাকাউন্ট তৈরি করুন'}
             </div>
             <p className="text-sm text-[#6b7280]">
               {authMode === 'login'
                 ? 'জামাতের সময়সূচি আপডেট করতে আপনার কমিটির ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন।'
-                : 'Create an account, then select your mosque so our team can verify and link your access.'}
+                : 'একটি অ্যাকাউন্ট তৈরি করুন এবং আপনার মসজিদ নির্বাচন করুন যাতে আমাদের টিম যাচাই করে অ্যাক্সেস যুক্ত করতে পারে।'}
             </p>
 
             {message && (
@@ -379,10 +379,10 @@ export default function AdminPortal() {
                 <strong>{localizeMosqueName(pendingClaim.mosque_name, undefined, 'bn')}</strong> পরিচালনার জন্য আপনার অনুরোধটি জামাতফাইন্ডার টিম পর্যালোচনা করছে। যাচাই সম্পন্ন হলে আপনি এখান থেকে জামাতের সময়সূচি আপডেট করতে পারবেন।
               </p>
               <button
-                onClick={handleলগআউট}
+                onClick={handleLogout}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 bg-red-50 px-4 py-2 rounded-lg cursor-pointer"
               >
-                <LogOut className="w-3.5 h-3.5" /> Sign Out
+                <LogOut className="w-3.5 h-3.5" /> লগআউট
               </button>
             </div>
           ) : (
@@ -392,14 +392,14 @@ export default function AdminPortal() {
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h2 className="font-bold text-lg text-[#1b4332]">Request Mosque Access</h2>
+                  <h2 className="font-bold text-lg text-[#1b4332]">মসজিদ অ্যাক্সেসের অনুরোধ</h2>
                   <p className="text-xs text-[#6b7280] mt-0.5">
-                    Logged in as <strong>{user.email}</strong>
+                    লগইন করা হয়েছে: <strong>{user.email}</strong>
                   </p>
                 </div>
                 <button
                   type="button"
-                  onClick={handleলগআউট}
+                  onClick={handleLogout}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-[#6b7280] hover:text-red-600 px-2.5 py-1.5 rounded-lg border border-[#e8e2d9] cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" /> লগআউট
@@ -414,7 +414,7 @@ export default function AdminPortal() {
 
               <div>
                 <label className="block text-xs font-semibold text-[#1f2937] uppercase mb-1">
-                  Select Your Mosque
+                  আপনার মসজিদ নির্বাচন করুন
                 </label>
                 <select
                   required
@@ -422,7 +422,7 @@ export default function AdminPortal() {
                   onChange={(e) => setSelectedMosqueId(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
-                  <option value="">-- Choose an enlisted mosque --</option>
+                  <option value="">-- তালিকাভুক্ত মসজিদ নির্বাচন করুন --</option>
                   {mosqueList.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.name} — {m.address}
@@ -433,21 +433,21 @@ export default function AdminPortal() {
 
               <div>
                 <label className="block text-xs font-semibold text-[#1f2937] uppercase mb-1">
-                  Your Name &amp; Role
+                  আপনার নাম ও পদবি
                 </label>
                 <input
                   type="text"
                   required
                   value={committeeName}
                   onChange={(e) => setCommitteeName(e.target.value)}
-                  placeholder="e.g., Karim Uddin, Secretary"
+                  placeholder="যেমন: করিম উদ্দীন, সেক্রেটারি"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-[#1f2937] uppercase mb-1">
-                  Phone / WhatsApp Number
+                  ফোন / হোয়াটসঅ্যাপ নম্বর
                 </label>
                 <input
                   type="tel"
@@ -464,7 +464,7 @@ export default function AdminPortal() {
                 disabled={submittingClaim}
                 className="w-full bg-[#1b4332] hover:bg-[#143326] text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer"
               >
-                {submittingClaim ? 'Submitting...' : 'Submit Verification Request'}
+                {submittingClaim ? 'জমা দেওয়া হচ্ছে...' : 'যাচাইকরণের অনুরোধ জমা দিন'}
               </button>
             </form>
           )
@@ -483,7 +483,7 @@ export default function AdminPortal() {
               </div>
               <button
                 type="button"
-                onClick={handleলগআউট}
+                onClick={handleLogout}
                 className="flex items-center gap-1 text-xs text-[#6b7280] hover:text-red-600 px-2.5 py-1.5 rounded-lg border border-[#e8e2d9] cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" /> লগআউট
@@ -577,7 +577,7 @@ export default function AdminPortal() {
               className="w-full flex items-center justify-center gap-2 bg-[#1b4332] hover:bg-[#143326] text-white font-semibold py-3 rounded-xl text-sm transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
-              {saving ? 'Saving...' : 'জামাতের সময়সূচি সংরক্ষণ ও প্রকাশ করুন'}
+              {saving ? 'সংরক্ষণ হচ্ছে...' : 'জামাতের সময়সূচি সংরক্ষণ ও প্রকাশ করুন'}
             </button>
           </form>
         )}
@@ -619,7 +619,7 @@ export default function AdminPortal() {
                   >
                     <div>
                       <p className="font-medium text-zinc-900">
-                        {claim.mosques?.name || claim.mosque_id || 'Mosque Claim'}
+                        {claim.mosques?.name || claim.mosque_id || 'মসজিদ দাবি'}
                       </p>
                       {(claim.committee_name || claim.user_email || claim.phone) && (
                         <p className="text-xs text-zinc-600">
@@ -642,14 +642,14 @@ export default function AdminPortal() {
                           onClick={() => handleClaimAction(claim.id, 'approved')}
                           className="rounded-lg bg-[#1b4332] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#143326]"
                         >
-                          Approve
+                          অনুমোদন
                         </button>
                         <button
                           type="button"
                           onClick={() => handleClaimAction(claim.id, 'rejected')}
                           className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
                         >
-                          Reject
+                          প্রত্যাখ্যান
                         </button>
                       </div>
                     )}
