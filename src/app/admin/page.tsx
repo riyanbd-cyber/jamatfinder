@@ -260,7 +260,7 @@ export default function AdminPortal() {
   return (
     <div className="min-h-screen sunnah-surface bg-[#faf6ef] text-[#1b4332]">
       {mosque?.watermark_url && (<div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center opacity-10" style={{ backgroundImage: `url(${mosque.watermark_url})` }} />)}
-      <header className="bg-emerald-900 text-white shadow">
+      <header className="bg-emerald-900 text-white shadow flex flex-wrap items-center justify-between gap-4">
         <div className="max-w-xl mx-auto px-4 py-5 flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold">জামাত ফাইন্ডার কমিটি পোর্টাল</h1>
@@ -365,7 +365,7 @@ export default function AdminPortal() {
           </form>
         ) : !mosque ? (
           pendingClaim ? (
-            <div className="bg-white rounded-2xl border border-[#e8e2d9] p-6 text-center space-y-3">
+            <div className="bg-white rounded-2xl border border-[#e8e2d9] border-t-2 border-t-[#b08968] shadow-sm p-6 text-center space-y-3">
               <Clock className="w-8 h-8 text-amber-500 mx-auto" />
               <p className="font-bold text-slate-800">যাচাইকরণ প্রক্রিয়াধীন</p>
               <p className="text-sm text-[#6b7280]">
@@ -381,7 +381,7 @@ export default function AdminPortal() {
           ) : (
             <form
               onSubmit={handleClaimSubmit}
-              className="bg-white rounded-2xl border border-[#e8e2d9] shadow-sm p-6 space-y-4"
+              className="bg-white rounded-2xl border border-[#e8e2d9] border-t-2 border-t-[#b08968] shadow-sm shadow-sm p-6 space-y-4"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -464,7 +464,7 @@ export default function AdminPortal() {
         ) : (
           <form
             onSubmit={handleSave}
-            className="bg-white rounded-2xl border border-[#e8e2d9] shadow-sm p-6 space-y-5"
+            className="bg-white rounded-2xl border border-[#e8e2d9] border-t-2 border-t-[#b08968] shadow-sm shadow-sm p-6 space-y-5"
           >
             <div className="flex items-start justify-between gap-2 border-b border-[#ece6dc] pb-4">
               <div>
