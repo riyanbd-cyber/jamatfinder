@@ -263,9 +263,9 @@ export default function AdminPortal() {
       <header className="bg-emerald-900 text-white shadow">
         <div className="max-w-xl mx-auto px-4 py-5 flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold">JamatFinder Committee Portal</h1>
+            <h1 className="text-xl font-bold">জামাত ফাইন্ডার কমিটি পোর্টাল</h1>
             <div className="mt-2"><LanguageToggle variant="light" /></div>
-            <p className="text-emerald-200 text-xs mt-0.5">Verified Mosque Schedule Management</p>
+            <p className="text-emerald-200 text-xs mt-0.5">যাচাইকৃত মসজিদ সময়সূচি ব্যবস্থাপনা</p>
           </div>
           <Link
             href="/"
@@ -292,7 +292,7 @@ export default function AdminPortal() {
                   authMode === 'login' ? 'bg-white text-emerald-800 shadow-sm' : 'text-[#6b7280]'
                 }`}
               >
-                Sign In
+                সাইন ইন
               </button>
               <button
                 type="button"
@@ -301,17 +301,17 @@ export default function AdminPortal() {
                   authMode === 'signup' ? 'bg-white text-emerald-800 shadow-sm' : 'text-[#6b7280]'
                 }`}
               >
-                Committee Sign Up
+                কমিটি সাইন আপ
               </button>
             </div>
 
             <div className="flex items-center gap-2 text-emerald-800 font-bold text-lg">
               {authMode === 'login' ? <Lock className="w-5 h-5" /> : <UserPlus className="w-5 h-5" />}
-              {authMode === 'login' ? 'Mosque Admin Login' : 'Create Committee Account'}
+              {authMode === 'login' ? 'মসজিদ অ্যাডমিন লগইন' : 'Create Committee Account'}
             </div>
             <p className="text-sm text-[#6b7280]">
               {authMode === 'login'
-                ? 'Sign in with your committee email and password to update jamat timings.'
+                ? 'জামাতের সময়সূচি আপডেট করতে আপনার কমিটির ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন।'
                 : 'Create an account, then select your mosque so our team can verify and link your access.'}
             </p>
 
@@ -360,7 +360,7 @@ export default function AdminPortal() {
               type="submit"
               className="w-full bg-[#1b4332] hover:bg-[#143326] text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer"
             >
-              {authMode === 'login' ? 'Sign In' : 'Create Account'}
+              {authMode === 'login' ? 'সাইন ইন' : 'Create Account'}
             </button>
           </form>
         ) : !mosque ? (
