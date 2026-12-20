@@ -443,7 +443,8 @@ export default function AdminPortal() {
               {authMode === 'login' ? 'সাইন ইন' : 'Create Account'}
             </button>
           
-        <div className="mt-2 flex flex-col gap-1">
+        {authMode === 'login' && (
+          <div className="mt-2 flex flex-col gap-1">
           <button
             type="button"
             onClick={handleForgotPassword}
@@ -461,6 +462,7 @@ export default function AdminPortal() {
           {resetErr && <p className="text-xs text-red-600">{resetErr}</p>}
           {resetMsg && <p className="text-xs text-emerald-700">{resetMsg}</p>}
         </div>
+        )}
 </form>
         ) : !mosque ? (
           pendingClaim ? (
