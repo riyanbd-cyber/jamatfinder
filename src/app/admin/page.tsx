@@ -53,6 +53,13 @@ function toBnDigitsKeepMeridiem(value: string): string {
 function toBnMosqueLabel(name: string, address?: string | null): string {
   const exactMap: Record<string, string> = {
     "Abdullahpur Jame Mosjid": "আব্দুল্লাহপুর জামে মসজিদ",
+    "Binat বিবি মসজিদ": "বিনত বিবি মসজিদ",
+    "Lalmatia ব্লক C / A জামে মসজিদ": "লালমাটিয়া ব্লক সি/এ জামে মসজিদ",
+    "Lalmatia ব্লক D জামে মসজিদ": "লালমাটিয়া ব্লক ডি জামে মসজিদ",
+    "Moddho বাড্ডা পুরাতন পাকা জামে মসজিদ": "মধ্য বাড্ডা পুরাতন পাকা জামে মসজিদ",
+    "Moddho বাড্ডা স্কুল রোড জামে মসজিদ": "মধ্য বাড্ডা স্কুল রোড জামে মসজিদ",
+    "Mohammadia জামে মসজিদ": "মোহাম্মাদিয়া জামে মসজিদ",
+    "Narikul বাগান বড় জামে মসজিদ ও মাদ্রাসা কমপ্লেক্স": "নারিকেল বাগান বড় জামে মসজিদ ও মাদ্রাসা কমপ্লেক্স",
     "Adabor Central Jame Masjid": "আদাবর কেন্দ্রীয় জামে মসজিদ",
     "Adarsha Nagar Jame Mosjid": "আদর্শ নগর জামে মসজিদ",
     "Agargaon Jame Mosjid": "আগারগাঁও জামে মসজিদ",
@@ -242,6 +249,11 @@ function toBnMosqueLabel(name: string, address?: string | null): string {
     // Final safety pass: transliterate any leftover English words to Bangla script
     const wordMap: Record<string, string> = {
       abdullahpur: "আব্দুল্লাহপুর",
+      binat: "বিনত",
+      lalmatia: "লালমাটিয়া",
+      moddho: "মধ্য",
+      mohammadia: "মোহাম্মাদিয়া",
+      narikul: "নারিকেল",
       adabor: "আদাবর",
       adarsha: "আদর্শ",
       nagar: "নগর",
@@ -335,7 +347,6 @@ function toBnMosqueLabel(name: string, address?: string | null): string {
       motijheel: "মতিঝিল",
       moynarbag: "ময়নারবাগ",
       musa: "মূসা",
-      narikul: "নারিকেল",
       boro: "বড়",
       naya: "নয়া",
       nayabazar: "নয়াবাজার",
