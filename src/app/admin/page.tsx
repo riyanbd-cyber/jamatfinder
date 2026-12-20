@@ -49,6 +49,49 @@ function toBnDigitsKeepMeridiem(value: string): string {
   return value.replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)] ?? d);
 }
 
+
+function toBnMosqueLabel(name: string, address?: string | null): string {
+  const dict: Array<[RegExp, string]> = [
+    [/\bAbdullahpur\b/gi, "আব্দুল্লাহপুর"],
+    [/\bAdabor\b/gi, "আদাবর"],
+    [/\bAdarsha Nagar\b/gi, "আদর্শ নগর"],
+    [/\bAgargaon\b/gi, "আগারগাঁও"],
+    [/\bAsad Avenue\b/gi, "আসাদ অ্যাভিনিউ"],
+    [/\bAzimpur Dayera Sharif\b/gi, "আজিমপুর দায়রা শরীফ"],
+    [/\bAziz Supermarket\b/gi, "আজিজ সুপার মার্কেট"],
+    [/\bBabubazar\b/gi, "বাবুবাজার"],
+    [/\bBailey Road\b/gi, "বেইলি রোড"],
+    [/\bBaiting Huda\b/gi, "বাইতুল হুদা"],
+    [/\bBaitul Abedin\b/gi, "বাইতুল আবেদীন"],
+    [/\bBaitul Mojid\b/gi, "বাইতুল মজিদ"],
+    [/\bCentral\b/gi, "কেন্দ্রীয়"],
+    [/\bComplex\b/gi, "কমপ্লেক্স"],
+    [/\bJame Mosjid\b/gi, "জামে মসজিদ"],
+    [/\bJame Masjid\b/gi, "জামে মসজিদ"],
+    [/\bMosjid\b/gi, "মসজিদ"],
+    [/\bMasjid\b/gi, "মসজিদ"],
+    [/\bBadda\b/gi, "বাড্ডা"],
+    [/\bRampura\b/gi, "রামপুরা"],
+    [/\bManiknagar\b/gi, "মানিকনগর"],
+    [/\bJatrabari\b/gi, "যাত্রাবাড়ী"],
+    [/\bFaidabad\b/gi, "ফায়দাবাদ"],
+    [/\bUttara\b/gi, "উত্তরা"],
+    [/\bMirpur\b/gi, "মিরপুর"],
+    [/\bMohammadpur\b/gi, "মোহাম্মদপুর"],
+    [/\bDhanmondi\b/gi, "ধানমন্ডি"],
+    [/\bGulshan\b/gi, "গুলশান"],
+    [/\bBanani\b/gi, "বনানী"],
+    [/\bBashundhara\b/gi, "বসুন্ধরা"],
+    [/\bPaltan\b/gi, "পল্টন"],
+    [/\bShahbag\b/gi, "শাহবাগ"],
+    [/\bKakrail\b/gi, "কাকরাইল"],
+    [/\bDhaka\b/gi, "ঢাকা"],
+  ];
+  let out = address ? `${name} — ${address}` : name;
+  for (const [re, bn] of dict) out = out.replace(re, bn);
+  return out;
+}
+
 export default function AdminPortal() {
   const [uiLang, setUiLang] = useState<'en' | 'bn'>('en');
   useEffect(() => {
@@ -516,10 +559,10 @@ export default function AdminPortal() {
                   onChange={(e) => setSelectedMosqueId(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
-                  <option value="">-- তালিকাভুক্ত মসজিদ নির্বাচন করুন --</option>
+                  <option value="">{uiLang === 'bn' ? '-- তালিকাভুক্ত মসজিদ নির্বাচন করুন --' : '-- Select a Listed Masjid --'}</option>
                   {mosqueList.map((m) => (
                     <option key={m.id} value={m.id}>
-                      {m.name} — {m.address}
+                      {uiLang === 'bn' ? toBnMosqueLabel(m.name, m.address) : `${m.name} — ${m.address}`}
                     </option>
                   ))}
                 </select>
