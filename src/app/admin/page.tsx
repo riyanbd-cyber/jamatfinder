@@ -86,6 +86,8 @@ export default function AdminPortal() {
 
   const [selectedMosqueId, setSelectedMosqueId] = useState('');
   const [committeeName, setCommitteeName] = useState('');
+  const [customMosqueName, setCustomMosqueName] = useState('');
+  const [customMosqueArea, setCustomMosqueArea] = useState('');
   const [phone, setPhone] = useState('');
   const [submittingClaim, setSubmittingClaim] = useState(false);
 
@@ -192,6 +194,10 @@ export default function AdminPortal() {
   async function handleClaimSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!user || !selectedMosqueId) return;
+    if (selectedMosqueId === '__custom__' && !customMosqueName.trim()) {
+      setErrorMsg('Please enter your mosque name / অনুগ্রহ করে মসজিদের নাম লিখুন।');
+      return;
+    }
     setSubmittingClaim(true);
     setErrorMsg('');
     setMessage('');
@@ -199,7 +205,9 @@ export default function AdminPortal() {
     const { error } = await supabase.from('mosque_claims').insert({
       user_id: user.id,
       user_email: user.email,
-      mosque_id: selectedMosqueId,
+      mosque_id: selectedMosqueId === '__custom__' ? null : selectedMosqueId,
+      custom_mosque_name: selectedMosqueId === '__custom__' ? customMosqueName.trim() : null,
+      custom_mosque_area: selectedMosqueId === '__custom__' ? (customMosqueArea.trim() || null) : null,
       committee_name: committeeName.trim(),
       phone: phone.trim(),
     });
