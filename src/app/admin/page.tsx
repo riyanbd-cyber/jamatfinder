@@ -52,6 +52,15 @@ function toBnDigitsKeepMeridiem(value: string): string {
 
 function toBnMosqueLabel(name: string, address?: string | null): string {
   const phraseDict: Array<[RegExp, string]> = [
+    [/\bAn\s+Nur\b/gi, "আন নূর"],
+    [/\bBaytul\s+Momen\b/gi, "বায়তুল মোমেন"],
+    [/\bBaytul\b/gi, "বায়তুল"],
+    [/\bSat\s+Gambuj\b/gi, "সাত গম্বুজ"],
+    [/\bSobhanbagh\b/gi, "সোবহানবাগ"],
+    [/\bShahbagh\b/gi, "শাহবাগ"],
+    [/\bMadrasha-Mosque\b/gi, "মাদ্রাসা-মসজিদ"],
+    [/\bSection\s+(\d+)\b/gi, "সেকশন $1"],
+    [/\bShahi\b/gi, "শাহী"],
     [/\bOld\s+ঢাকা\b/gi, "পুরান ঢাকা"],
     [/\bOld\s+Dhaka\b/gi, "পুরান ঢাকা"],
     [/\bDhaka\s+University\b/gi, "ঢাকা বিশ্ববিদ্যালয়"],
