@@ -286,7 +286,46 @@ export default function AdminPortal() {
       setClaimOverrides((prev) => ({ ...prev, [claimId]: nextStatus }));
       setClaimNotice(nextStatus === 'approved' ? 'দাবিটি অনুমোদিত হিসেবে চিহ্নিত হয়েছে।' : 'দাবিটি প্রত্যাখ্যাত হিসেবে চিহ্নিত হয়েছে।');
     }
+  }
+  const [resetMsg, setResetMsg] = useState("");
+  const [resetErr, setResetErr] = useState("");
+  const [resetLoading, setResetLoading] = useState(false);
+
+  const handleForgotPassword = async () => {
+    setResetMsg("");
+    setResetErr("");
+    const isBn =
+      typeof window !== "undefined" &&
+      window.localStorage.getItem("jf_lang") !== "en";
+    const trimmed = email.trim();
+    if (!trimmed) {
+      setResetErr(
+        isBn
+          ? "অনুগ্রহ করে প্রথমে আপনার ইমেইল ঠিকানা লিখুন।"
+          : "Please enter your email address first."
+      );
+      return;
+    }
+    setResetLoading(true);
+    const redirectTo =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/admin/reset-password`
+        : undefined;
+    const { error } = await supabase.auth.resetPasswordForEmail(trimmed, {
+      redirectTo,
+    });
+    setResetLoading(false);
+    if (error) {
+      setResetErr(error.message);
+      return;
+    }
+    setResetMsg(
+      isBn
+        ? "পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে! অনুগ্রহ করে আপনার ইমেইল ইনবক্স চেক করুন।"
+        : "Password reset link sent! Please check your email inbox."
+    );
   };
+;
 
   return (
     <>
@@ -395,7 +434,26 @@ export default function AdminPortal() {
             >
               {authMode === 'login' ? 'সাইন ইন' : 'Create Account'}
             </button>
-          </form>
+          
+        <div className="mt-2 flex flex-col gap-1">
+          <button
+            type="button"
+            onClick={handleForgotPassword}
+            disabled={resetLoading}
+            className="text-left text-xs font-medium text-emerald-700 hover:underline disabled:opacity-60"
+          >
+            {resetLoading
+              ? (typeof window !== "undefined" && window.localStorage.getItem("jf_lang") !== "en"
+                  ? "রিসেট লিংক পাঠানো হচ্ছে..."
+                  : "Sending reset link...")
+              : (typeof window !== "undefined" && window.localStorage.getItem("jf_lang") !== "en"
+                  ? "পাসওয়ার্ড ভুলে গেছেন?"
+                  : "Forgot password?")}
+          </button>
+          {resetErr && <p className="text-xs text-red-600">{resetErr}</p>}
+          {resetMsg && <p className="text-xs text-emerald-700">{resetMsg}</p>}
+        </div>
+</form>
         ) : !mosque ? (
           pendingClaim ? (
             <div className="bg-white rounded-2xl border border-[#e8e2d9] border-t-2 border-t-[#b08968] shadow-sm p-6 text-center space-y-3">
