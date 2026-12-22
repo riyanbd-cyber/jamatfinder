@@ -1,4 +1,5 @@
 'use client';
+import { toEnglishDisplay } from '@/lib/enDisplay';
 import PasswordInput from '@/components/PasswordInput';
 
 import { AdminEnglishGuard } from "@/components/AdminEnglishGuard";
@@ -1193,7 +1194,7 @@ export default function AdminPortal() {
                   নির্ধারিত মসজিদ
                 </span>
                 <h2 className="text-xl font-bold text-[#1b4332] mt-1.5">{localizeMosqueName(mosque.name, mosque.name_bn, 'bn')}</h2>
-                <p className="text-xs text-[#6b7280]">{mosque.address}</p>
+                <p className="text-xs text-[#6b7280]">{uiLang === 'bn' ? mosque.address : toEnglishDisplay(mosque.address)}</p>
               </div>
               <button
                 type="button"
