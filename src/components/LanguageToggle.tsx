@@ -101,9 +101,7 @@ export default function LanguageToggle({ variant = 'dark' }: { variant?: 'dark' 
 
     const observer = new MutationObserver(() => {
       const activeLang = (localStorage.getItem('jf_lang') as Lang) || 'en';
-      if (activeLang === 'bn') {
-        applySiteLanguage('bn');
-      }
+      applySiteLanguage(activeLang);
     });
 
     observer.observe(document.body, { childList: true, subtree: true });
