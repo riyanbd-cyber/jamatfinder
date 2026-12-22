@@ -1239,6 +1239,12 @@ export default function AdminPortal() {
                     }
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
+                  {/* Bangla readout keeping native HH:MM input value intact */}
+                  {(uiLang === 'bn') && ((mosque as any)[field.key]?.slice(0, 5) || '') && (
+                    <p className="mt-1 text-xs text-emerald-700">
+                      {(() => { const [h, m] = ((mosque as any)[field.key]?.slice(0, 5) || '').split(':'); const hn = Number(h); if (Number.isNaN(hn)) return ((mosque as any)[field.key]?.slice(0, 5) || ''); const bn = (s: string) => s.replace(/\d/g, (d: string) => '০১২৩৪৫৬৭৮৯'[Number(d)]); const h12 = hn % 12 === 0 ? 12 : hn % 12; return `${bn(String(h12).padStart(2, '0'))}:${bn(m || '00')} ${hn >= 12 ? 'অপরাহ্ণ' : 'পূর্বাহ্ণ'}`; })()}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>
