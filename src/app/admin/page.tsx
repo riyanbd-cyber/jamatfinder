@@ -1231,7 +1231,7 @@ export default function AdminPortal() {
                     {field.label}
                   </label>
                   {uiLang === 'bn' ? (
-                  <div className="flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-emerald-950">
+                  <div className="flex w-full min-w-0 items-center justify-between gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-emerald-950">
                     {(() => {
                       const raw = (mosque as any)[field.key]?.slice(0, 5) || '' || "00:00";
                       const [hStr, mStr] = raw.split(":");
