@@ -247,7 +247,7 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-6">
         <h3 className="text-lg font-semibold text-white flex items-center gap-2 mb-4">
           <Users className="w-5 h-5 text-emerald-400" />
-        {isBnLang ? 'কর্মকর্তা ও খাদেম তালিকা (Imam, Muazzin, খাদেম ও অন্যান্য)' : 'Staff & Khadem Directory (Imam, Muazzin, Khadem & Others)'}
+        {isBnLang ? 'কর্মকর্তা ও খাদেম তালিকা (ইমাম, মুয়াজ্জিন, খাদেম ও অন্যান্য)' : 'Staff & Khadem Directory (Imam, Muazzin, Khadem & Others)'}
         </h3>
         <form onSubmit={handleAddStaff} className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
           <input value={staffName} onChange={(e) => setStaffName(e.target.value)} placeholder="Full Name" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" required />
