@@ -251,14 +251,14 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
         </h3>
         <form onSubmit={handleAddStaff} className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
           <input value={staffName} onChange={(e) => setStaffName(e.target.value)} placeholder="Full Name" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" required />
-          <input value={staffInitials} onChange={(e) => setStaffInitials(e.target.value)} placeholder="সংক্ষিপ্ত উপাধি (যেমন: এম.এ.)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={staffInitials} onChange={(e) => setStaffInitials(e.target.value)} placeholder={isBnLang ? 'সংক্ষিপ্ত উপাধি (যেমন: এম.এ.)' : 'Short Title (e.g., M.A.)'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <select value={staffRole} onChange={(e) => setStaffRole(e.target.value)} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white">
             <option value="Imam">Imam</option>
             <option value="Muazzin">Muazzin</option>
-            <option value="Khadim">খাদেম</option>
+            <option value="Khadim">{isBnLang ? 'খাদেম' : 'Khadem'}</option>
             <option value="Staff">Staff</option>
           </select>
-          <input value={staffDegrees} onChange={(e) => setStaffDegrees(e.target.value)} placeholder="ডিগ্রি / যোগ্যতা (যেমন: হাফেজ, Maulana, Kamil)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={staffDegrees} onChange={(e) => setStaffDegrees(e.target.value)} placeholder={isBnLang ? 'ডিগ্রি / যোগ্যতা (যেমন: হাফেজ, Maulana, Kamil)' : 'Degree / Qualification (e.g., Hafez, Maulana, Kamil)'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <input type="file" accept="image/*" onChange={(e) => setStaffPhotoFile(e.target.files?.[0] || null)} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-zinc-300" />
           <button type="submit" disabled={addingStaff} className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500">
             <Plus className="w-4 h-4" />
@@ -298,7 +298,7 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
           চলমান মেরামত ও নির্মাণ
         </h3>
         <form onSubmit={handleAddWork} className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
-          <input value={workTitle} onChange={(e) => setWorkTitle(e.target.value)} placeholder="কাজের শিরোনাম (যেমন: অজুখানা মেরামত)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" required />
+          <input value={workTitle} onChange={(e) => setWorkTitle(e.target.value)} placeholder={isBnLang ? 'কাজের শিরোনাম (যেমন: অযুখানা মেরামত)' : 'Work Title (e.g., Wudu Area Repair)'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" required />
           <select value={workType} onChange={(e) => setWorkType(e.target.value)} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white">
             <option value="মেরামত">{isBnLang ? 'মেরামত' : 'Repair'}</option>
             <option value="Build">নির্মাণ / সংযোজন</option>
@@ -310,7 +310,7 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
             <option value="চলমান">{isBnLang ? 'চলমান' : 'In Progress'}</option>
             <option value="সম্পন্ন">সম্পন্ন</option>
           </select>
-          <textarea value={workDesc} onChange={(e) => setWorkDesc(e.target.value)} placeholder="কাজের বিবরণ লিখুন..." rows={2} className="md:col-span-2 rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <textarea value={workDesc} onChange={(e) => setWorkDesc(e.target.value)} placeholder={isBnLang ? 'কাজের বিবরণ লিখুন...' : 'Write work details...'} rows={2} className="md:col-span-2 rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <button type="submit" disabled={addingWork} className="md:col-span-2 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500">
             <Plus className="w-4 h-4" />
             {addingWork ? 'যুক্ত হচ্ছে...' : (isBnLang ? 'কাজের তালিকা যুক্ত করুন' : 'Add Work Item')}
@@ -359,7 +359,7 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
           <input value={bankAccountNumber} onChange={(e) => setBankAccountNumber(e.target.value)} placeholder={isBnLang ? 'ব্যাংক অ্যাকাউন্ট নম্বর' : 'Bank Account Number'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <input value={bankBranch} onChange={(e) => setBankBranch(e.target.value)} placeholder={isBnLang ? 'ব্যাংকের শাখা' : 'Bank Branch'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <input value={bankRoutingNumber} onChange={(e) => setBankRoutingNumber(e.target.value)} placeholder={isBnLang ? 'রাউটিং নম্বর' : 'Routing Number'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
-          <input value={donationNote} onChange={(e) => setDonationNote(e.target.value)} placeholder="রেফারেন্স নোট (যেমন: অজুখানা উল্লেখ করুন area)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={donationNote} onChange={(e) => setDonationNote(e.target.value)} placeholder={isBnLang ? 'নোট (যেমন: অযুখানা ও ফ্যান এরিয়া)' : 'Note (e.g., Wudu area and fan zone)'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <button type="submit" disabled={savingDonations} className="md:col-span-2 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500">
             {donationSaved ? <Check className="w-4 h-4" /> : null}
             {savingDonations ? 'সংরক্ষণ হচ্ছে...' : donationSaved ? 'Saved!' : (isBnLang ? 'অনুদানের তথ্য সংরক্ষণ করুন' : 'Save Donation Details')}
