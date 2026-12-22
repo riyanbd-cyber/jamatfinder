@@ -1,4 +1,5 @@
 "use client";
+import PasswordInput from "@/components/PasswordInput";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
