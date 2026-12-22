@@ -734,7 +734,7 @@ export default function AdminPortal() {
                   authMode === 'signup' ? 'bg-white text-emerald-800 shadow-sm' : 'text-[#6b7280]'
                 }`}
               >
-                কমিটি সাইন আপ
+                {uiLang === 'bn' ? 'কমিটি সাইন আপ' : 'Committee Sign Up'}
               </button>
             </div>
 
