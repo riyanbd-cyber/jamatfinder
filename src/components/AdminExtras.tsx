@@ -259,7 +259,13 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
             <option value="Staff">Staff</option>
           </select>
           <input value={staffDegrees} onChange={(e) => setStaffDegrees(e.target.value)} placeholder={isBnLang ? 'ডিগ্রি / যোগ্যতা (যেমন: হাফেজ, Maulana, Kamil)' : 'Degree / Qualification (e.g., Hafez, Maulana, Kamil)'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
-          <input type="file" accept="image/*" onChange={(e) => setStaffPhotoFile(e.target.files?.[0] || null)} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-zinc-300" />
+          <div className="flex items-center gap-3 rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-zinc-300">
+            <label className="cursor-pointer shrink-0 rounded-md bg-zinc-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-700">
+              {isBnLang ? 'ফাইল নির্বাচন করুন' : 'Choose file'}
+              <input type="file" accept="image/*" onChange={(e) => setStaffPhotoFile(e.target.files?.[0] || null)} className="sr-only" />
+            </label>
+            <span className="truncate text-zinc-400">{staffPhotoFile ? staffPhotoFile.name : (isBnLang ? 'কোনো ফাইল নির্বাচন করা হয়নি' : 'No file chosen')}</span>
+          </div>
           <button type="submit" disabled={addingStaff} className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500">
             <Plus className="w-4 h-4" />
             {addingStaff ? 'Adding...' : 'Add Staff Member'}
