@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import { useState, useEffect } from 'react';
 import { Upload, Plus, Trash2, Check, Wrench, Users, Wallet, Image as ImageIcon } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
@@ -9,7 +10,28 @@ interface AdminExtrasProps {
   onMosqueUpdated: (updated: any) => void;
 }
 
+
+function useAdminExtrasLang(): 'en' | 'bn' {
+  const [v, setV] = React.useState<'en' | 'bn'>(() => {
+    if (typeof window === 'undefined') return 'en';
+    return localStorage.getItem('jf_lang') === 'bn' ? 'bn' : 'en';
+  });
+  React.useEffect(() => {
+    const sync = () => {
+      setV(localStorage.getItem('jf_lang') === 'bn' ? 'bn' : 'en');
+    };
+    window.addEventListener('storage', sync);
+    window.addEventListener('jamatfinder-lang-change', sync as EventListener);
+    return () => {
+      window.removeEventListener('storage', sync);
+      window.removeEventListener('jamatfinder-lang-change', sync as EventListener);
+    };
+  }, []);
+  return v;
+}
+
 export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProps) {
+  const isBnLang = useAdminExtrasLang() === 'bn';
   const [uploadingWatermark, setUploadingWatermark] = useState(false);
 
   const [staff, setStaff] = useState<any[]>([]);
@@ -278,20 +300,20 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
         <form onSubmit={handleAddWork} className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
           <input value={workTitle} onChange={(e) => setWorkTitle(e.target.value)} placeholder="কাজের শিরোনাম (যেমন: অজুখানা মেরামত)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" required />
           <select value={workType} onChange={(e) => setWorkType(e.target.value)} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white">
-            <option value="মেরামত">মেরামত</option>
+            <option value="মেরামত">{isBnLang ? 'মেরামত' : 'Repair'}</option>
             <option value="Build">নির্মাণ / সংযোজন</option>
             <option value="রক্ষণাবেক্ষণ">রক্ষণাবেক্ষণ</option>
           </select>
-          <input type="number" value={workBudget} onChange={(e) => setWorkBudget(e.target.value)} placeholder="আনুমানিক বাজেট (টাকা)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input type="number" value={workBudget} onChange={(e) => setWorkBudget(e.target.value)} placeholder={isBnLang ? 'আনুমানিক বাজেট (টাকা)' : 'Estimated Budget (BDT)'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <select value={workStatus} onChange={(e) => setWorkStatus(e.target.value)} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white">
             <option value="পরিকল্পিত">পরিকল্পিত</option>
-            <option value="চলমান">চলমান</option>
+            <option value="চলমান">{isBnLang ? 'চলমান' : 'In Progress'}</option>
             <option value="সম্পন্ন">সম্পন্ন</option>
           </select>
           <textarea value={workDesc} onChange={(e) => setWorkDesc(e.target.value)} placeholder="কাজের বিবরণ লিখুন..." rows={2} className="md:col-span-2 rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <button type="submit" disabled={addingWork} className="md:col-span-2 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500">
             <Plus className="w-4 h-4" />
-            {addingWork ? 'যুক্ত হচ্ছে...' : 'কাজের তালিকা যুক্ত করুন'}
+            {addingWork ? 'যুক্ত হচ্ছে...' : (isBnLang ? 'কাজের তালিকা যুক্ত করুন' : 'Add Work Item')}
           </button>
         </form>
         <div className="space-y-3">
@@ -318,29 +340,29 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
           সরাসরি অনুদানের মাধ্যম (বিকাশ, নগদ, রকেট, উপায় ও ব্যাংক)
         </h3>
         <form onSubmit={handleSaveDonations} className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input value={bkashNumber} onChange={(e) => setBkashNumber(e.target.value)} placeholder="বিকাশ নম্বর" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={bkashNumber} onChange={(e) => setBkashNumber(e.target.value)} placeholder={isBnLang ? 'বিকাশ নম্বর' : 'bKash Number'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <select value={bkashType} onChange={(e) => setBkashType(e.target.value)} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white">
-            <option value="Personal">বিকাশ পার্সোনাল</option>
+            <option value="Personal">{isBnLang ? 'বিকাশ পার্সোনাল' : 'bKash Personal'}</option>
             <option value="Merchant">বিকাশ মার্চেন্ট</option>
             <option value="Agent">বিকাশ এজেন্ট</option>
           </select>
-          <input value={nagadNumber} onChange={(e) => setNagadNumber(e.target.value)} placeholder="নগদ নম্বর" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={nagadNumber} onChange={(e) => setNagadNumber(e.target.value)} placeholder={isBnLang ? 'নগদ নম্বর' : 'Nagad Number'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <select value={nagadType} onChange={(e) => setNagadType(e.target.value)} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white">
-            <option value="Personal">নগদ পার্সোনাল</option>
+            <option value="Personal">{isBnLang ? 'নগদ পার্সোনাল' : 'Nagad Personal'}</option>
             <option value="Merchant">নগদ মার্চেন্ট</option>
             <option value="Agent">নগদ এজেন্ট</option>
           </select>
-          <input value={rocketNumber} onChange={(e) => setRocketNumber(e.target.value)} placeholder="রকেট নম্বর" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
-          <input value={upayNumber} onChange={(e) => setUpayNumber(e.target.value)} placeholder="উপায় নম্বর" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
-          <input value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="ব্যাংকের নাম" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
-          <input value={bankAccountName} onChange={(e) => setBankAccountName(e.target.value)} placeholder="ব্যাংক অ্যাকাউন্টের নাম" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
-          <input value={bankAccountNumber} onChange={(e) => setBankAccountNumber(e.target.value)} placeholder="ব্যাংক অ্যাকাউন্ট নম্বর" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
-          <input value={bankBranch} onChange={(e) => setBankBranch(e.target.value)} placeholder="ব্যাংকের শাখা" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
-          <input value={bankRoutingNumber} onChange={(e) => setBankRoutingNumber(e.target.value)} placeholder="রাউটিং নম্বর" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={rocketNumber} onChange={(e) => setRocketNumber(e.target.value)} placeholder={isBnLang ? 'রকেট নম্বর' : 'Rocket Number'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={upayNumber} onChange={(e) => setUpayNumber(e.target.value)} placeholder={isBnLang ? 'উপায় নম্বর' : 'Upay Number'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder={isBnLang ? 'ব্যাংকের নাম' : 'Bank Name'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={bankAccountName} onChange={(e) => setBankAccountName(e.target.value)} placeholder={isBnLang ? 'ব্যাংক অ্যাকাউন্টের নাম' : 'Bank Account Name'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={bankAccountNumber} onChange={(e) => setBankAccountNumber(e.target.value)} placeholder={isBnLang ? 'ব্যাংক অ্যাকাউন্ট নম্বর' : 'Bank Account Number'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={bankBranch} onChange={(e) => setBankBranch(e.target.value)} placeholder={isBnLang ? 'ব্যাংকের শাখা' : 'Bank Branch'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
+          <input value={bankRoutingNumber} onChange={(e) => setBankRoutingNumber(e.target.value)} placeholder={isBnLang ? 'রাউটিং নম্বর' : 'Routing Number'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <input value={donationNote} onChange={(e) => setDonationNote(e.target.value)} placeholder="রেফারেন্স নোট (যেমন: অজুখানা উল্লেখ করুন area)" className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <button type="submit" disabled={savingDonations} className="md:col-span-2 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500">
             {donationSaved ? <Check className="w-4 h-4" /> : null}
-            {savingDonations ? 'সংরক্ষণ হচ্ছে...' : donationSaved ? 'Saved!' : 'অনুদানের তথ্য সংরক্ষণ করুন'}
+            {savingDonations ? 'সংরক্ষণ হচ্ছে...' : donationSaved ? 'Saved!' : (isBnLang ? 'অনুদানের তথ্য সংরক্ষণ করুন' : 'Save Donation Details')}
           </button>
         </form>
       </section>
