@@ -1087,7 +1087,7 @@ export default function AdminPortal() {
               <Clock className="w-8 h-8 text-amber-500 mx-auto" />
               <p className="font-bold text-slate-800">যাচাইকরণ প্রক্রিয়াধীন</p>
               <p className="text-sm text-[#6b7280]">
-                <strong>{localizeMosqueName(pendingClaim.mosque_name, undefined, 'bn')}</strong> পরিচালনার জন্য আপনার অনুরোধটি জামাতফাইন্ডার টিম পর্যালোচনা করছে। যাচাই সম্পন্ন হলে আপনি এখান থেকে জামাতের সময়সূচি আপডেট করতে পারবেন।
+                <strong>{uiLang === 'bn' ? localizeMosqueName(pendingClaim.mosque_name, undefined, 'bn') : toEnglishDisplay(localizeMosqueName(pendingClaim.mosque_name, undefined, 'en'))}</strong> পরিচালনার জন্য আপনার অনুরোধটি জামাতফাইন্ডার টিম পর্যালোচনা করছে। যাচাই সম্পন্ন হলে আপনি এখান থেকে জামাতের সময়সূচি আপডেট করতে পারবেন।
               </p>
               <button
                 onClick={handleLogout}
@@ -1193,7 +1193,7 @@ export default function AdminPortal() {
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[#1b4332] bg-[#e9f2ee] px-2.5 py-0.5 rounded-full">
                   {uiLang === 'bn' ? 'নির্ধারিত মসজিদ' : 'Assigned Masjid'}
                 </span>
-                <h2 className="text-xl font-bold text-[#1b4332] mt-1.5">{localizeMosqueName(mosque.name, mosque.name_bn, 'bn')}</h2>
+                <h2 className="text-xl font-bold text-[#1b4332] mt-1.5">{uiLang === 'bn' ? localizeMosqueName(mosque.name, mosque.name_bn, 'bn') : toEnglishDisplay(localizeMosqueName(mosque.name, mosque.name_bn, 'en'))}</h2>
                 <p className="text-xs text-[#6b7280]">{uiLang === 'bn' ? mosque.address : toEnglishDisplay(mosque.address)}</p>
               </div>
               <button
