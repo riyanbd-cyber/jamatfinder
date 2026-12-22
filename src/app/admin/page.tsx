@@ -1230,7 +1230,43 @@ export default function AdminPortal() {
                   <label className="block text-xs font-semibold text-[#1f2937] mb-1">
                     {field.label}
                   </label>
-                  <input
+                  {uiLang === 'bn' ? (
+                  <div className="flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-emerald-950">
+                    {(() => {
+                      const raw = (mosque as any)[field.key]?.slice(0, 5) || '' || "00:00";
+                      const [hStr, mStr] = raw.split(":");
+                      const h24 = Number.isNaN(Number(hStr)) ? 0 : Number(hStr);
+                      const period = h24 >= 12 ? "PM" : "AM";
+                      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+                      const minute = (mStr || "00").slice(0, 2);
+                      const toBn = (s: string) => s.replace(/\d/g, (d: string) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
+                      const commit = (nh12: number, nm: string, np: "AM" | "PM") => {
+                        let nh24 = nh12 % 12;
+                        if (np === "PM") nh24 += 12;
+                        const hhmm = `${String(nh24).padStart(2, "0")}:${nm.padStart(2, "0")}`;
+                        const syntheticEvent = { target: { value: hhmm } } as React.ChangeEvent<HTMLInputElement>;
+                        ((e) =>
+                      setMosque({ ...mosque, [field.key]: e.target.value + ':00' }))(syntheticEvent);
+                      };
+                      return (
+                        <>
+                          <select aria-label="Hour" value={h12} onChange={(e) => commit(Number(e.target.value), minute, period as "AM" | "PM")} className="bg-transparent font-medium outline-none">
+                            {[12,1,2,3,4,5,6,7,8,9,10,11].map((h) => <option key={h} value={h}>{toBn(String(h).padStart(2, "0"))}</option>)}
+                          </select>
+                          <span>:</span>
+                          <select aria-label="Minute" value={minute} onChange={(e) => commit(h12, e.target.value, period as "AM" | "PM")} className="bg-transparent font-medium outline-none">
+                            {Array.from({length: 60}, (_, n) => String(n).padStart(2, "0")).map((mm) => <option key={mm} value={mm}>{toBn(mm)}</option>)}
+                          </select>
+                          <select aria-label="Period" value={period} onChange={(e) => commit(h12, minute, e.target.value as "AM" | "PM")} className="ml-auto bg-transparent font-medium outline-none">
+                            <option value="AM">পূর্বাহ্ণ</option>
+                            <option value="PM">অপরাহ্ণ</option>
+                          </select>
+                        </>
+                      );
+                    })()}
+                  </div>
+                  ) : (
+                    <input
                     type="time"
                     required
                     value={(mosque as any)[field.key]?.slice(0, 5) || ''}
@@ -1239,11 +1275,6 @@ export default function AdminPortal() {
                     }
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
-                  {/* Bangla readout keeping native HH:MM input value intact */}
-                  {(uiLang === 'bn') && ((mosque as any)[field.key]?.slice(0, 5) || '') && (
-                    <p className="mt-1 text-xs text-emerald-700">
-                      {(() => { const [h, m] = ((mosque as any)[field.key]?.slice(0, 5) || '').split(':'); const hn = Number(h); if (Number.isNaN(hn)) return ((mosque as any)[field.key]?.slice(0, 5) || ''); const bn = (s: string) => s.replace(/\d/g, (d: string) => '০১২৩৪৫৬৭৮৯'[Number(d)]); const h12 = hn % 12 === 0 ? 12 : hn % 12; return `${bn(String(h12).padStart(2, '0'))}:${bn(m || '00')} ${hn >= 12 ? 'অপরাহ্ণ' : 'পূর্বাহ্ণ'}`; })()}
-                    </p>
                   )}
                 </div>
               ))}
