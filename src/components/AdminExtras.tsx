@@ -295,7 +295,7 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-6">
         <h3 className="text-lg font-semibold text-white flex items-center gap-2 mb-4">
           <Wrench className="w-5 h-5 text-emerald-400" />
-        {isBnLang ? 'চলমান কাজ ও মেরামত (Repair, Build & Construction)' : 'Ongoing Works & Repairs (Repair, Build & Construction)'}
+        {isBnLang ? 'চলমান কাজ ও মেরামত (মেরামত, নির্মাণ ও স্থাপনা)' : 'Ongoing Works & Repairs (Repair, Build & Construction)'}
         </h3>
         <form onSubmit={handleAddWork} className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
           <input value={workTitle} onChange={(e) => setWorkTitle(e.target.value)} placeholder={isBnLang ? 'কাজের শিরোনাম (যেমন: অযুখানা মেরামত)' : 'Work Title (e.g., Wudu Area Repair)'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" required />
