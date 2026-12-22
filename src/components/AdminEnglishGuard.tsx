@@ -84,9 +84,8 @@ function translateBanglaToEnglish(input: string): string {
 
 export function AdminEnglishGuard({ lang }: { lang: 'en' | 'bn' }) {
   useEffect(() => {
-    if (lang !== 'en') return;
-
-    const root = document.body;
+    if (lang !== 'bn') return;
+const root = document.body;
     const originals = new Map<Node, string>();
     const attrOriginals = new Map<Element, Map<string, string>>();
 
