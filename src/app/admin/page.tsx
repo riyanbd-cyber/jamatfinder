@@ -1,4 +1,5 @@
 'use client';
+import PasswordInput from '@/components/PasswordInput';
 
 import { AdminEnglishGuard } from "@/components/AdminEnglishGuard";
 const ADMIN_COPY = {
@@ -778,8 +779,7 @@ export default function AdminPortal() {
               <label className="block text-xs font-semibold text-[#1f2937] uppercase mb-1">
                 {uiLang === 'bn' ? 'পাসওয়ার্ড' : 'Password'}
               </label>
-              <input
-                type="password"
+              <PasswordInput
                 required
                 minLength={6}
                 value={password}

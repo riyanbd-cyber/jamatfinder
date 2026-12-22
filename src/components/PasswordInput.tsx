@@ -2,9 +2,17 @@
 
 import React, { useState } from "react";
 
-type Props = React.InputHTMLAttributes<HTMLInputElement>;
+type Props = React.InputHTMLAttributes<HTMLInputElement> & {
+  showLabel?: string;
+  hideLabel?: string;
+};
 
-export default function PasswordInput({ className = "", ...props }: Props) {
+export default function PasswordInput({
+  className = "",
+  showLabel = "Show",
+  hideLabel = "Hide",
+  ...props
+}: Props) {
   const [show, setShow] = useState(false);
 
   return (
@@ -17,10 +25,10 @@ export default function PasswordInput({ className = "", ...props }: Props) {
       <button
         type="button"
         onClick={() => setShow((prev) => !prev)}
-        className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-emerald-700 hover:text-emerald-900 select-none"
-        aria-label={show ? "Hide password" : "Show password"}
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-emerald-800 hover:text-emerald-950 select-none"
+        aria-label={show ? hideLabel : showLabel}
       >
-        {show ? "Hide" : "Show"}
+        {show ? hideLabel : showLabel}
       </button>
     </div>
   );
