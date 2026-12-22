@@ -537,7 +537,7 @@ export default function AdminPortal() {
         setUser(data.session.user);
         await fetchAssignedMosque(data.session.user.id);
       } else {
-        setMessage('Account created! Check your email to confirm, then sign in.');
+        setMessage('Account created! Check your email to confirm, then login.');
         setAuthMode('login');
         setLoading(false);
       }
@@ -725,7 +725,7 @@ export default function AdminPortal() {
                   authMode === 'login' ? 'bg-white text-emerald-800 shadow-sm' : 'text-[#6b7280]'
                 }`}
               >
-                সাইন ইন
+                লগইন
               </button>
               <button
                 type="button"
@@ -744,7 +744,7 @@ export default function AdminPortal() {
             </div>
             <p className="text-sm text-[#6b7280]">
               {authMode === 'login'
-                ? uiLang === 'bn' ? 'জামাতের সময়সূচি আপডেট করতে আপনার কমিটির ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন।' : 'Sign in with your committee email and password to update Jamat timings.'
+                ? uiLang === 'bn' ? 'জামাতের সময়সূচি আপডেট করতে আপনার কমিটির ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।' : 'Sign in with your committee email and password to update Jamat timings.'
                 : 'একটি অ্যাকাউন্ট তৈরি করুন এবং আপনার মসজিদ নির্বাচন করুন যাতে আমাদের টিম যাচাই করে অ্যাক্সেস যুক্ত করতে পারে।'}
             </p>
 
@@ -793,7 +793,7 @@ export default function AdminPortal() {
               type="submit"
               className="w-full bg-[#1b4332] hover:bg-[#143326] text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer"
             >
-              {authMode === 'login' ? 'সাইন ইন' : 'Create Account'}
+              {authMode === 'login' ? 'লগইন' : 'Create Account'}
             </button>
           
         {authMode === 'login' && (
