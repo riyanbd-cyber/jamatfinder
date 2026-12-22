@@ -1250,14 +1250,14 @@ export default function AdminPortal() {
                       };
                       return (
                         <>
-                          <select aria-label="Hour" value={h12} onChange={(e) => commit(Number(e.target.value), minute, period as "AM" | "PM")} className="bg-transparent font-medium outline-none">
+                          <select aria-label="Hour" value={h12} onChange={(e) => commit(Number(e.target.value), minute, period as "AM" | "PM")} className="shrink-0 min-w-[4.25rem] pr-1 bg-transparent font-medium tabular-nums outline-none">
                             {[12,1,2,3,4,5,6,7,8,9,10,11].map((h) => <option key={h} value={h}>{toBn(String(h).padStart(2, "0"))}</option>)}
                           </select>
                           <span>:</span>
-                          <select aria-label="Minute" value={minute} onChange={(e) => commit(h12, e.target.value, period as "AM" | "PM")} className="bg-transparent font-medium outline-none">
+                          <select aria-label="Minute" value={minute} onChange={(e) => commit(h12, e.target.value, period as "AM" | "PM")} className="shrink-0 min-w-[4.25rem] pr-1 bg-transparent font-medium tabular-nums outline-none">
                             {Array.from({length: 60}, (_, n) => String(n).padStart(2, "0")).map((mm) => <option key={mm} value={mm}>{toBn(mm)}</option>)}
                           </select>
-                          <select aria-label="Period" value={period} onChange={(e) => commit(h12, minute, e.target.value as "AM" | "PM")} className="ml-auto bg-transparent font-medium outline-none">
+                          <select aria-label="Period" value={period} onChange={(e) => commit(h12, minute, e.target.value as "AM" | "PM")} className="ml-auto shrink-0 min-w-[4.5rem] bg-transparent font-medium outline-none">
                             <option value="AM">পূর্বাহ্ণ</option>
                             <option value="PM">অপরাহ্ণ</option>
                           </select>
