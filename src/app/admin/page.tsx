@@ -572,7 +572,7 @@ export default function AdminPortal() {
       return;
     }
 
-    const picked = mosqueList.find((m) => m.id === selectedMosqueId);
+    const picked = mosqueList.find((m) => m.id === selectedMosqueId || m.name === selectedMosqueId || `${m.name} — ${m.address}` === selectedMosqueId || toBnMosqueLabel(m.name, m.address) === selectedMosqueId);
 
     try {
       await fetch('/api/notify-claim', {
@@ -863,19 +863,23 @@ export default function AdminPortal() {
                 <label className="block text-xs font-semibold text-[#1f2937] uppercase mb-1">
                   আপনার মসজিদ নির্বাচন করুন
                 </label>
-                <select
+                <input
+                  type="text"
+                  list="mosque-options"
                   required
                   value={selectedMosqueId}
                   onChange={(e) => setSelectedMosqueId(e.target.value)}
+                  placeholder={uiLang === 'bn' ? 'মসজিদের নাম লিখুন বা তালিকা থেকে নির্বাচন করুন...' : 'Type or select a Masjid name...'}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                >
-                  <option value="">{uiLang === 'bn' ? '-- তালিকাভুক্ত মসজিদ নির্বাচন করুন --' : '-- Select a Listed Masjid --'}</option>
+                />
+                <datalist id="mosque-options">
                   {mosqueList.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {uiLang === 'bn' ? toBnMosqueLabel(m.name, m.address) : `${m.name} — ${m.address}`}
-                    </option>
+                    <option
+                      key={m.id}
+                      value={uiLang === 'bn' ? toBnMosqueLabel(m.name, m.address) : `${m.name} — ${m.address}`}
+                    />
                   ))}
-                </select>
+                </datalist>
               </div>
 
               <div>
