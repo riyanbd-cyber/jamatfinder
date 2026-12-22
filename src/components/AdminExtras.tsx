@@ -230,7 +230,7 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-6">
         <h3 className="text-lg font-semibold text-white flex items-center gap-2 mb-3">
           <ImageIcon className="w-5 h-5 text-emerald-400" />
-          মসজিদের ছবি / ব্যাকগ্রাউন্ড ওয়াটারমার্ক
+        {isBnLang ? 'মসজিদের ছবি / ব্যাকগ্রাউন্ড ওয়াটারমার্ক' : 'Masjid Photo / Background Watermark'}
         </h3>
         <div className="flex flex-wrap items-center gap-4">
           {mosque?.watermark_url && (
@@ -238,7 +238,7 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
           )}
           <label className="cursor-pointer inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500">
             <Upload className="w-4 h-4" />
-            {uploadingWatermark ? 'Uploading...' : 'মসজিদের ছবি আপলোড করুন'}
+        {uploadingWatermark ? (isBnLang ? 'আপলোড হচ্ছে...' : 'Uploading...') : (isBnLang ? 'মসজিদের ছবি আপলোড করুন' : 'Upload Masjid Photo')}
             <input type="file" accept="image/*" onChange={handleWatermarkUpload} className="hidden" />
           </label>
         </div>
