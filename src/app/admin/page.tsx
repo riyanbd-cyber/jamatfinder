@@ -427,7 +427,14 @@ export default function AdminPortal() {
     };
   }, []);
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
-  const [claimOverrides, setClaimOverrides] = useState<Record<string, string>>({});
+
+  const [loginMethod, setLoginMethod] = useState<'email' | 'phone'>('email');
+  const [signupMethod, setSignupMethod] = useState<'email' | 'phone'>('email');
+  const [phoneInput, setPhoneInput] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);  const [claimOverrides, setClaimOverrides] = useState<Record<string, string>>({});
   const [claimsList, setClaimsList] = useState<any[]>([]);
   const [claimFilter, setClaimFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [claimNotice, setClaimNotice] = useState<string>('');
@@ -513,6 +520,100 @@ export default function AdminPortal() {
       setPendingClaim(null);
     }
   }
+
+  const normalizeBdPhone = (raw: string) => {
+    const digits = raw.replace(/[^\d+]/g, '');
+    if (digits.startsWith('+880')) return digits;
+    if (digits.startsWith('880')) return '+' + digits;
+    if (digits.startsWith('01')) return '+880' + digits.slice(1);
+    return digits.startsWith('+') ? digits : '+880' + digits;
+  };
+
+  const handleSendPhoneOtp = async () => {
+    const normalized = normalizeBdPhone(phoneInput);
+    if (!normalized || normalized.length < 12) {
+      setErrorMsg(uiLang === 'bn' ? 'সঠিক মোবাইল নম্বর লিখুন (যেমন 01XXXXXXXXX)।' : 'Enter a valid mobile number (e.g. 01XXXXXXXXX).');
+      return;
+    }
+    setSendingOtp(true);
+    setErrorMsg('');
+    setMessage('');
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        phone: normalized,
+        options: { shouldCreateUser: true },
+      });
+      if (error) {
+        setErrorMsg(error.message);
+      } else {
+        setOtpSent(true);
+        setMessage(uiLang === 'bn' ? 'আপনার মোবাইলে ওটিপি (OTP) পাঠানো হয়েছে।' : 'OTP sent to your mobile phone.');
+      }
+    } finally {
+      setSendingOtp(false);
+    }
+  };
+
+  const handleVerifyPhoneOtpAndSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const normalized = normalizeBdPhone(phoneInput);
+    setVerifyingOtp(true);
+    setErrorMsg('');
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({
+        phone: normalized,
+        token: otpCode.trim(),
+        type: 'sms',
+      });
+      if (error) {
+        setErrorMsg(error.message);
+        return;
+      }
+      if (password.trim().length >= 6) {
+        await supabase.auth.updateUser({ password: password.trim() });
+      }
+      if (data.user) {
+        setUser(data.user);
+        await fetchAssignedMosque(data.user.id);
+      }
+      setMessage(uiLang === 'bn' ? 'ফোন নম্বর যাচাই সম্পন্ন হয়েছে।' : 'Phone verified. Account ready.');
+    } finally {
+      setVerifyingOtp(false);
+    }
+  };
+
+  const handlePhonePasswordLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const normalized = normalizeBdPhone(phoneInput);
+    setErrorMsg('');
+    setLoading(true);
+    try {
+      const res = await fetch('/api/auth/phone-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: normalized, password }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.email) {
+        setErrorMsg(data?.error || (uiLang === 'bn' ? 'ফোন নম্বর বা পাসওয়ার্ড সঠিক নয়।' : 'Invalid phone number or password.'));
+        return;
+      }
+      const { data: authData, error } = await supabase.auth.signInWithPassword({
+        email: data.email,
+        password,
+      });
+      if (error) {
+        setErrorMsg(error.message);
+      } else if (authData.user) {
+        setUser(authData.user);
+        await fetchAssignedMosque(authData.user.id);
+      }
+    } catch {
+      setErrorMsg(uiLang === 'bn' ? 'লগইন করতে সমস্যা হয়েছে।' : 'Unable to complete phone login.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   async function handleAuth(e: React.FormEvent) {
     e.preventDefault();
@@ -726,7 +827,7 @@ export default function AdminPortal() {
                   authMode === 'login' ? 'bg-white text-emerald-800 shadow-sm' : 'text-[#6b7280]'
                 }`}
               >
-                লগইন
+                {uiLang === 'bn' ? 'লগইন' : 'Login'}
               </button>
               <button
                 type="button"
