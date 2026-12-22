@@ -1230,7 +1230,31 @@ export default function AdminPortal() {
                   <label className="block text-xs font-semibold text-[#1f2937] mb-1">
                     {field.label}
                   </label>
-                  <input
+                  {uiLang === 'bn' ? (
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        const inp = e.currentTarget.nextElementSibling as HTMLInputElement | null;
+                        if (inp?.showPicker) inp.showPicker(); else inp?.focus();
+                      }}
+                      className="flex w-full items-center justify-between rounded-full border border-slate-300 bg-white px-5 py-3 text-left text-emerald-950"
+                    >
+                      <span>{(() => { const raw = (mosque as any)[field.key]?.slice(0, 5) || ''; if (!raw) return "--:--"; const [h, m] = raw.split(":"); const hn = Number(h); if (Number.isNaN(hn)) return raw; const bn = (s: string) => s.replace(/\d/g, (d: string) => "০১২৩৪৫৬৭৮৯"[Number(d)]); const h12 = hn % 12 === 0 ? 12 : hn % 12; return `${bn(String(h12).padStart(2, "0"))}:${bn(m || "00")} ${hn >= 12 ? "অপরাহ্ণ" : "পূর্বাহ্ণ"}`; })()}</span>
+                      <span aria-hidden="true">🕒</span>
+                    </button>
+                    <input
+                    type="time"
+                    required
+                    value={(mosque as any)[field.key]?.slice(0, 5) || ''}
+                    onChange={(e) =>
+                      setMosque({ ...mosque, [field.key]: e.target.value + ':00' })
+                    }
+                    className="sr-only"
+                  />
+                  </div>
+                  ) : (
+                    <input
                     type="time"
                     required
                     value={(mosque as any)[field.key]?.slice(0, 5) || ''}
@@ -1239,11 +1263,6 @@ export default function AdminPortal() {
                     }
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
-                  {/* Bangla readout keeping native HH:MM input value intact */}
-                  {(uiLang === 'bn') && ((mosque as any)[field.key]?.slice(0, 5) || '') && (
-                    <p className="mt-1 text-xs text-emerald-700">
-                      {(() => { const [h, m] = ((mosque as any)[field.key]?.slice(0, 5) || '').split(':'); const hn = Number(h); if (Number.isNaN(hn)) return ((mosque as any)[field.key]?.slice(0, 5) || ''); const bn = (s: string) => s.replace(/\d/g, (d: string) => '০১২৩৪৫৬৭৮৯'[Number(d)]); const h12 = hn % 12 === 0 ? 12 : hn % 12; return `${bn(String(h12).padStart(2, '0'))}:${bn(m || '00')} ${hn >= 12 ? 'অপরাহ্ণ' : 'পূর্বাহ্ণ'}`; })()}
-                    </p>
                   )}
                 </div>
               ))}
