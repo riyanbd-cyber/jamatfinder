@@ -862,6 +862,166 @@ export default function AdminPortal() {
               </div>
             )}
 
+                {/* Login method toggle: Email vs Phone + Password */}
+                {authMode === 'login' && (
+                  <div className="flex gap-2 bg-slate-50 p-1 rounded-lg border border-slate-200">
+                    <button
+                      type="button"
+                      onClick={() => { setLoginMethod('email'); setErrorMsg(''); }}
+                      className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition cursor-pointer ${
+                        loginMethod === 'email' ? 'bg-white text-emerald-800 shadow-sm' : 'text-[#6b7280]'
+                      }`}
+                    >
+                      {uiLang === 'bn' ? 'ইমেইল ও পাসওয়ার্ড' : 'Email & Password'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setLoginMethod('phone'); setErrorMsg(''); }}
+                      className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition cursor-pointer ${
+                        loginMethod === 'phone' ? 'bg-white text-emerald-800 shadow-sm' : 'text-[#6b7280]'
+                      }`}
+                    >
+                      {uiLang === 'bn' ? 'ফোন নম্বর ও পাসওয়ার্ড' : 'Phone & Password'}
+                    </button>
+                  </div>
+                )}
+
+                {/* Sign up method toggle: Email vs Phone OTP */}
+                {authMode === 'signup' && (
+                  <div className="flex gap-2 bg-slate-50 p-1 rounded-lg border border-slate-200">
+                    <button
+                      type="button"
+                      onClick={() => { setSignupMethod('email'); setErrorMsg(''); setOtpSent(false); }}
+                      className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition cursor-pointer ${
+                        signupMethod === 'email' ? 'bg-white text-emerald-800 shadow-sm' : 'text-[#6b7280]'
+                      }`}
+                    >
+                      {uiLang === 'bn' ? 'ইমেইল সাইন আপ' : 'Email Sign Up'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setSignupMethod('phone'); setErrorMsg(''); setOtpSent(false); }}
+                      className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition cursor-pointer ${
+                        signupMethod === 'phone' ? 'bg-white text-emerald-800 shadow-sm' : 'text-[#6b7280]'
+                      }`}
+                    >
+                      {uiLang === 'bn' ? 'ফোন OTP সাইন আপ' : 'Phone OTP Sign Up'}
+                    </button>
+                  </div>
+                )}
+
+                {/* Phone + Password Login panel */}
+                {authMode === 'login' && loginMethod === 'phone' && (
+                  <div className="space-y-3 pt-1">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        {uiLang === 'bn' ? 'মোবাইল নম্বর' : 'MOBILE NUMBER'}
+                      </label>
+                      <input
+                        type="tel"
+                        value={phoneInput}
+                        onChange={(e) => setPhoneInput(e.target.value)}
+                        placeholder="01XXXXXXXXX"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        {uiLang === 'bn' ? 'পাসওয়ার্ড' : 'PASSWORD'}
+                      </label>
+                      <PasswordInput
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={handlePhonePasswordLogin}
+                      className="w-full py-2.5 rounded-xl bg-emerald-800 hover:bg-[#1b4332] text-white text-sm font-semibold transition cursor-pointer disabled:opacity-60"
+                    >
+                      {loading
+                        ? (uiLang === 'bn' ? 'লগইন হচ্ছে...' : 'Logging in...')
+                        : (uiLang === 'bn' ? 'ফোন দিয়ে লগইন' : 'Login with Phone')}
+                    </button>
+                  </div>
+                )}
+
+                {/* Phone + OTP Committee Sign Up panel */}
+                {authMode === 'signup' && signupMethod === 'phone' && (
+                  <div className="space-y-3 pt-1">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        {uiLang === 'bn' ? 'মোবাইল নম্বর' : 'MOBILE NUMBER'}
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          type="tel"
+                          value={phoneInput}
+                          onChange={(e) => setPhoneInput(e.target.value)}
+                          placeholder="01XXXXXXXXX"
+                          className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                        <button
+                          type="button"
+                          disabled={sendingOtp}
+                          onClick={handleSendPhoneOtp}
+                          className="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold whitespace-nowrap transition cursor-pointer disabled:opacity-60"
+                        >
+                          {sendingOtp
+                            ? (uiLang === 'bn' ? 'পাঠানো হচ্ছে...' : 'Sending...')
+                            : (uiLang === 'bn' ? 'OTP পাঠান' : 'Send OTP')}
+                        </button>
+                      </div>
+                    </div>
+
+                    {otpSent && (
+                      <>
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            {uiLang === 'bn' ? '৬-সংখ্যার OTP কোড' : '6-DIGIT OTP CODE'}
+                          </label>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            value={otpCode}
+                            onChange={(e) => setOtpCode(e.target.value)}
+                            placeholder="123456"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            {uiLang === 'bn' ? 'পাসওয়ার্ড সেট করুন (ঐচ্ছিক)' : 'SET PASSWORD (OPTIONAL)'}
+                          </label>
+                          <PasswordInput
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            placeholder="••••••••"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          disabled={verifyingOtp}
+                          onClick={handleVerifyPhoneOtpAndSignup}
+                          className="w-full py-2.5 rounded-xl bg-emerald-800 hover:bg-[#1b4332] text-white text-sm font-semibold transition cursor-pointer disabled:opacity-60"
+                        >
+                          {verifyingOtp
+                            ? (uiLang === 'bn' ? 'যাচাই হচ্ছে...' : 'Verifying...')
+                            : (uiLang === 'bn' ? 'OTP যাচাই ও অ্যাকাউন্ট তৈরি' : 'Verify OTP & Create Account')}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+
+{((authMode === 'login' && loginMethod === 'email') || (authMode === 'signup' && signupMethod === 'email')) && (
+  <div className="space-y-4">
+
+
             <div>
               <label className="block text-xs font-semibold text-[#1f2937] uppercase mb-1">
                 {uiLang === 'bn' ? 'ইমেইল' : 'Email'}
@@ -917,7 +1077,9 @@ export default function AdminPortal() {
           {resetMsg && <p className="text-xs text-emerald-700">{resetMsg}</p>}
         </div>
         )}
-</form>
+
+  </div>
+)}</form>
         ) : !mosque ? (
           pendingClaim ? (
             <div className="bg-white rounded-2xl border border-[#e8e2d9] border-t-2 border-t-[#b08968] shadow-sm p-6 text-center space-y-3">
