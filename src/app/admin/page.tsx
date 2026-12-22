@@ -1292,7 +1292,7 @@ export default function AdminPortal() {
               className="w-full flex items-center justify-center gap-2 bg-[#1b4332] hover:bg-[#143326] text-white font-semibold py-3 rounded-xl text-sm transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
-              {saving ? 'Save & Publish Jamat Timings' : 'Save & Publish Jamat Timings'}
+              {saving ? (uiLang === 'bn' ? 'সংরক্ষণ ও প্রকাশ হচ্ছে জামাতের সময়সূচি...' : 'Save & Publish Jamat Timings') : (uiLang === 'bn' ? 'সংরক্ষণ ও প্রকাশ করুন জামাতের সময়সূচি' : 'Save & Publish Jamat Timings')}
             </button>
           </form>
         )}
