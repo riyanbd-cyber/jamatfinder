@@ -1231,8 +1231,8 @@ export default function AdminPortal() {
                     {field.label}
                   </label>
                   {uiLang === 'bn' ? (
-                  <div className="flex w-full min-w-0 items-center justify-between gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-emerald-950">
-                    {(() => {
+                  <div className="group flex w-full min-w-0 items-center justify-between rounded-full border border-slate-200/90 bg-white px-3.5 py-2 text-emerald-950 shadow-xs transition focus-within:border-emerald-700/50 focus-within:ring-2 focus-within:ring-emerald-900/10">
+  {(() => {
                       const raw = (mosque as any)[field.key]?.slice(0, 5) || '' || "00:00";
                       const [hStr, mStr] = raw.split(":");
                       const h24 = Number.isNaN(Number(hStr)) ? 0 : Number(hStr);
@@ -1249,22 +1249,43 @@ export default function AdminPortal() {
                       setMosque({ ...mosque, [field.key]: e.target.value + ':00' }))(syntheticEvent);
                       };
                       return (
-                        <>
-                          <select aria-label="Hour" value={h12} onChange={(e) => commit(Number(e.target.value), minute, period as "AM" | "PM")} className="shrink-0 min-w-[4.25rem] pr-1 bg-transparent font-medium tabular-nums outline-none">
-                            {[12,1,2,3,4,5,6,7,8,9,10,11].map((h) => <option key={h} value={h}>{toBn(String(h).padStart(2, "0"))}</option>)}
-                          </select>
-                          <span>:</span>
-                          <select aria-label="Minute" value={minute} onChange={(e) => commit(h12, e.target.value, period as "AM" | "PM")} className="shrink-0 min-w-[4.25rem] pr-1 bg-transparent font-medium tabular-nums outline-none">
-                            {Array.from({length: 60}, (_, n) => String(n).padStart(2, "0")).map((mm) => <option key={mm} value={mm}>{toBn(mm)}</option>)}
-                          </select>
-                          <select aria-label="Period" value={period} onChange={(e) => commit(h12, minute, e.target.value as "AM" | "PM")} className="ml-auto shrink-0 min-w-[4.5rem] bg-transparent font-medium outline-none">
-                            <option value="AM">পূর্বাহ্ণ</option>
-                            <option value="PM">অপরাহ্ণ</option>
-                          </select>
-                        </>
-                      );
-                    })()}
-                  </div>
+      <div className="flex w-full min-w-0 items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1">
+          <select
+            aria-label="Hour"
+            value={h12}
+            onChange={(e) => commit(Number(e.target.value), minute, period as "AM" | "PM")}
+            style={{ backgroundImage: "url(data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5' stroke='%23064e3b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E)", backgroundPosition: "right 0.35rem center", backgroundSize: "0.75rem 0.75rem" }}
+            className="h-9 w-[3.35rem] shrink-0 appearance-none rounded-lg bg-no-repeat pl-2 pr-5 text-center text-[15px] font-semibold tabular-nums text-emerald-950 outline-none transition hover:bg-emerald-50/70 focus:bg-emerald-50"
+          >
+            {[12,1,2,3,4,5,6,7,8,9,10,11].map((h) => <option key={h} value={h}>{toBn(String(h).padStart(2, "0"))}</option>)}
+          </select>
+          <span className="select-none px-0.5 text-[15px] font-semibold text-emerald-900/55">:</span>
+          <select
+            aria-label="Minute"
+            value={minute}
+            onChange={(e) => commit(h12, e.target.value, period as "AM" | "PM")}
+            style={{ backgroundImage: "url(data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5' stroke='%23064e3b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E)", backgroundPosition: "right 0.35rem center", backgroundSize: "0.75rem 0.75rem" }}
+            className="h-9 w-[3.35rem] shrink-0 appearance-none rounded-lg bg-no-repeat pl-2 pr-5 text-center text-[15px] font-semibold tabular-nums text-emerald-950 outline-none transition hover:bg-emerald-50/70 focus:bg-emerald-50"
+          >
+            {Array.from({length: 60}, (_, n) => String(n).padStart(2, "0")).map((mm) => <option key={mm} value={mm}>{toBn(mm)}</option>)}
+          </select>
+        </div>
+        <div className="h-5 w-px shrink-0 bg-slate-200" aria-hidden="true" />
+        <select
+          aria-label="Period"
+          value={period}
+          onChange={(e) => commit(h12, minute, e.target.value as "AM" | "PM")}
+          style={{ backgroundImage: "url(data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5' stroke='%23064e3b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E)", backgroundPosition: "right 0.45rem center", backgroundSize: "0.75rem 0.75rem" }}
+          className="h-9 shrink-0 appearance-none rounded-full bg-emerald-50/80 bg-no-repeat pl-3 pr-6 text-[13px] font-semibold tracking-wide text-emerald-900 outline-none transition hover:bg-emerald-100/80 focus:bg-emerald-100"
+        >
+          <option value="AM">পূর্বাহ্ণ</option>
+          <option value="PM">অপরাহ্ণ</option>
+        </select>
+      </div>
+    );
+  })()}
+</div>
                   ) : (
                     <input
                     type="time"
