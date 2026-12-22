@@ -807,7 +807,7 @@ export default function AdminPortal() {
             href="/"
             className="flex items-center gap-1 text-xs bg-emerald-800 hover:bg-[#1b4332] px-3 py-2 rounded-lg transition"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> মূল পাতা
+            <ArrowLeft className="w-3.5 h-3.5" /> {uiLang === 'bn' ? 'মূল পাতা' : 'Home'}
           </Link>
         </div>
       </header>
@@ -1055,7 +1055,7 @@ export default function AdminPortal() {
               type="submit"
               className="w-full bg-[#1b4332] hover:bg-[#143326] text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer"
             >
-              {authMode === 'login' ? 'লগইন' : 'Create Account'}
+              {authMode === 'login' ? 'Login' : 'Create Account'}
             </button>
           
         {authMode === 'login' && (
@@ -1093,7 +1093,7 @@ export default function AdminPortal() {
                 onClick={handleLogout}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 bg-red-50 px-4 py-2 rounded-lg cursor-pointer"
               >
-                <LogOut className="w-3.5 h-3.5" /> লগআউট
+                <LogOut className="w-3.5 h-3.5" /> {uiLang === 'bn' ? 'লগআউট' : 'Logout'}
               </button>
             </div>
           ) : (
@@ -1103,7 +1103,7 @@ export default function AdminPortal() {
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h2 className="font-bold text-lg text-[#1b4332]">মসজিদ অ্যাক্সেসের অনুরোধ</h2>
+                  <h2 className="font-bold text-lg text-[#1b4332]">{uiLang === 'bn' ? 'মসজিদ অ্যাক্সেসের অনুরোধ' : 'Request Masjid Access'}</h2>
                   <p className="text-xs text-[#6b7280] mt-0.5">
                     লগইন করা হয়েছে: <strong>{user.email}</strong>
                   </p>
@@ -1113,7 +1113,7 @@ export default function AdminPortal() {
                   onClick={handleLogout}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-[#6b7280] hover:text-red-600 px-2.5 py-1.5 rounded-lg border border-[#e8e2d9] cursor-pointer"
                 >
-                  <LogOut className="w-3.5 h-3.5" /> লগআউট
+                  <LogOut className="w-3.5 h-3.5" /> {uiLang === 'bn' ? 'লগআউট' : 'Logout'}
                 </button>
               </div>
 
@@ -1125,7 +1125,7 @@ export default function AdminPortal() {
 
               <div>
                 <label className="block text-xs font-semibold text-[#1f2937] uppercase mb-1">
-                  আপনার মসজিদ নির্বাচন করুন
+                  {uiLang === 'bn' ? 'আপনার মসজিদ নির্বাচন করুন' : 'Select Your Masjid'}
                 </label>
                 <input
                   type="text"
@@ -1148,7 +1148,7 @@ export default function AdminPortal() {
 
               <div>
                 <label className="block text-xs font-semibold text-[#1f2937] uppercase mb-1">
-                  আপনার নাম ও পদবি
+                  {uiLang === 'bn' ? 'আপনার নাম ও পদবি' : 'Your Name & Role'}
                 </label>
                 <input
                   type="text"
@@ -1162,7 +1162,7 @@ export default function AdminPortal() {
 
               <div>
                 <label className="block text-xs font-semibold text-[#1f2937] uppercase mb-1">
-                  ফোন / হোয়াটসঅ্যাপ নম্বর
+                  {uiLang === 'bn' ? 'ফোন / হোয়াটসঅ্যাপ নম্বর' : 'Phone / WhatsApp Number'}
                 </label>
                 <input
                   type="tel"
@@ -1191,7 +1191,7 @@ export default function AdminPortal() {
             <div className="flex items-start justify-between gap-2 border-b border-[#ece6dc] pb-4">
               <div>
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[#1b4332] bg-[#e9f2ee] px-2.5 py-0.5 rounded-full">
-                  নির্ধারিত মসজিদ
+                  {uiLang === 'bn' ? 'নির্ধারিত মসজিদ' : 'Assigned Masjid'}
                 </span>
                 <h2 className="text-xl font-bold text-[#1b4332] mt-1.5">{localizeMosqueName(mosque.name, mosque.name_bn, 'bn')}</h2>
                 <p className="text-xs text-[#6b7280]">{uiLang === 'bn' ? mosque.address : toEnglishDisplay(mosque.address)}</p>
@@ -1201,7 +1201,7 @@ export default function AdminPortal() {
                 onClick={handleLogout}
                 className="flex items-center gap-1 text-xs text-[#6b7280] hover:text-red-600 px-2.5 py-1.5 rounded-lg border border-[#e8e2d9] cursor-pointer"
               >
-                <LogOut className="w-3.5 h-3.5" /> লগআউট
+                <LogOut className="w-3.5 h-3.5" /> {uiLang === 'bn' ? 'লগআউট' : 'Logout'}
               </button>
             </div>
 
@@ -1251,7 +1251,7 @@ export default function AdminPortal() {
                   onChange={(e) => setMosque({ ...mosque, has_ac: e.target.checked })}
                   className="rounded text-emerald-600"
                 />
-                শীতাতপ নিয়ন্ত্রিত (AC)
+                {uiLang === 'bn' ? 'শীতাতপ নিয়ন্ত্রিত (AC)' : 'Air Conditioned (AC)'}
               </label>
                 {[{ key: 'has_wudu', label: uiLang === 'bn' ? uiLang === 'bn' ? 'অজুখানা' : 'Wudu Area' : 'Wudu Area' },{ key: 'has_parking', label: 'Parking' },{ key: 'women_prayer_space', label: "মহিলাদের নামাজের জায়গা" },{ key: 'wheelchair_accessible', label: uiLang === 'bn' ? 'হুইলচেয়ার সুবিধা' : 'Wheelchair Access' },{ key: 'has_lift', label: uiLang === 'bn' ? uiLang === 'bn' ? 'লিফট' : 'Elevator' : 'Elevator' },].map((item) => (<label key={item.key} className="flex items-center gap-2 text-sm text-zinc-700 cursor-pointer"><input type="checkbox" checked={Boolean((mosque as any)[item.key])} onChange={(e) => setMosque({ ...mosque, [item.key]: e.target.checked })} className="h-4 w-4 rounded border-zinc-300 text-[#1b4332] focus:ring-emerald-600" />{item.label}</label>))}
 
@@ -1272,7 +1272,7 @@ export default function AdminPortal() {
                   onChange={(e) => setMosque({ ...mosque, has_elevator: e.target.checked })}
                   className="rounded text-emerald-600"
                 />
-                লিফট
+                {uiLang === 'bn' ? 'লিফট' : 'Elevator'}
               </label>
 
               <label className="flex items-center gap-2 text-sm text-[#1f2937] cursor-pointer">
@@ -1282,7 +1282,7 @@ export default function AdminPortal() {
                   onChange={(e) => setMosque({ ...mosque, has_washroom: e.target.checked })}
                   className="rounded text-emerald-600"
                 />
-                ওয়াশরুম
+                {uiLang === 'bn' ? 'ওয়াশরুম' : 'Washroom'}
               </label>
             </div>
 
@@ -1292,7 +1292,7 @@ export default function AdminPortal() {
               className="w-full flex items-center justify-center gap-2 bg-[#1b4332] hover:bg-[#143326] text-white font-semibold py-3 rounded-xl text-sm transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
-              {saving ? 'সংরক্ষণ হচ্ছে...' : 'জামাতের সময়সূচি সংরক্ষণ ও প্রকাশ করুন'}
+              {saving ? 'Save & Publish Jamat Timings' : 'Save & Publish Jamat Timings'}
             </button>
           </form>
         )}
