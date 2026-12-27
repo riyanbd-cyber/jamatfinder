@@ -9,11 +9,26 @@ type Props = React.InputHTMLAttributes<HTMLInputElement> & {
 
 export default function PasswordInput({
   className = "",
-  showLabel = "Show",
-  hideLabel = "Hide",
+  showLabel,
+  hideLabel,
   ...props
 }: Props) {
   const [show, setShow] = useState(false);
+  const [isBn, setIsBn] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setIsBn(window.localStorage.getItem("jf_lang") === "bn");
+    sync();
+    window.addEventListener("storage", sync);
+    window.addEventListener("jamatfinder-lang-change", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("jamatfinder-lang-change", sync);
+    };
+  }, []);
+
+  const resolvedShow = showLabel ?? (isBn ? "দেখান" : "Show");
+  const resolvedHide = hideLabel ?? (isBn ? "লুকান" : "Hide");
 
   return (
     <div className="relative w-full">
@@ -26,9 +41,9 @@ export default function PasswordInput({
         type="button"
         onClick={() => setShow((prev) => !prev)}
         className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-emerald-800 hover:text-emerald-950 select-none"
-        aria-label={show ? hideLabel : showLabel}
+        aria-label={show ? resolvedHide : resolvedShow}
       >
-        {show ? hideLabel : showLabel}
+        {show ? resolvedHide : resolvedShow}
       </button>
     </div>
   );
