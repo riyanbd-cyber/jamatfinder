@@ -760,7 +760,7 @@ export default function AdminPortal() {
     setResetErr("");
     const isBn =
       typeof window !== "undefined" &&
-      window.localStorage.getItem("jf_lang") !== "en";
+      window.localStorage.getItem("jf_lang") === "bn";
     const trimmed = email.trim();
     if (!trimmed) {
       setResetErr(
@@ -1067,10 +1067,10 @@ export default function AdminPortal() {
             className="text-left text-xs font-medium text-emerald-700 hover:underline disabled:opacity-60"
           >
             {resetLoading
-              ? (typeof window !== "undefined" && window.localStorage.getItem("jf_lang") !== "en"
+              ? (typeof window !== "undefined" && window.localStorage.getItem("jf_lang") === "bn"
                   ? "রিসেট লিংক পাঠানো হচ্ছে..."
                   : "Sending reset link...")
-              : (typeof window !== "undefined" && window.localStorage.getItem("jf_lang") !== "en"
+              : (typeof window !== "undefined" && window.localStorage.getItem("jf_lang") === "bn"
                   ? "পাসওয়ার্ড ভুলে গেছেন?"
                   : "Forgot password?")}
           </button>
