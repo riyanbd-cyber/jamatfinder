@@ -1055,7 +1055,7 @@ export default function AdminPortal() {
               type="submit"
               className="w-full bg-[#1b4332] hover:bg-[#143326] text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer"
             >
-              {authMode === 'login' ? 'Login' : 'Create Account'}
+              {uiLang === 'bn' ? (authMode === 'login' ? '\u09b2\u0997\u0987\u09a8' : '\u0985\u09cd\u09af\u09be\u0995\u09be\u0989\u09a8\u09cd\u099f \u09a4\u09c8\u09b0\u09bf \u0995\u09b0\u09c1\u09a8') : (authMode === 'login' ? 'Login' : 'Create Account')}
             </button>
           
         {authMode === 'login' && (
