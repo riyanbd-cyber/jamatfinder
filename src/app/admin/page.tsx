@@ -995,7 +995,7 @@ export default function AdminPortal() {
                         </div>
                         <div>
                           <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            {uiLang === 'bn' ? 'পাসওয়ার্ড সেট করুন (ঐচ্ছিক)' : 'SET PASSWORD (OPTIONAL)'}
+                            {uiLang === 'bn' ? 'পাসওয়ার্ড তৈরি করুন (ন্যূনতম ৬ অক্ষর)' : 'CREATE PASSWORD (MIN 6 CHARS)'}
                           </label>
                           <PasswordInput
                             value={password}
