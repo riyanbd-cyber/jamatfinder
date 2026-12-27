@@ -52,7 +52,7 @@ const PHRASE_MAP: [string, string][] = [
   ['প্রত্যাখ্যাত', 'Rejected'],
   ['মসজিদ', 'Masjid'],
   ['মসজিদের', 'Mosque'],
-  ['কমিটি', 'Committee'],
+  ['কমিটি', 'কমিটি'],
   ['Masjid অ্যাক্সেসের অনুরোধ', 'Request Masjid Access'],
   ['মসজিদ অ্যাক্সেসের অনুরোধ', 'Request Masjid Access'],
   ['Login করা হয়েছে:', 'Logged in as:'],
