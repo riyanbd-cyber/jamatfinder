@@ -28,12 +28,12 @@ const REMINDERS = [
 
 export default function SunnahBanner() {
   const [idx, setIdx] = useState(0);
-  const [isBn, setIsBn] = useState(true);
+  const [isBn, setIsBn] = useState(false);
 
   useEffect(() => {
     const syncLang = () => {
       try {
-        setIsBn(window.localStorage.getItem("jf_lang") !== "en");
+        setIsBn(window.localStorage.getItem("jf_lang") === "bn");
       } catch {}
     };
     syncLang();

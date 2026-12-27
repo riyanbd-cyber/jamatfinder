@@ -141,11 +141,11 @@ export default function Home() {
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [selectedArea, setSelectedArea] = useState('All Areas');
-  const [siteLang, setSiteLang] = useState<'en' | 'bn'>('bn');
+  const [siteLang, setSiteLang] = useState<'en' | 'bn'>('en');
   useEffect(() => {
     const syncLang = () => {
       const saved = typeof window !== 'undefined' ? localStorage.getItem('jf_lang') : null;
-      setSiteLang(saved === 'en' ? 'en' : 'bn');
+      setSiteLang(saved === 'bn' ? 'bn' : 'en');
     };
     syncLang();
     window.addEventListener('storage', syncLang);
