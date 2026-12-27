@@ -27,8 +27,8 @@ export default function PasswordInput({
     };
   }, []);
 
-  const resolvedShow = showLabel ?? (isBn ? "দেখান" : "Show");
-  const resolvedHide = hideLabel ?? (isBn ? "লুকান" : "Hide");
+  const resolvedShow = isBn ? "দেখান" : (showLabel ?? "Show");
+  const resolvedHide = isBn ? "লুকান" : (hideLabel ?? "Hide");
 
   return (
     <div className="relative w-full">
