@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import { errorText } from '@/lib/errors';
 import type { Lang } from '@/lib/useLang';
 
 type Claim = {
@@ -14,7 +15,7 @@ type Claim = {
 };
 
 /** Waiting mosque claims. The database only answers the site owner, so nobody else sees this. */
-export default function ClaimReview({ lang }: { lang: Lang }) {
+export default function ClaimReview({ lang, onReviewed }: { lang: Lang; onReviewed?: () => void }) {
   const bn = lang === 'bn';
   const [claims, setClaims] = useState<Claim[] | null>(null);
   const [error, setError] = useState('');
@@ -32,6 +33,7 @@ export default function ClaimReview({ lang }: { lang: Lang }) {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the state is set after the request finishes
     load();
   }, [load]);
 
@@ -39,14 +41,22 @@ export default function ClaimReview({ lang }: { lang: Lang }) {
     setBusy(true);
     setError('');
     const { error } = await supabase.rpc('review_mosque_claim', { claim_id: id, approve });
-    if (error) setError(error.message);
+    if (error)
+      setError(
+        /already has a manager/.test(error.message)
+          ? bn ? 'এই মসজিদের দায়িত্বে আগে থেকেই একজন আছেন।' : 'This mosque already has a manager.'
+          : /to the list first/.test(error.message)
+            ? bn ? 'মসজিদটি এখনো তালিকায় নেই।' : 'This mosque is not in the list yet.'
+            : errorText(error, lang)
+      );
+    else onReviewed?.();
     await load();
     setBusy(false);
   }
 
   if (!claims) return null;
   return (
-    <section className="mt-6 rounded-2xl border border-[#e8e2d9] bg-white p-5">
+    <section className="rounded-2xl border border-[#e8e2d9] bg-white p-5">
       <h2 className="font-bold text-[#1b4332]">{bn ? 'মসজিদের দায়িত্ব নেওয়ার আবেদন' : 'Requests to manage a mosque'}</h2>
       {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
       {claims.length === 0 && <p className="mt-2 text-sm text-[#6b7280]">{bn ? 'কোনো আবেদন বাকি নেই।' : 'No requests waiting.'}</p>}

@@ -9,10 +9,11 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import LanguageToggle from '@/components/LanguageToggle';
+import ReportTime from '@/components/ReportTime';
 import MosqueLedBoard from '@/components/MosqueLedBoard';
 import { localizeMosqueName } from '@/lib/bnMosque';
 import { useLang, type Lang } from '@/lib/useLang';
-import { PRAYERS, directionsUrl, formatJamaat, hasTimes, nextJamaat, num, taka } from '@/lib/mosqueInfo';
+import { PRAYERS, WALLETS, directionsUrl, formatDay, formatJamaat, hasTimes, nextJamaat, num, roleName, taka } from '@/lib/mosqueInfo';
 
 const COPY = {
   en: {
@@ -30,7 +31,7 @@ const COPY = {
     step3: 'Check the name in the app before you confirm.', bank: 'Bank transfer', accName: 'Account name',
     accNo: 'Account number', branch: 'Branch', routing: 'Routing number', projects: 'What your donation supports',
     raised: 'raised', goal: 'Goal', done: 'Completed', active: 'In progress', staff: 'Imam and staff',
-    photos: 'Photos', about: 'About this mosque', repair: 'Repair', build: 'Construction',
+    holder: 'Name', giveChanged: 'Donation details last changed on', used: 'How the money was used', spent: 'spent', photos: 'Photos', about: 'About this mosque', repair: 'Repair', build: 'Construction',
   },
   bn: {
     loading: 'মসজিদের তথ্য আসছে...', notFound: 'মসজিদ পাওয়া যায়নি।', back: 'সব মসজিদ',
@@ -47,20 +48,11 @@ const COPY = {
     step3: 'নিশ্চিত করার আগে অ্যাপে নামটি মিলিয়ে নিন।', bank: 'ব্যাংক ট্রান্সফার', accName: 'হিসাবের নাম',
     accNo: 'হিসাব নম্বর', branch: 'শাখা', routing: 'রাউটিং নম্বর', projects: 'আপনার দান যে কাজে লাগবে',
     raised: 'সংগৃহীত', goal: 'লক্ষ্য', done: 'সম্পন্ন', active: 'চলমান', staff: 'ইমাম ও কর্মীবৃন্দ',
-    photos: 'ছবি', about: 'মসজিদ পরিচিতি', repair: 'মেরামত', build: 'নির্মাণ',
+    holder: 'নাম', giveChanged: 'দানের তথ্য সর্বশেষ পরিবর্তন:', used: 'টাকা যেভাবে খরচ হয়েছে', spent: 'খরচ', photos: 'ছবি', about: 'মসজিদ পরিচিতি', repair: 'মেরামত', build: 'নির্মাণ',
   },
 };
 
-const ROLES_BN: Record<string, string> = {
-  Imam: 'ইমাম', Khatib: 'খতিব', Muazzin: 'মুয়াজ্জিন', Khadem: 'খাদেম', Staff: 'কর্মী', Committee: 'কমিটি',
-};
 const ACCOUNT_BN: Record<string, string> = { Personal: 'পার্সোনাল', Merchant: 'মার্চেন্ট', Agent: 'এজেন্ট' };
-const WALLETS = [
-  { key: 'bkash', en: 'bKash', bn: 'বিকাশ', tone: 'border-pink-200 bg-pink-50 text-pink-800' },
-  { key: 'nagad', en: 'Nagad', bn: 'নগদ', tone: 'border-orange-200 bg-orange-50 text-orange-800' },
-  { key: 'rocket', en: 'Rocket', bn: 'রকেট', tone: 'border-purple-200 bg-purple-50 text-purple-800' },
-  { key: 'upay', en: 'Upay', bn: 'উপায়', tone: 'border-blue-200 bg-blue-50 text-blue-800' },
-] as const;
 
 function Card({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return (
@@ -109,6 +101,7 @@ function MosqueProfile() {
   const [mosque, setMosque] = useState<any>(null);
   const [staff, setStaff] = useState<any[]>([]);
   const [works, setWorks] = useState<any[]>([]);
+  const [updates, setUpdates] = useState<{ id: string; work_id: string; body: string; spent_amount: number | null; created_at: string }[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
   const [shared, setShared] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
@@ -135,6 +128,9 @@ function MosqueProfile() {
       setStaff(s.data ?? []);
       setWorks(w.data ?? []);
       setState(m.data ? 'ready' : 'missing');
+      if (m.data && 'bkash_name' in m.data)
+        supabase.from('mosque_work_updates').select('id, work_id, body, spent_amount, created_at').eq('mosque_id', id).order('created_at', { ascending: false })
+          .then(({ data }) => active && setUpdates(data ?? []));
     });
     return () => {
       active = false;
@@ -285,9 +281,7 @@ function MosqueProfile() {
               {mosque.updated_at && (
                 <p className="mt-3 text-xs text-[#6b7280]">
                   {t.updated}{' '}
-                  {new Date(mosque.updated_at).toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', {
-                    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka',
-                  })}
+                  {formatDay(mosque.times_updated_at ?? mosque.updated_at, lang)}
                 </p>
               )}
               <details className="mt-4">
@@ -305,6 +299,7 @@ function MosqueProfile() {
               </details>
             </>
           )}
+          {'bkash_name' in mosque && <ReportTime mosqueId={mosque.id} lang={lang} />}
         </Card>
 
         <Card title={t.giveTitle} id="donate">
@@ -339,6 +334,7 @@ function MosqueProfile() {
                               {type && <span className="font-medium"> · {lang === 'bn' ? ACCOUNT_BN[type] ?? type : type}</span>}
                             </p>
                             <p className="mt-0.5 text-lg font-bold tabular-nums text-[#1f2937]">{num(mosque[`${w.key}_number`], lang)}</p>
+                            {mosque[`${w.key}_name`] && <p className="text-sm text-[#374151]">{t.holder}: <strong>{mosque[`${w.key}_name`]}</strong></p>}
                           </div>
                           <CopyButton value={mosque[`${w.key}_number`]} lang={lang} />
                         </div>
@@ -379,6 +375,10 @@ function MosqueProfile() {
             </>
           )}
 
+          {canGive && mosque.donation_updated_at && (
+            <p className="mt-3 text-xs text-[#6b7280]">{t.giveChanged} {formatDay(mosque.donation_updated_at, lang)}</p>
+          )}
+
           {works.length > 0 && (
             <div className="mt-6 border-t border-[#ece6dc] pt-5">
               <h3 className="font-bold text-[#1b4332]">{t.projects}</h3>
@@ -409,6 +409,21 @@ function MosqueProfile() {
                           </p>
                         </>
                       )}
+                      {updates.some((u) => u.work_id === w.id) && (
+                        <div className="mt-3 border-t border-[#e8e2d9] pt-3 text-sm">
+                          <p className="font-semibold">{t.used}</p>
+                          <ul className="mt-1 space-y-2">
+                            {updates.filter((u) => u.work_id === w.id).map((u) => (
+                              <li key={u.id}>
+                                <p className="whitespace-pre-line">{u.body}</p>
+                                <p className="text-xs text-[#6b7280]">
+                                  {formatDay(u.created_at, lang)}{u.spent_amount !== null && ` · ${taka(u.spent_amount, lang)} ${t.spent}`}
+                                </p>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                       {w.bank_details && <p className="mt-2 whitespace-pre-line text-sm">{w.bank_details}</p>}
                     </article>
                   );
@@ -432,7 +447,7 @@ function MosqueProfile() {
                   )}
                   <div className="min-w-0">
                     <p className="font-semibold">{s.name}{s.initials ? `, ${s.initials}` : ''}</p>
-                    <p className="text-sm text-emerald-800">{lang === 'bn' ? ROLES_BN[s.role] ?? s.role : s.role}</p>
+                    <p className="text-sm text-emerald-800">{roleName(s.role, lang)}</p>
                     {(s.degrees || s.bio) && <p className="text-sm text-[#6b7280]">{s.degrees || s.bio}</p>}
                   </div>
                 </li>

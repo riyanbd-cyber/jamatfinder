@@ -1,10 +1,12 @@
 "use client";
 import PasswordInput from "@/components/PasswordInput";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { useLang } from "@/lib/useLang";
+import { errorText } from "@/lib/errors";
 
 const COPY = {
   en: {
@@ -15,7 +17,7 @@ const COPY = {
     submit: "Update Password",
     submitting: "Updating...",
     mismatch: "Passwords do not match.",
-    tooShort: "Password must be at least 6 characters.",
+    tooShort: "Password must be at least 8 characters.",
     success: "Password updated successfully! Redirecting to login...",
     back: "Back to Login",
   },
@@ -27,7 +29,7 @@ const COPY = {
     submit: "পাসওয়ার্ড আপডেট করুন",
     submitting: "আপডেট হচ্ছে...",
     mismatch: "পাসওয়ার্ড দুটি মিলছে না।",
-    tooShort: "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।",
+    tooShort: "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।",
     success: "পাসওয়ার্ড সফলভাবে আপডেট হয়েছে! লগইন পেজে নিয়ে যাওয়া হচ্ছে...",
     back: "লগইন পেজে ফিরে যান",
   },
@@ -35,27 +37,12 @@ const COPY = {
 
 export default function ResetPasswordPage() {
   const router = useRouter();
-  const [lang, setLang] = useState<"en" | "bn">("bn");
+  const lang = useLang();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-
-  useEffect(() => {
-    const syncLang = () => {
-      try {
-        setLang(window.localStorage.getItem("jf_lang") === "en" ? "en" : "bn");
-      } catch {}
-    };
-    syncLang();
-    window.addEventListener("storage", syncLang);
-    window.addEventListener("jamatfinder-lang-change", syncLang);
-    return () => {
-      window.removeEventListener("storage", syncLang);
-      window.removeEventListener("jamatfinder-lang-change", syncLang);
-    };
-  }, []);
 
   const t = COPY[lang];
 
@@ -64,7 +51,7 @@ export default function ResetPasswordPage() {
     setError("");
     setMessage("");
 
-    if (password.length < 6) {
+    if (password.length < 8) {
       setError(t.tooShort);
       return;
     }
@@ -78,7 +65,7 @@ export default function ResetPasswordPage() {
     setLoading(false);
 
     if (updateError) {
-      setError(updateError.message);
+      setError(errorText(updateError, lang));
       return;
     }
 

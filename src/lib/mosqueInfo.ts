@@ -86,3 +86,38 @@ export function nextJamaat(mosque: Partial<Record<PrayerKey, string | null>>, no
   const fajr = list.find((x) => x.prayer.key === 'fajr_jamat');
   return fajr ? { ...fajr, inMinutes: fajr.at + 1440 - minutes } : null;
 }
+
+export const ROLES = [
+  { key: 'Imam', bn: 'ইমাম' },
+  { key: 'Khatib', bn: 'খতিব' },
+  { key: 'Muazzin', bn: 'মুয়াজ্জিন' },
+  { key: 'Khadem', bn: 'খাদেম' },
+  { key: 'Committee', bn: 'কমিটি' },
+  { key: 'Staff', bn: 'কর্মী' },
+];
+
+export function roleName(role: string, lang: Lang): string {
+  return lang === 'bn' ? ROLES.find((r) => r.key === role)?.bn ?? role : role;
+}
+
+export const WALLETS = [
+  { key: 'bkash', en: 'bKash', bn: 'বিকাশ', typed: true, tone: 'border-pink-200 bg-pink-50 text-pink-800' },
+  { key: 'nagad', en: 'Nagad', bn: 'নগদ', typed: true, tone: 'border-orange-200 bg-orange-50 text-orange-800' },
+  { key: 'rocket', en: 'Rocket', bn: 'রকেট', typed: false, tone: 'border-purple-200 bg-purple-50 text-purple-800' },
+  { key: 'upay', en: 'Upay', bn: 'উপায়', typed: false, tone: 'border-blue-200 bg-blue-50 text-blue-800' },
+] as const;
+
+/** A Bangladeshi mobile number. Rocket accounts carry one extra check digit. */
+export function validWallet(value: string, wallet: string): boolean {
+  return (wallet === 'rocket' ? /^01[3-9]\d{8,9}$/ : /^01[3-9]\d{8}$/).test(value);
+}
+
+export function toEnDigits(value: string): string {
+  return value.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
+}
+
+export function formatDay(value: string, lang: Lang): string {
+  return new Date(value).toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka',
+  });
+}
