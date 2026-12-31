@@ -74,7 +74,8 @@ export const BN_NAME_MAP: Record<string, string> = {
   "kushtia": "কুষ্টিয়া",
   "pirojpur": "পিরোজপুর",
   "jhalokathi": "ঝালকাঠি",
-  "naogaon": "নওগাঁ"
+  "naogaon": "নওগাঁ",
+  "paltan": "পল্টন"
 };
 const SORTED_KEYS = Object.keys(BN_NAME_MAP).sort((a, b) => b.length - a.length);
 function escapeRe(s: string): string { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"); }

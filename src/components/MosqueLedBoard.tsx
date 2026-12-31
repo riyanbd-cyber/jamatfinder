@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { num } from '@/lib/mosqueInfo';
 
 export interface MosqueJamaatTimes {
   fajr: string;
@@ -56,10 +57,10 @@ export default function MosqueLedBoard({
   const rows = [
     { label: lang === 'bn' ? 'ফজর' : 'Fajr', ar: 'الفجر', time: timings.fajr },
     { label: lang === 'bn' ? 'যোহর' : 'Dhuhr', ar: 'الظهر', time: timings.dhuhr },
-    { label: lang === 'bn' ? 'আছর' : 'Asr', ar: 'العصر', time: timings.asr },
+    { label: lang === 'bn' ? 'আসর' : 'Asr', ar: 'العصر', time: timings.asr },
     { label: lang === 'bn' ? 'মাগরিব' : 'Maghrib', ar: 'المغرب', time: timings.maghrib },
     { label: lang === 'bn' ? 'এশা' : 'Isha', ar: 'العشاء', time: timings.isha },
-    { label: lang === 'bn' ? "জুম'আ" : 'Jummah', ar: 'الجمعة', time: timings.jummah },
+    { label: lang === 'bn' ? 'জুমা' : 'Jummah', ar: 'الجمعة', time: timings.jummah },
   ];
 
   return (
@@ -82,8 +83,8 @@ export default function MosqueLedBoard({
         )}
 
         <div className="font-mono text-red-500 text-4xl font-bold tracking-widest mb-3 drop-shadow-[0_0_12px_rgba(239,68,68,0.85)]">
-          {h}:{m}
-          <span className="text-xl ml-1.5">{s}</span>
+          {num(h, lang)}:{num(m, lang)}
+          <span className="text-xl ml-1.5">{num(s, lang)}</span>
         </div>
 
         <div className="flex items-center justify-center gap-2 text-xs mb-2">
@@ -91,19 +92,19 @@ export default function MosqueLedBoard({
             {lang === 'bn' ? 'তারিখ' : 'DD'}
           </span>
           <span className="font-mono text-emerald-400 bg-emerald-950/60 px-1.5 py-0.5 rounded">
-            {dd}
+            {num(dd, lang)}
           </span>
           <span className="text-red-500 font-semibold">
             {lang === 'bn' ? 'মাস' : 'MM'}
           </span>
           <span className="font-mono text-emerald-400 bg-emerald-950/60 px-1.5 py-0.5 rounded">
-            {mm}
+            {num(mm, lang)}
           </span>
           <span className="text-red-500 font-semibold">
             {lang === 'bn' ? 'সাল' : 'YY'}
           </span>
           <span className="font-mono text-emerald-400 bg-emerald-950/60 px-1.5 py-0.5 rounded">
-            {yy}
+            {num(yy, lang)}
           </span>
         </div>
 
@@ -138,7 +139,7 @@ export default function MosqueLedBoard({
               <span className="border-2 border-red-500 text-red-500 text-xs font-bold py-0.5 rounded-sm">
                 {row.ar}
               </span>
-              <span className="font-mono text-emerald-400 text-xl font-bold text-right tracking-wider">
+              <span className="text-emerald-400 text-lg font-bold text-right tabular-nums">
                 {row.time}
               </span>
             </div>

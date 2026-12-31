@@ -433,20 +433,17 @@ const _SEED_BN_WORDS: Record<string, string> = {
   "south": "দক্ষিণ",
   "and": "ও"
 };
+Object.assign(_SEED_BN_WORDS, {
+  "dhaka": "ঢাকা", "shahbagh": "শাহবাগ", "paltan": "পল্টন", "faidabad": "ফায়দাবাদ",
+  "chawkbazar": "চকবাজার", "narinda": "নারিন্দা", "nilkhet": "নীলক্ষেত", "university": "বিশ্ববিদ্যালয়",
+  "high court": "হাইকোর্ট", "lalbagh": "লালবাগ", "sobhanbagh": "সোবহানবাগ", "armanitola": "আরমানিটোলা",
+  "star": "স্টার", "taqwa": "তাকওয়া", "baitur": "বায়তুর", "rauf": "রউফ", "baitush": "বায়তুশ",
+  "sharf": "শরফ", "azad": "আজাদ", "tabligh": "তাবলীগ", "markaz": "মারকাজ", "r/a": "আবাসিক এলাকা",
+  "12/a": "১২/এ",
+});
 const _BN_DIGIT_MAP: Record<string, string> = { "0":"০","1":"১","2":"২","3":"৩","4":"৪","5":"৫","6":"৬","7":"৭","8":"৮","9":"৯" };
 function _toBnDigits(s: string): string { return s.replace(/[0-9]/g, (d) => _BN_DIGIT_MAP[d] ?? d); }
 function _escapePat(s: string): string { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"); }
-function _phoneticBn(token: string): string {
-  const low = token.toLowerCase();
-  if (_SEED_BN_WORDS[low]) return _SEED_BN_WORDS[low];
-  const pairs: [string, string][] = [["sh","শ"],["ch","চ"],["kh","খ"],["gh","ঘ"],["th","থ"],["dh","ধ"],["ph","ফ"],["bh","ভ"],["ng","ং"]];
-  const singles: Record<string, string> = { a:"আ",b:"ব",c:"ক",d:"দ",e:"এ",f:"ফ",g:"গ",h:"হ",i:"ই",j:"জ",k:"ক",l:"ল",m:"ম",n:"ন",o:"ও",p:"প",q:"ক",r:"র",s:"স",t:"ত",u:"উ",v:"ভ",w:"ও",x:"ক্স",y:"ই",z:"জ" };
-  let s = low;
-  for (const [k, v] of pairs) s = s.split(k).join(v);
-  let out = "";
-  for (const ch of s) out += singles[ch] ?? ch;
-  return out;
-}
 export function localizeMosqueName(name?: string | null, nameBn?: string | null, lang?: string): string {
   const rawName = (name ?? "").trim();
   const rawBn = (nameBn ?? "").trim();
@@ -463,6 +460,5 @@ export function localizeMosqueName(name?: string | null, nameBn?: string | null,
   for (const k of wordKeys) {
     out = out.replace(new RegExp("(^|[^\\p{L}\\p{N}])(" + _escapePat(k) + ")(?=$|[^\\p{L}\\p{N}])", "giu"), (_, pre) => pre + _SEED_BN_WORDS[k]);
   }
-  out = out.replace(/[A-Za-z]{2,}/g, (tok) => _phoneticBn(tok));
   return _toBnDigits(out).replace(/\s+/g, " ").trim();
 }

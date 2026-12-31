@@ -1,429 +1,351 @@
-"use client";
+'use client';
 
-import { formatAreaName } from "@/lib/areaLocalization";
-import SunnahBanner from "../components/SunnahBanner";
-import { AREA_MOSQUES } from '@/data/areaMosquesSeed';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { MapPin, Search, Navigation, Wind, Users, CheckCircle2, ArrowUpDown, Droplets } from 'lucide-react';
+import SunnahBanner from '@/components/SunnahBanner';
 import LanguageToggle from '@/components/LanguageToggle';
-import { useEffect, useState } from 'react';
 import AreaFilterBar from '@/components/AreaFilterBar';
 import { supabase } from '@/lib/supabase';
-import { MapPin, Search, Navigation, Wind, Users, CheckCircle2 } from 'lucide-react';
-import { localizeMosqueName } from "@/lib/bnMosque";
+import { localizeMosqueName } from '@/lib/bnMosque';
+import { useLang } from '@/lib/useLang';
+import {
+  PRAYERS,
+  type PrayerKey,
+  directionsUrl,
+  formatJamaat,
+  hasLocation,
+  hasTimes,
+  num,
+  timesKnown,
+} from '@/lib/mosqueInfo';
 
-interface Mosque {
+type Mosque = {
   id: string;
   name: string;
   area: string;
   address: string;
   latitude: number;
   longitude: number;
-  fajr_jamat: string;
-  dhuhr_jamat: string;
-  asr_jamat: string;
-  maghrib_jamat: string;
-  isha_jamat: string;
-  jummah_jamat: string;
   has_ac: boolean;
   has_women_space: boolean;
+  women_prayer_space?: boolean;
   has_elevator?: boolean;
+  has_lift?: boolean;
   has_washroom?: boolean;
-  updated_at: string;
   admin_user_id?: string | null;
-  distanceKm?: number;
-}
+} & Partial<Record<PrayerKey, string | null>>;
 
-function formatTime(timeStr: string) {
-  if (!timeStr) return '--:--';
-  const [hoursStr, minutesStr] = timeStr.split(':');
-  let hours = parseInt(hoursStr, 10);
-  const ampm = hours >= 12 ? 'PM' : 'AM';
-  hours = hours % 12 || 12;
-  return `${hours}:${minutesStr} ${ampm}`;
-}
-
-function formatTimeLocalized(timeStr: string, lang: string = "en") {
-  const base = formatTime(timeStr);
-  if (lang !== "bn" || base === "--:--") return base;
-  return base.replace("AM", "পূর্বাহ্ণ").replace("PM", "অপরাহ্ণ");
-}
-
-function getDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
-  const R = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
-}
-
-const NEW_AREA_ORDER=['Bashundhara R/A','Banani','Badda / Rampura','Maniknagar / Jatrabari'];const PUBLISHED_SEED_ALLOWLIST: string[] = [];
-function isPubliclyVisibleMosque(m: Mosque): boolean {
-  const n = m.name.trim().toLowerCase();
-  if (PUBLISHED_SEED_ALLOWLIST.some((x) => x.trim().toLowerCase() === n)) return true;
-  const t = Boolean((m.fajr_jamat && m.fajr_jamat.trim()) || (m.dhuhr_jamat && m.dhuhr_jamat.trim()) || (m.asr_jamat && m.asr_jamat.trim()) || (m.maghrib_jamat && m.maghrib_jamat.trim()) || (m.isha_jamat && m.isha_jamat.trim()) || (m.jummah_jamat && m.jummah_jamat.trim()));
-  return t && !String(m.id ?? "").startsWith("seed-");
-}
-
-function sortAreasNewFirst(a: string[]){return [...a].sort((x,y)=>{const ix=NEW_AREA_ORDER.indexOf(x),iy=NEW_AREA_ORDER.indexOf(y);if(ix>=0&&iy>=0)return ix-iy;if(ix>=0)return -1;if(iy>=0)return 1;return x.localeCompare(y);});}function mergeSeedMosques(db: Mosque[]){const seen=new Set(db.map((m: Mosque)=>m.area.toLowerCase()+'::'+m.name.trim().toLowerCase()));const out=[];for(const area of sortAreasNewFirst(Object.keys(AREA_MOSQUES))){for(const name of AREA_MOSQUES[area]||[]){const k=area.toLowerCase()+'::'+name.trim().toLowerCase();if(seen.has(k)===false){seen.add(k);out.push({id:'seed-'+area+'-'+name,name,area,address:area,latitude:0,longitude:0,fajr_jamat:'',dhuhr_jamat:'',asr_jamat:'',maghrib_jamat:'',isha_jamat:'',jummah_jamat:'',has_ac:false,has_women_space:false,has_elevator:false,has_washroom:false,updated_at:''});}}}return [...db,...out];}
-
-const FULL_FACILITY_MOSQUES = ['gulshan society jame masjid'];
-
-function applyKnownAmenities(m: Mosque): Mosque {
-  if (FULL_FACILITY_MOSQUES.includes(m.name.trim().toLowerCase())) {
-    return {
-      ...m,
-      has_ac: true,
-      has_women_space: true,
-      has_elevator: true,
-      has_washroom: true,
-    };
-  }
-  return m;
-}
-
-function getCardAmenities(m: Mosque) {
-  const isGulshanSociety = m.name.toLowerCase().includes('gulshan society');
-  return {
-    ac: Boolean(m.has_ac) || isGulshanSociety,
-    womenSpace: Boolean(m.has_women_space) || isGulshanSociety,
-    elevator: Boolean(m.has_elevator) || isGulshanSociety,
-    washroom: Boolean(m.has_washroom) || isGulshanSociety,
-  };
-}
-
-
-const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
-function toBnDigitsKeepMeridiem(value: string): string {
-  return value.replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)] ?? d);
-}
-
-const AREA_BN: Record<string, string> = {
-  "Bashundhara R/A": "বসুন্ধরা আবাসিক এলাকা",
-  "Banani": "বনানী",
-  "Badda / Rampura": "বাড্ডা / রামপুরা",
-  "Maniknagar / Jatrabari": "মানিকনগর / যাত্রাবাড়ী",
-  "Dhanmondi": "ধানমন্ডি",
-  "Gulshan": "গুলশান",
-  "Uttara": "উত্তরা",
-  "Mohammadpur": "মোহাম্মদপুর",
+const COPY = {
+  en: {
+    tagline: 'Jamaat times at mosques across Dhaka',
+    committee: 'For mosques',
+    search: 'Search mosque, road or area',
+    nearest: 'Nearest mosque',
+    locating: 'Finding you...',
+    sorted: 'Sorted by nearest',
+    loading: 'Loading mosques...',
+    none: 'No mosques matched your search.',
+    loadError: 'Could not load the mosques. Check your internet and try again.',
+    retry: 'Try again',
+    noTimes: 'Jamaat times have not been added yet.',
+    directions: 'Directions',
+    verified: 'Verified by committee',
+    pending: 'Not verified yet',
+    claim: 'Is this your mosque?',
+    noGps: 'Your browser does not support location.',
+    gpsDenied: 'Could not get your location. Please allow location access in your browser.',
+    ac: 'AC',
+    women: "Women's space",
+    lift: 'Lift',
+    washroom: 'Washroom',
+    portal: 'Mosque committee login',
+    footer: 'JamatFinder • Dhaka, Bangladesh',
+    motto: 'Find your jamaat, wherever you are in Dhaka',
+  },
+  bn: {
+    tagline: 'ঢাকার মসজিদগুলোর জামাতের সময়',
+    committee: 'মসজিদ কমিটি',
+    search: 'মসজিদ, রোড বা এলাকা খুঁজুন',
+    nearest: 'নিকটতম মসজিদ',
+    locating: 'অবস্থান খোঁজা হচ্ছে...',
+    sorted: 'কাছের মসজিদ আগে',
+    loading: 'মসজিদের তালিকা আসছে...',
+    none: 'কোনো মসজিদ পাওয়া যায়নি।',
+    loadError: 'মসজিদের তালিকা আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
+    retry: 'আবার চেষ্টা করুন',
+    noTimes: 'জামাতের সময় এখনো যোগ করা হয়নি।',
+    directions: 'পথ দেখুন',
+    verified: 'কমিটি কর্তৃক যাচাইকৃত',
+    pending: 'এখনো যাচাই হয়নি',
+    claim: 'এটি কি আপনার মসজিদ?',
+    noGps: 'আপনার ব্রাউজারে অবস্থান দেখার সুবিধা নেই।',
+    gpsDenied: 'আপনার অবস্থান জানা যায়নি। ব্রাউজারে লোকেশনের অনুমতি দিন।',
+    ac: 'এসি',
+    women: 'মহিলাদের জায়গা',
+    lift: 'লিফট',
+    washroom: 'ওয়াশরুম',
+    portal: 'মসজিদ কমিটি লগইন',
+    footer: 'জামাত ফাইন্ডার • ঢাকা, বাংলাদেশ',
+    motto: 'ঢাকার যেখানেই থাকুন, জামাত খুঁজে নিন',
+  },
 };
 
-const MOSQUE_PREFIX_BN: Array<[string, string]> = [
-  ["Abdullahpur", "আব্দুল্লাহপুর"],
-  ["Adabor Central", "আদাবর কেন্দ্রীয় জামে মসজিদ"],
-];
-
-function formatAreaLabel(area: string, lang: string): string {
-  if (lang !== "bn") return area;
-  return AREA_BN[area] ?? area;
-}
-
-function formatMosqueName(name: string, nameBn: string | null | undefined, lang: string): string {
-  if (lang !== "bn") return name;
-  if (nameBn && !/[A-Za-z]/.test(nameBn)) return nameBn;
-  let out = nameBn || name;
-  for (const [en, bn] of MOSQUE_PREFIX_BN) {
-    out = out.replace(new RegExp(`\\b${en}\\b`, "gi"), bn);
-  }
-  return out;
+function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
+  const rad = Math.PI / 180;
+  const a =
+    Math.sin(((lat2 - lat1) * rad) / 2) ** 2 +
+    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(((lon2 - lon1) * rad) / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 export default function Home() {
+  const lang = useLang();
+  const t = COPY[lang];
   const [mosques, setMosques] = useState<Mosque[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [attempt, setAttempt] = useState(0);
+  const [query, setQuery] = useState('');
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
-  const [selectedArea, setSelectedArea] = useState('All Areas');
-  const [siteLang, setSiteLang] = useState<'en' | 'bn'>('en');
+  const [gpsError, setGpsError] = useState<'noGps' | 'gpsDenied' | null>(null);
+  const [area, setArea] = useState('All Areas');
+
   useEffect(() => {
-    const syncLang = () => {
-      const saved = typeof window !== 'undefined' ? localStorage.getItem('jf_lang') : null;
-      setSiteLang(saved === 'bn' ? 'bn' : 'en');
+    let active = true;
+    supabase
+      .from('mosques')
+      .select('*')
+      .order('name', { ascending: true })
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error || !data) return setStatus('error');
+        setMosques(data as Mosque[]);
+        setStatus('ready');
+      });
+    return () => {
+      active = false;
     };
-    syncLang();
-    window.addEventListener('storage', syncLang);
-    const obs = new MutationObserver(syncLang);
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-    return () => { window.removeEventListener('storage', syncLang); obs.disconnect(); };
-  }, []);
+  }, [attempt]);
 
-  useEffect(() => {
-    async function fetchMosques() {
-      const { data, error } = await supabase
-        .from('mosques')
-        .select('*')
-        .order('name', { ascending: true });
-
-      if (!error && data) {
-        setMosques(mergeSeedMosques(data).filter(isPubliclyVisibleMosque));
-      }
-      setLoading(false);
-    }
-    fetchMosques();
-  }, []);
-
-  const handleFindNearest = () => {
-    if (!navigator.geolocation) {
-      alert('Location is not supported by your browser.');
-      return;
-    }
+  function findNearest() {
+    setGpsError(null);
+    if (!navigator.geolocation) return setGpsError('noGps');
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setUserCoords({
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-        });
+      ({ coords: c }) => {
+        setCoords({ lat: c.latitude, lng: c.longitude });
         setLocating(false);
       },
       () => {
-        alert('Could not access location. Please allow location permission in your browser.');
+        setGpsError('gpsDenied');
         setLocating(false);
-      }
+      },
+      { enableHighAccuracy: true, timeout: 15000 }
     );
-  };
+  }
 
-  const processedMosques = mosques
-    .map((m: any) => ({
-      ...m,
-      distanceKm: userCoords
-        ? getDistanceKm(userCoords.lat, userCoords.lng, m.latitude, m.longitude)
-        : undefined,
-    }))
-    .filter((m: any) => {
-      const q = searchQuery.toLowerCase();
-      const matchesSearch =
-        !q ||
-        (m.name && m.name.toLowerCase().includes(q)) ||
-        (m.address && m.address.toLowerCase().includes(q)) ||
-        (m.area && m.area.toLowerCase().includes(q));
-      const matchesArea = selectedArea === 'All Areas' || m.area === selectedArea;
-      return matchesSearch && matchesArea;
-    })
-    .sort((a: any, b: any) => {
-      if (a.distanceKm !== undefined && b.distanceKm !== undefined) {
-        return a.distanceKm - b.distanceKm;
-      }
-      return 0;
-    });
-  const availableAreas = Array.from(
-    new Set(mosques.map((m: any) => m.area).filter(Boolean))
-  ).sort() as string[];
+  const areas = useMemo(() => [...new Set(mosques.map((m) => m.area).filter(Boolean))].sort(), [mosques]);
 
-  const handleSelectArea = (area: string) => {
-    setSelectedArea(area);
-    if (!userCoords && typeof navigator !== 'undefined' && navigator.geolocation) {
-      setLocating(true);
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setUserCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-          setLocating(false);
-        },
-        () => setLocating(false)
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return mosques
+      .filter((m) => {
+        if (area !== 'All Areas' && m.area !== area) return false;
+        if (!q) return true;
+        const english = `${m.name} ${m.address} ${m.area}`;
+        return `${english} ${localizeMosqueName(english, undefined, 'bn')}`.toLowerCase().includes(q);
+      })
+      .map((m) => ({
+        ...m,
+        distance:
+          coords && hasLocation(m) ? distanceKm(coords.lat, coords.lng, m.latitude, m.longitude) : undefined,
+      }))
+      .sort(
+        (a, b) =>
+          (a.distance ?? Infinity) - (b.distance ?? Infinity) || timesKnown(b) - timesKnown(a)
       );
-    }
-  };
+  }, [mosques, query, area, coords]);
 
   return (
     <div className="min-h-screen bg-[#faf6ef] text-[#1b4332]">
-      <div className="mx-auto w-full max-w-5xl px-4 pt-4">
-        <SunnahBanner />
-      </div>
-      <header className="bg-emerald-800 text-white shadow-md">
-        <div className="max-w-3xl mx-auto px-4 py-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight">JamatFinder</h1>
-              <p className="text-emerald-100 text-sm mt-1">
-                Live Mosque Jamat Timings & Locator • Dhanmondi, Dhaka
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
+      <header className="medina-pattern text-white">
+        <div className="mx-auto max-w-3xl px-4 py-5">
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="text-2xl font-bold tracking-tight">{lang === 'bn' ? 'জামাত ফাইন্ডার' : 'JamatFinder'}</h1>
+            <div className="flex shrink-0 items-center gap-2">
               <Link
                 href="/admin"
-                className="bg-white/95 hover:bg-white text-[#1b4332] text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-sm transition shrink-0"
+                className="rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1b4332] transition hover:bg-[#f5efe6]"
               >
-                {siteLang === 'bn' ? 'কমিটি লগইন / সাইন আপ' : 'Committee Login / Sign Up'}
+                {t.committee}
               </Link>
-              <span className="bg-emerald-700/80 border border-emerald-500/40 text-xs px-3 py-1 rounded-full font-medium shrink-0">
-                {siteLang === 'bn' ? 'ঢাকা পাইলট' : 'Dhaka Pilot'}
-              </span>
               <LanguageToggle />
             </div>
           </div>
+          <p className="mt-1 text-sm text-emerald-100">{t.tagline}</p>
 
-          <div className="mt-5 flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+            <label className="relative flex-1">
+              <span className="sr-only">{t.search}</span>
+              <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
               <input
-                type="text"
-                placeholder="Search mosque name or road (e.g., Baitul Aman, Road 7)..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white text-[#1b4332] placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                type="search"
+                placeholder={t.search}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="w-full rounded-xl bg-white py-2.5 pl-10 pr-4 text-base text-[#1b4332] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400 sm:text-sm"
               />
-            </div>
+            </label>
             <button
-              onClick={handleFindNearest}
+              type="button"
+              onClick={findNearest}
               disabled={locating}
-              className="flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm px-4 py-2.5 rounded-xl transition cursor-pointer shrink-0"
+              className="flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
             >
-              <Navigation className="w-4 h-4" />
-              {locating ? 'Locating...' : userCoords ? 'Sorted by Nearest' : 'Nearest Mosque'}
+              <Navigation className="h-4 w-4" />
+              {locating ? t.locating : coords ? t.sorted : t.nearest}
             </button>
           </div>
+          {gpsError && (
+            <p role="alert" className="mt-3 rounded-lg bg-white/10 px-3 py-2 text-sm text-amber-100">
+              {t[gpsError]}
+            </p>
+          )}
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 py-6">
-      <AreaFilterBar
-        areas={availableAreas}
-        selectedArea={selectedArea}
-        onSelectArea={handleSelectArea}
-        hasLocation={!!userCoords}
-        onRequestLocation={() => handleSelectArea(selectedArea)}
-      />
-{loading ? (
-          <div className="text-center py-12 text-[#6b7280]">Loading Dhanmondi mosques...</div>
-        ) : processedMosques.length === 0 ? (
-          <div className="text-center py-12 bg-white rounded-2xl border border-[#e8e2d9]">
-            <p className="text-[#4b5563] font-medium">No mosques matched your search.</p>
+      <main className="mx-auto max-w-3xl px-4 py-5">
+        <SunnahBanner />
+        <AreaFilterBar areas={areas} selectedArea={area} onSelectArea={setArea} />
+
+        {status === 'loading' && <p className="py-12 text-center text-[#6b7280]">{t.loading}</p>}
+        {status === 'error' && (
+          <div className="rounded-2xl border border-[#e8e2d9] bg-white py-10 text-center">
+            <p className="text-[#4b5563]">{t.loadError}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setStatus('loading');
+                setAttempt((n) => n + 1);
+              }}
+              className="mt-3 cursor-pointer rounded-full bg-[#1b4332] px-4 py-2 text-sm font-semibold text-white"
+            >
+              {t.retry}
+            </button>
           </div>
-        ) : (
-          <div className="space-y-4">
-{processedMosques.map((mosque) => (
-              <div
-                key={mosque.id}
-                className="bg-white rounded-2xl border border-[#e8e2d9] shadow-sm p-5 hover:border-[#b08968] transition"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <Link href={`/mosque/${mosque.id}`} className="text-lg font-bold text-[#1b4332] hover:text-emerald-700 hover:underline">
-  {localizeMosqueName(mosque.name, mosque.name_bn, siteLang)}
-</Link>
+        )}
+        {status === 'ready' && visible.length === 0 && (
+          <p className="rounded-2xl border border-[#e8e2d9] bg-white py-12 text-center text-[#4b5563]">{t.none}</p>
+        )}
 
-                      {mosque.distanceKm !== undefined && (
-                        <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold px-2.5 py-0.5 rounded-full">
-                          {mosque.distanceKm < 1
-                            ? `${Math.round(mosque.distanceKm * 1000)} m away`
-                            : `${mosque.distanceKm.toFixed(1)} km away`}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[#6b7280] text-sm flex items-center gap-1.5 mt-1">
-                      <MapPin className="w-4 h-4 text-emerald-600 shrink-0" />
-                      {localizeMosqueName(mosque.address, undefined, siteLang)}
-                    </p>
-                  </div>
+        <div className="space-y-4">
+          {visible.map((m) => (
+            <MosqueCard key={m.id} mosque={m} lang={lang} />
+          ))}
+        </div>
 
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${mosque.latitude},${mosque.longitude}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-2 rounded-lg shrink-0 transition"
-                  >
-                    Directions →
-                  </a>
-                </div>
+        <footer className="mt-14 border-t border-[#e8e2d9] pb-10 pt-8 text-center">
+          <p className="text-sm font-semibold">{t.motto}</p>
+          <p className="mt-1 text-xs text-[#6b7280]">{t.footer}</p>
+          <Link
+            href="/admin"
+            className="mt-4 inline-block rounded-full border border-[#d8cbb8] bg-[#f5efe6] px-3.5 py-1.5 text-xs font-medium transition hover:border-[#b08968]"
+          >
+            {t.portal}
+          </Link>
+        </footer>
+      </main>
+    </div>
+  );
+}
 
-                <div className="mt-4 grid grid-cols-3 sm:grid-cols-6 gap-2">
-                  {[
-            { label: siteLang === 'bn' ? "ফজর" : "Fajr", time: mosque.fajr_jamat },
-            { label: siteLang === 'bn' ? "যোহর" : "Dhuhr", time: mosque.dhuhr_jamat },
-            { label: siteLang === 'bn' ? "আসর" : "Asr", time: mosque.asr_jamat },
-            { label: siteLang === 'bn' ? "মাগরিব" : "Maghrib", time: mosque.maghrib_jamat },
-            { label: siteLang === 'bn' ? "ইশা" : "Isha", time: mosque.isha_jamat },
-            { label: siteLang === 'bn' ? "জুমা" : "Jummah", time: mosque.jummah_jamat, highlight: true },
-          ].map((prayer) => (
+function MosqueCard({ mosque, lang }: { mosque: Mosque & { distance?: number }; lang: 'en' | 'bn' }) {
+  const t = COPY[lang];
+  const known = hasTimes(mosque);
+  const facilities = [
+    { on: mosque.has_ac, label: t.ac, Icon: Wind },
+    { on: mosque.has_women_space || mosque.women_prayer_space, label: t.women, Icon: Users },
+    { on: mosque.has_elevator || mosque.has_lift, label: t.lift, Icon: ArrowUpDown },
+    { on: mosque.has_washroom, label: t.washroom, Icon: Droplets },
+  ].filter((f) => f.on);
+
+  let away = '';
+  if (mosque.distance !== undefined) {
+    const near = mosque.distance < 1;
+    const n = num(near ? Math.round(mosque.distance * 1000) : mosque.distance.toFixed(1), lang);
+    away = lang === 'bn' ? `${n} ${near ? 'মিটার' : 'কিমি'} দূরে` : `${n} ${near ? 'm' : 'km'} away`;
+  }
+
+  return (
+    <article className="medina-card p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-bold leading-snug">
+            <Link href={`/mosque/${mosque.id}`} className="hover:underline">
+              {localizeMosqueName(mosque.name, undefined, lang)}
+            </Link>
+          </h2>
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-[#6b7280]">
+            <MapPin className="h-4 w-4 shrink-0 text-emerald-700" />
+            {localizeMosqueName(mosque.address, undefined, lang)}
+          </p>
+          {away && <p className="mt-1 text-sm font-semibold text-emerald-700">{away}</p>}
+        </div>
+        <a
+          href={directionsUrl(mosque)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
+        >
+          {t.directions}
+        </a>
+      </div>
+
+      {known ? (
+        <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
+          {PRAYERS.map((p) => (
             <div
-              key={prayer.label}
-              className={`rounded-xl p-2.5 text-center border transition ${
-                prayer.highlight
-                  ? "bg-[#f5efe6] border-[#d8cbb8] ring-1 ring-[#b08968]/25"
-                  : "bg-[#faf8f5] border-[#e8e2d9]"
+              key={p.key}
+              className={`rounded-xl border px-1 py-2.5 text-center ${
+                p.key === 'jummah_jamat' ? 'border-[#d8cbb8] bg-[#f5efe6]' : 'border-[#e8e2d9] bg-[#faf8f5]'
               }`}
             >
-              <div className={`text-[11px] font-semibold tracking-wide ${
-                prayer.highlight ? "text-[#9a7250]" : "text-[#1b4332]/80"
-              }`}>
-                {prayer.label}
-              </div>
-              <div className="text-sm font-bold text-[#1f2937] mt-0.5">
-                {siteLang === 'bn' ? toBnDigitsKeepMeridiem(formatTime(prayer.time)) : formatTime(prayer.time)}
+              <div className="text-xs font-semibold text-[#1b4332]/80">{p[lang]}</div>
+              <div className="mt-0.5 text-sm font-bold text-[#1f2937]">
+                {formatJamaat(mosque[p.key], p.key, lang) ?? '—'}
               </div>
             </div>
           ))}
-                </div>
+        </div>
+      ) : (
+        <p className="mt-4 rounded-xl bg-[#faf8f5] px-4 py-3 text-sm text-[#6b7280]">{t.noTimes}</p>
+      )}
 
-                <div className="mt-4 pt-3 border-t border-[#ece6dc] flex items-center justify-between flex-wrap gap-2 text-xs text-[#6b7280]">
-        <div className="flex items-center flex-wrap gap-2">
-          {getCardAmenities(mosque).ac && (
-            <span className="inline-flex items-center gap-1 rounded-lg border border-[#e5e0d8] bg-[#faf8f5] px-2.5 py-1 text-[#1b4332]">
-              <Wind className="w-3.5 h-3.5 text-[#2d6a4f]" /> {siteLang === 'bn' ? "এসি" : "AC"}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#ece6dc] pt-3 text-xs">
+        <div className="flex flex-wrap gap-2">
+          {facilities.map(({ label, Icon }) => (
+            <span key={label} className="inline-flex items-center gap-1 rounded-lg border border-[#e5e0d8] bg-[#faf8f5] px-2.5 py-1">
+              <Icon className="h-3.5 w-3.5 text-[#2d6a4f]" /> {label}
             </span>
-          )}
-          {getCardAmenities(mosque).womenSpace && (
-            <span className="inline-flex items-center gap-1 rounded-lg border border-[#e5e0d8] bg-[#faf8f5] px-2.5 py-1 text-[#1b4332]">
-              <Users className="w-3.5 h-3.5 text-[#9a7250]" /> {siteLang === 'bn' ? "মহিলা স্পেস" : "Women's Space"}
-            </span>
-          )}
-          {getCardAmenities(mosque).elevator && (
-            <span className="inline-flex items-center gap-1 rounded-lg border border-[#e5e0d8] bg-[#faf8f5] px-2.5 py-1 text-[#4b5563]">
-              {siteLang === 'bn' ? "লিফ্ট" : "Elevator"}
-            </span>
-          )}
-          {getCardAmenities(mosque).washroom && (
-            <span className="inline-flex items-center gap-1 rounded-lg border border-[#e5e0d8] bg-[#faf8f5] px-2.5 py-1 text-[#4b5563]">
-              {siteLang === 'bn' ? "ওয়াশরুম" : "Washroom"}
-            </span>
-          )}
+          ))}
         </div>
         {mosque.admin_user_id ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#e9f2ee] px-2.5 py-1 text-[#1b4332] font-medium">
-            <CheckCircle2 className="w-3.5 h-3.5" /> {siteLang === 'bn' ? 'কমিটি কর্তৃক যাচাইকৃত' : 'Verified by Committee'}
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#e9f2ee] px-2.5 py-1 font-medium">
+            <CheckCircle2 className="h-3.5 w-3.5" /> {t.verified}
           </span>
         ) : (
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 text-amber-800 font-medium">
-              {siteLang === 'bn' ? 'যাচাইয়ের অপেক্ষায়' : 'Pending Verification'}
-            </span>
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="text-[#6b7280]">{t.pending}</span>
             <Link
               href={`/admin?mosqueId=${encodeURIComponent(mosque.id)}`}
-              className="inline-flex items-center rounded-full bg-[#1b4332] hover:bg-[#143326] px-2.5 py-1 text-white font-semibold transition"
+              className="font-semibold text-emerald-800 underline underline-offset-2"
             >
-              {siteLang === 'bn' ? 'কমিটি দাবি করুন →' : 'Claim Mosque →'}
+              {t.claim}
             </Link>
-          </div>
+          </span>
         )}
       </div>
-              </div>
-            ))}
-          </div>
-        )}
-      
-      <footer className="medina-footer mt-14 border-t border-[#e8e2d9] pt-8 pb-10 text-center">
-        <div className="mx-auto mb-3 h-[2px] w-12 rounded-full bg-[#b08968]/70" />
-        <p className="text-sm font-semibold text-[#1b4332]">
-          সালাত মুমিনের মিরাজ
-        </p>
-        <p className="mt-1 text-xs text-[#6b7280]">
-          জামাত ফাইন্ডার • ঢাকা, বাংলাদেশ
-        </p>
-        <div className="mt-4 flex items-center justify-center gap-4 text-xs font-medium text-[#1b4332]">
-          <a href="/admin" className="rounded-full border border-[#d8cbb8] bg-[#f5efe6] px-3.5 py-1.5 transition hover:border-[#b08968] hover:bg-[#efe6d8]">
-            মসজিদ অ্যাডমিন পোর্টাল
-          </a>
-        </div>
-      </footer>
-    </main>
-    </div>
+    </article>
   );
 }

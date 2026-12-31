@@ -3,11 +3,6 @@ import { toEnglishDisplay } from '@/lib/enDisplay';
 import PasswordInput from '@/components/PasswordInput';
 
 import { AdminEnglishGuard } from "@/components/AdminEnglishGuard";
-const ADMIN_COPY = {
-  bn: {
-  noClaims: 'No claim requests found.',
-  },
-} as const;
 
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -15,6 +10,7 @@ import { Lock, LogOut, Save, CheckCircle2, ArrowLeft, Clock, UserPlus } from 'lu
 import Link from 'next/link';
 import LanguageToggle from '@/components/LanguageToggle';
 import AdminExtras from '@/components/AdminExtras';
+import ClaimReview from '@/components/ClaimReview';
 import { localizeMosqueName } from "@/lib/bnMosque";
 
 interface Mosque {
@@ -435,10 +431,7 @@ export default function AdminPortal() {
   const [otpCode, setOtpCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [sendingOtp, setSendingOtp] = useState(false);
-  const [verifyingOtp, setVerifyingOtp] = useState(false);  const [claimOverrides, setClaimOverrides] = useState<Record<string, string>>({});
-  const [claimsList, setClaimsList] = useState<any[]>([]);
-  const [claimFilter, setClaimFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
-  const [claimNotice, setClaimNotice] = useState<string>('');
+  const [verifyingOtp, setVerifyingOtp] = useState(false);  
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [user, setUser] = useState<any>(null);
@@ -448,8 +441,6 @@ export default function AdminPortal() {
 
   const [selectedMosqueId, setSelectedMosqueId] = useState('');
   const [committeeName, setCommitteeName] = useState('');
-  const [customMosqueName, setCustomMosqueName] = useState('');
-  const [customMosqueArea, setCustomMosqueArea] = useState('');
   const [phone, setPhone] = useState('');
   const [submittingClaim, setSubmittingClaim] = useState(false);
 
@@ -497,21 +488,10 @@ export default function AdminPortal() {
         .eq('user_id', userId)
         .order('created_at', { ascending: false })
         .limit(1),
-      supabase.from('mosques').select('id, name, address').order('name', { ascending: true }),
+      supabase.from('mosques').select('id, name, address').is('admin_user_id', null).order('name', { ascending: true }),
     ]);
-      const { data: allClaims } = await supabase
-        .from('mosque_claims')
-        .select('id, status, mosque_id, committee_name, phone, user_email, mosques(name)')
-        .order('created_at', { ascending: false });
-      setClaimsList(allClaims || []);
-
     if (mosques) setMosqueList(mosques);
-    if (claims && claims.length > 0 && claims[0].status === 'approved') {
-      setPendingClaim(null);
-      await fetchAssignedMosque(userId);
-      return;
-    }
-    if (claims && claims.length > 0 && claims[0].status === 'pending') {
+    if (claims && claims.length > 0 && claims[0].status !== 'rejected') {
       const m = claims[0].mosques as any;
       setPendingClaim({
         status: claims[0].status,
@@ -589,20 +569,7 @@ export default function AdminPortal() {
     setErrorMsg('');
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/phone-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: normalized, password }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.email) {
-        setErrorMsg(data?.error || (uiLang === 'bn' ? 'ফোন নম্বর বা পাসওয়ার্ড সঠিক নয়।' : 'Invalid phone number or password.'));
-        return;
-      }
-      const { data: authData, error } = await supabase.auth.signInWithPassword({
-        email: data.email,
-        password,
-      });
+      const { data: authData, error } = await supabase.auth.signInWithPassword({ phone: normalized, password });
       if (error) {
         setErrorMsg(error.message);
       } else if (authData.user) {
@@ -650,20 +617,18 @@ export default function AdminPortal() {
   async function handleClaimSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!user || !selectedMosqueId) return;
-    if (selectedMosqueId === '__custom__' && !customMosqueName.trim()) {
-      setErrorMsg('Please enter your mosque name / অনুগ্রহ করে মসজিদের নাম লিখুন।');
-      return;
-    }
+    const typed = selectedMosqueId.trim();
+    const picked = mosqueList.find(
+      (m) => m.id === typed || `${m.name} — ${m.address}` === typed || toBnMosqueLabel(m.name, m.address) === typed
+    );
     setSubmittingClaim(true);
     setErrorMsg('');
     setMessage('');
 
     const { error } = await supabase.from('mosque_claims').insert({
       user_id: user.id,
-      user_email: user.email,
-      mosque_id: selectedMosqueId === '__custom__' ? null : selectedMosqueId,
-      custom_mosque_name: selectedMosqueId === '__custom__' ? customMosqueName.trim() : null,
-      custom_mosque_area: selectedMosqueId === '__custom__' ? (customMosqueArea.trim() || null) : null,
+      user_email: user.email || user.phone || '',
+      ...(picked ? { mosque_id: picked.id } : { custom_mosque_name: typed }),
       committee_name: committeeName.trim(),
       phone: phone.trim(),
     });
@@ -674,17 +639,15 @@ export default function AdminPortal() {
       return;
     }
 
-    const picked = mosqueList.find((m) => m.id === selectedMosqueId || m.name === selectedMosqueId || `${m.name} — ${m.address}` === selectedMosqueId || toBnMosqueLabel(m.name, m.address) === selectedMosqueId);
-
     try {
+      const { data: { session } } = await supabase.auth.getSession();
       await fetch('/api/notify-claim', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token ?? ''}` },
         body: JSON.stringify({
-          mosqueName: picked?.name || selectedMosqueId,
+          mosqueName: picked?.name || typed,
           committeeName: committeeName.trim(),
           phone: phone.trim(),
-          email: user.email,
         }),
       });
     } catch {
@@ -692,8 +655,8 @@ export default function AdminPortal() {
     }
 
     setSubmittingClaim(false);
-    setPendingClaim({ status: 'pending', mosque_name: picked?.name || 'your mosque' });
-    setMessage('Verification request submitted!');
+    setPendingClaim({ status: 'pending', mosque_name: picked?.name || typed });
+    setMessage(uiLang === 'bn' ? 'অনুরোধ জমা হয়েছে।' : 'Your request has been sent.');
   }
 
   async function handleLogout() {
@@ -736,21 +699,11 @@ export default function AdminPortal() {
     if (error) {
       setErrorMsg('Failed to update: ' + error.message);
     } else {
-      setMessage('Jamat timings updated live!');
+      setMessage(uiLang === 'bn' ? 'জামাতের সময় প্রকাশ হয়েছে।' : 'Jamaat times are now live.');
     }
   }
 
   
-  const handleClaimAction = async (claimId: string, nextStatus: 'approved' | 'rejected') => {
-    const { error } = await supabase
-      .from('mosque_claims')
-      .update({ status: nextStatus })
-      .eq('id', claimId);
-    if (!error) {
-      setClaimOverrides((prev) => ({ ...prev, [claimId]: nextStatus }));
-      setClaimNotice(nextStatus === 'approved' ? 'দাবিটি অনুমোদিত হিসেবে চিহ্নিত হয়েছে।' : 'দাবিটি প্রত্যাখ্যাত হিসেবে চিহ্নিত হয়েছে।');
-    }
-  }
   const [resetMsg, setResetMsg] = useState("");
   const [resetErr, setResetErr] = useState("");
   const [resetLoading, setResetLoading] = useState(false);
@@ -799,9 +752,9 @@ export default function AdminPortal() {
       <header className="bg-emerald-900 text-white shadow flex flex-wrap  justify-between gap-4 flex  gap-3 sm:flex-row sm: sm:justify-between flex  gap-3 sm:flex-row sm: sm:justify-between sm:text-left flex flex-row items-center justify-between gap-4 text-left">
         <div className="max-w-xl mx-auto px-4 py-5 flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold">জামাত ফাইন্ডার কমিটি পোর্টাল</h1>
-            <div className="mt-2"><LanguageToggle variant="light" /></div>
-            <p className="text-emerald-200 text-xs mt-0.5">যাচাইকৃত মসজিদ সময়সূচি ব্যবস্থাপনা</p>
+            <h1 className="text-xl font-bold">{uiLang === 'bn' ? 'জামাত ফাইন্ডার কমিটি পোর্টাল' : 'JamatFinder for mosques'}</h1>
+            <div className="mt-2"><LanguageToggle variant="light" translatePage /></div>
+            <p className="text-emerald-200 text-xs mt-0.5">{uiLang === 'bn' ? 'আপনার মসজিদের পাতা পরিচালনা করুন' : 'Manage your mosque page'}</p>
           </div>
           <Link
             href="/"
@@ -1085,9 +1038,9 @@ export default function AdminPortal() {
           pendingClaim ? (
             <div className="bg-white rounded-2xl border border-[#e8e2d9] border-t-2 border-t-[#b08968] shadow-sm p-6 text-center space-y-3">
               <Clock className="w-8 h-8 text-amber-500 mx-auto" />
-              <p className="font-bold text-slate-800">যাচাইকরণ প্রক্রিয়াধীন</p>
+              <p className="font-bold text-slate-800">{uiLang === 'bn' ? 'যাচাই চলছে' : 'Your request is being checked'}</p>
               <p className="text-sm text-[#6b7280]">
-                <strong>{uiLang === 'bn' ? localizeMosqueName(pendingClaim.mosque_name, undefined, 'bn') : toEnglishDisplay(localizeMosqueName(pendingClaim.mosque_name, undefined, 'en'))}</strong> পরিচালনার জন্য আপনার অনুরোধটি জামাতফাইন্ডার টিম পর্যালোচনা করছে। যাচাই সম্পন্ন হলে আপনি এখান থেকে জামাতের সময়সূচি আপডেট করতে পারবেন।
+                <strong>{uiLang === 'bn' ? localizeMosqueName(pendingClaim.mosque_name, undefined, 'bn') : toEnglishDisplay(localizeMosqueName(pendingClaim.mosque_name, undefined, 'en'))}</strong>{uiLang === 'bn' ? ' পরিচালনার জন্য আপনার অনুরোধ আমরা যাচাই করছি। অনুমোদন হলে এখান থেকেই জামাতের সময় দিতে পারবেন।' : ': we are checking your request. Once it is approved, you can add your jamaat times here.'}
               </p>
               <button
                 onClick={handleLogout}
@@ -1105,7 +1058,7 @@ export default function AdminPortal() {
                 <div>
                   <h2 className="font-bold text-lg text-[#1b4332]">{uiLang === 'bn' ? 'মসজিদ অ্যাক্সেসের অনুরোধ' : 'Request Masjid Access'}</h2>
                   <p className="text-xs text-[#6b7280] mt-0.5">
-                    লগইন করা হয়েছে: <strong>{user.email}</strong>
+                    {uiLang === 'bn' ? 'লগইন করা হয়েছে:' : 'Signed in as'} <strong>{user.email || user.phone}</strong>
                   </p>
                 </div>
                 <button
@@ -1131,7 +1084,11 @@ export default function AdminPortal() {
                   type="text"
                   list="mosque-options"
                   required
-                  value={selectedMosqueId}
+                  value={(() => {
+                    const m = mosqueList.find((x) => x.id === selectedMosqueId);
+                    if (!m) return selectedMosqueId;
+                    return uiLang === 'bn' ? toBnMosqueLabel(m.name, m.address) : `${m.name} — ${m.address}`;
+                  })()}
                   onChange={(e) => setSelectedMosqueId(e.target.value)}
                   placeholder={uiLang === 'bn' ? 'মসজিদের নাম লিখুন বা তালিকা থেকে নির্বাচন করুন...' : 'Type or select a Masjid name...'}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -1155,7 +1112,7 @@ export default function AdminPortal() {
                   required
                   value={committeeName}
                   onChange={(e) => setCommitteeName(e.target.value)}
-                  placeholder="যেমন: করিম উদ্দীন, সেক্রেটারি"
+                  placeholder={uiLang === 'bn' ? 'যেমন: করিম উদ্দীন, সেক্রেটারি' : 'e.g. Karim Uddin, Secretary'}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
@@ -1179,7 +1136,7 @@ export default function AdminPortal() {
                 disabled={submittingClaim}
                 className="w-full bg-[#1b4332] hover:bg-[#143326] text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer"
               >
-                {submittingClaim ? 'জমা দেওয়া হচ্ছে...' : uiLang === 'bn' ? 'যাচাইকরণের অনুরোধ জমা দিন' : 'Submit Verification Request'}
+                {submittingClaim ? (uiLang === 'bn' ? 'জমা দেওয়া হচ্ছে...' : 'Sending...') : uiLang === 'bn' ? 'যাচাইকরণের অনুরোধ জমা দিন' : 'Submit Verification Request'}
               </button>
             </form>
           )
@@ -1219,12 +1176,12 @@ export default function AdminPortal() {
 
             <div className="grid grid-cols-2 gap-4">
               {[
-                { key: 'fajr_jamat', label: uiLang === 'bn' ? 'Fajr জামাত' : 'Fajr Jamat' },
-                { key: 'dhuhr_jamat', label: uiLang === 'bn' ? 'Dhuhr জামাত' : 'Dhuhr Jamat' },
-                { key: 'asr_jamat', label: uiLang === 'bn' ? 'Asr জামাত' : 'Asr Jamat' },
-                { key: 'maghrib_jamat', label: uiLang === 'bn' ? 'Maghrib জামাত' : 'Maghrib Jamat' },
-                { key: 'isha_jamat', label: uiLang === 'bn' ? 'Isha জামাত' : 'Isha Jamat' },
-                { key: 'jummah_jamat', label: uiLang === 'bn' ? 'Jummah জামাত' : 'Jummah Jamat' },
+                { key: 'fajr_jamat', label: uiLang === 'bn' ? 'ফজর জামাত' : 'Fajr Jamat' },
+                { key: 'dhuhr_jamat', label: uiLang === 'bn' ? 'যোহর জামাত' : 'Dhuhr Jamat' },
+                { key: 'asr_jamat', label: uiLang === 'bn' ? 'আসর জামাত' : 'Asr Jamat' },
+                { key: 'maghrib_jamat', label: uiLang === 'bn' ? 'মাগরিব জামাত' : 'Maghrib Jamat' },
+                { key: 'isha_jamat', label: uiLang === 'bn' ? 'এশা জামাত' : 'Isha Jamat' },
+                { key: 'jummah_jamat', label: uiLang === 'bn' ? 'জুমা জামাত' : 'Jummah Jamat' },
               ].map((field) => (
                 <div key={field.key}>
                   <label className="block text-xs font-semibold text-[#1f2937] mb-1">
@@ -1311,7 +1268,7 @@ export default function AdminPortal() {
                 />
                 {uiLang === 'bn' ? 'শীতাতপ নিয়ন্ত্রিত (AC)' : 'Air Conditioned (AC)'}
               </label>
-                {[{ key: 'has_wudu', label: uiLang === 'bn' ? uiLang === 'bn' ? 'অজুখানা' : 'Wudu Area' : 'Wudu Area' },{ key: 'has_parking', label: 'Parking' },{ key: 'women_prayer_space', label: uiLang === 'bn' ? 'মহিলাদের নামাজের জায়গা' : "Women's Prayer Space" },{ key: 'wheelchair_accessible', label: uiLang === 'bn' ? 'হুইলচেয়ার সুবিধা' : 'Wheelchair Access' },{ key: 'has_lift', label: uiLang === 'bn' ? uiLang === 'bn' ? 'লিফট' : 'Elevator' : 'Elevator' },].map((item) => (<label key={item.key} className="flex items-center gap-2 text-sm text-zinc-700 cursor-pointer"><input type="checkbox" checked={Boolean((mosque as any)[item.key])} onChange={(e) => setMosque({ ...mosque, [item.key]: e.target.checked })} className="h-4 w-4 rounded border-zinc-300 text-[#1b4332] focus:ring-emerald-600" />{item.label}</label>))}
+                {[{ key: 'has_wudu', label: uiLang === 'bn' ? uiLang === 'bn' ? 'অজুখানা' : 'Wudu Area' : 'Wudu Area' },{ key: 'has_parking', label: uiLang === 'bn' ? 'পার্কিং' : 'Parking' },{ key: 'women_prayer_space', label: uiLang === 'bn' ? 'মহিলাদের নামাজের জায়গা' : "Women's Prayer Space" },{ key: 'wheelchair_accessible', label: uiLang === 'bn' ? 'হুইলচেয়ার সুবিধা' : 'Wheelchair Access' },{ key: 'has_lift', label: uiLang === 'bn' ? uiLang === 'bn' ? 'লিফট' : 'Elevator' : 'Elevator' },].map((item) => (<label key={item.key} className="flex items-center gap-2 text-sm text-zinc-700 cursor-pointer"><input type="checkbox" checked={Boolean((mosque as any)[item.key])} onChange={(e) => setMosque({ ...mosque, [item.key]: e.target.checked })} className="h-4 w-4 rounded border-zinc-300 text-[#1b4332] focus:ring-emerald-600" />{item.label}</label>))}
 
 
 
@@ -1336,6 +1293,17 @@ export default function AdminPortal() {
             </button>
           </form>
         )}
+      {mosque && (
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <Link href="/admin/profile" className="rounded-xl bg-[#1b4332] px-4 py-3 text-center text-sm font-semibold text-white">
+            {uiLang === 'bn' ? 'ছবি, নোটিশ ও দানের কাজ' : 'Photos, notices and fundraising'}
+          </Link>
+          <Link href={`/mosque/${mosque.id}`} className="rounded-xl border border-[#1b4332] px-4 py-3 text-center text-sm font-semibold text-[#1b4332]">
+            {uiLang === 'bn' ? 'মসজিদের পাতা দেখুন' : 'View public page'}
+          </Link>
+        </div>
+      )}
+      {user && <ClaimReview lang={uiLang} />}
       {mosque && <AdminExtras mosque={mosque} onMosqueUpdated={(updated) => setMosque(updated)} />}
       
           

@@ -215,9 +215,9 @@ export default function AdminProfilePage() {
     const { error } = await supabase.from('mosque_works').insert({
       mosque_id: mosque.id,
       title: workTitle,
-      goal_amount: workGoal ? Number(workGoal) : 0,
+      target_amount: workGoal ? Number(workGoal) : null,
       raised_amount: workRaised ? Number(workRaised) : 0,
-      donation_details: workDetails || null,
+      bank_details: workDetails || null,
     });
 
     if (error) setErrorMsg(error.message);
@@ -278,7 +278,7 @@ export default function AdminProfilePage() {
             <p className="text-sm font-medium text-emerald-700">{mosque?.name || 'Not assigned'}</p>
           </div>
           <div className="flex items-center gap-3">
-            <LanguageToggle variant="light" />
+            <LanguageToggle variant="light" translatePage />
             <Link href="/admin" className="text-sm font-semibold text-emerald-700 hover:underline">
               ← Back to Jamat Timings
             </Link>
@@ -473,19 +473,19 @@ export default function AdminProfilePage() {
                       <div>
                         <p className="text-sm font-semibold text-slate-900">{work.title}</p>
                         <p className="text-xs text-slate-600 mt-0.5">
-                          Raised: ৳{Number(work.raised_amount || 0).toLocaleString()} / Goal: ৳{Number(work.goal_amount || 0).toLocaleString()}
+                          Raised: ৳{Number(work.raised_amount || 0).toLocaleString()} / Goal: ৳{Number(work.target_amount || 0).toLocaleString()}
 
                         <div data-admin-donation-bar="true" className="mt-2 space-y-1">
                           <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-200">
                             <div
                               className="h-full rounded-full bg-emerald-600 transition-all"
                               style={{
-                                width: `${Math.min(100, Math.round((Number(work.raised_amount || 0) / Math.max(Number(work.goal_amount || 1), 1)) * 100))}%`,
+                                width: `${Math.min(100, Math.round((Number(work.raised_amount || 0) / Math.max(Number(work.target_amount || 1), 1)) * 100))}%`,
                               }}
                             />
                           </div>
                           <p className="text-[11px] font-medium text-emerald-700">
-                            {Math.min(100, Math.round((Number(work.raised_amount || 0) / Math.max(Number(work.goal_amount || 1), 1)) * 100))}% funded
+                            {Math.min(100, Math.round((Number(work.raised_amount || 0) / Math.max(Number(work.target_amount || 1), 1)) * 100))}% funded
                           </p>
                         </div>
                         </p>

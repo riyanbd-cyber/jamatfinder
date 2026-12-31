@@ -1,725 +1,475 @@
 'use client';
 
-
-import { formatAreaName } from "@/lib/areaLocalization";
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import {
-  ArrowLeft,
-  Users,
-  Wrench,
-  Wallet,
-  Copy,
-  Check,
-  Building2,
-  Clock,
-  MapPin,
-  ExternalLink,
-  Share2,
-  Wind,
-  Accessibility,
-  ArrowUpDown,
-  Droplets,
-  Languages,
+  ArrowLeft, ArrowUpDown, Accessibility, BadgeCheck, Building2, Car, Check, Copy, Droplets,
+  HandHeart, Megaphone, MapPin, Navigation, Share2, Users, Wind,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import LanguageToggle from '@/components/LanguageToggle';
 import MosqueLedBoard from '@/components/MosqueLedBoard';
-import { localizeMosqueName } from "@/lib/bnMosque";
+import { localizeMosqueName } from '@/lib/bnMosque';
+import { useLang, type Lang } from '@/lib/useLang';
+import { PRAYERS, directionsUrl, formatJamaat, hasTimes, nextJamaat, num, taka } from '@/lib/mosqueInfo';
 
-const PRAYER_FIELDS = [
-  { key: 'fajr_jamat', en: 'Fajr', bn: 'ফজর' },
-  { key: 'dhuhr_jamat', en: 'Dhuhr', bn: 'জোহর' },
-  { key: 'asr_jamat', en: 'Asr', bn: 'আসর' },
-  { key: 'maghrib_jamat', en: 'Maghrib', bn: 'মাগরিব' },
-  { key: 'isha_jamat', en: 'Isha', bn: 'এশা' },
-  { key: 'jummah_jamat', en: 'Jummah', bn: 'জুম্মা' },
+const COPY = {
+  en: {
+    loading: 'Loading mosque...', notFound: 'Mosque not found.', back: 'All mosques',
+    loadError: 'Could not load this mosque. Check your internet and refresh the page.',
+    verified: 'Verified by the mosque committee', pending: 'Not verified by the committee yet',
+    claim: 'Are you on the committee? Manage this page', directions: 'Directions', share: 'Share', copied: 'Link copied',
+    donate: 'Donate', next: 'Next jamaat', times: 'Jamaat times', noTimes: 'Jamaat times have not been added yet.',
+    updated: 'Updated', board: 'Show mosque display board', facilities: 'Facilities', capacity: 'Space for about',
+    people: 'people', giveTitle: 'Support this mosque',
+    giveIntro: 'Your donation goes straight to the mosque. JamatFinder does not handle the money.',
+    unverifiedGive: 'The committee has not verified this page yet. Please confirm the number with the mosque before sending money.',
+    noGive: 'This mosque has not added its donation details yet.', copy: 'Copy', copiedNo: 'Copied',
+    step1: 'Copy the number.', step2: 'Open your bKash, Nagad, Rocket or Upay app and send your donation.',
+    step3: 'Check the name in the app before you confirm.', bank: 'Bank transfer', accName: 'Account name',
+    accNo: 'Account number', branch: 'Branch', routing: 'Routing number', projects: 'What your donation supports',
+    raised: 'raised', goal: 'Goal', done: 'Completed', active: 'In progress', staff: 'Imam and staff',
+    photos: 'Photos', about: 'About this mosque', repair: 'Repair', build: 'Construction',
+  },
+  bn: {
+    loading: 'মসজিদের তথ্য আসছে...', notFound: 'মসজিদ পাওয়া যায়নি।', back: 'সব মসজিদ',
+    loadError: 'মসজিদের তথ্য আনা যায়নি। ইন্টারনেট দেখে পাতাটি আবার খুলুন।',
+    verified: 'মসজিদ কমিটি কর্তৃক যাচাইকৃত', pending: 'কমিটি এখনো যাচাই করেনি',
+    claim: 'আপনি কি কমিটির সদস্য? পাতাটি পরিচালনা করুন', directions: 'পথ দেখুন', share: 'শেয়ার', copied: 'লিংক কপি হয়েছে',
+    donate: 'দান করুন', next: 'পরবর্তী জামাত', times: 'জামাতের সময়', noTimes: 'জামাতের সময় এখনো যোগ করা হয়নি।',
+    updated: 'হালনাগাদ', board: 'মসজিদের ডিসপ্লে বোর্ড দেখুন', facilities: 'সুযোগ-সুবিধা', capacity: 'ধারণক্ষমতা প্রায়',
+    people: 'জন', giveTitle: 'মসজিদে দান করুন',
+    giveIntro: 'আপনার দান সরাসরি মসজিদে যায়। জামাত ফাইন্ডার কোনো টাকা গ্রহণ করে না।',
+    unverifiedGive: 'কমিটি এখনো এই পাতা যাচাই করেনি। টাকা পাঠানোর আগে মসজিদের সঙ্গে নম্বরটি মিলিয়ে নিন।',
+    noGive: 'এই মসজিদ এখনো দানের তথ্য যোগ করেনি।', copy: 'কপি', copiedNo: 'কপি হয়েছে',
+    step1: 'নম্বরটি কপি করুন।', step2: 'আপনার বিকাশ, নগদ, রকেট বা উপায় অ্যাপ খুলে দান পাঠান।',
+    step3: 'নিশ্চিত করার আগে অ্যাপে নামটি মিলিয়ে নিন।', bank: 'ব্যাংক ট্রান্সফার', accName: 'হিসাবের নাম',
+    accNo: 'হিসাব নম্বর', branch: 'শাখা', routing: 'রাউটিং নম্বর', projects: 'আপনার দান যে কাজে লাগবে',
+    raised: 'সংগৃহীত', goal: 'লক্ষ্য', done: 'সম্পন্ন', active: 'চলমান', staff: 'ইমাম ও কর্মীবৃন্দ',
+    photos: 'ছবি', about: 'মসজিদ পরিচিতি', repair: 'মেরামত', build: 'নির্মাণ',
+  },
+};
+
+const ROLES_BN: Record<string, string> = {
+  Imam: 'ইমাম', Khatib: 'খতিব', Muazzin: 'মুয়াজ্জিন', Khadem: 'খাদেম', Staff: 'কর্মী', Committee: 'কমিটি',
+};
+const ACCOUNT_BN: Record<string, string> = { Personal: 'পার্সোনাল', Merchant: 'মার্চেন্ট', Agent: 'এজেন্ট' };
+const WALLETS = [
+  { key: 'bkash', en: 'bKash', bn: 'বিকাশ', tone: 'border-pink-200 bg-pink-50 text-pink-800' },
+  { key: 'nagad', en: 'Nagad', bn: 'নগদ', tone: 'border-orange-200 bg-orange-50 text-orange-800' },
+  { key: 'rocket', en: 'Rocket', bn: 'রকেট', tone: 'border-purple-200 bg-purple-50 text-purple-800' },
+  { key: 'upay', en: 'Upay', bn: 'উপায়', tone: 'border-blue-200 bg-blue-50 text-blue-800' },
 ] as const;
 
-function parseTimeToMinutes(value?: string | null): number | null {
-  if (!value) return null;
-  const trimmed = value.trim();
-  const match12 = trimmed.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-  if (match12) {
-    let hours = Number(match12[1]) % 12;
-    const mins = Number(match12[2]);
-    if (match12[3].toUpperCase() === 'PM') hours += 12;
-    return hours * 60 + mins;
-  }
-  const match24 = trimmed.match(/^(\d{1,2}):(\d{2})$/);
-  if (match24) {
-    return Number(match24[1]) * 60 + Number(match24[2]);
-  }
-  return null;
+function Card({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-4 rounded-2xl border border-[#e8e2d9] bg-white p-5 sm:p-6">
+      <h2 className="mb-4 text-lg font-bold text-[#1b4332]">{title}</h2>
+      {children}
+    </section>
+  );
 }
 
-function MosqueProfileContent() {
-  const params = useParams();
-  const id = params?.id as string;
+function CopyButton({ value, lang }: { value: string; lang: Lang }) {
+  const [copied, setCopied] = useState(false);
+  const t = COPY[lang];
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        } catch {
+          // The number stays on screen, so it can still be copied by hand.
+        }
+      }}
+      className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-[#1b4332] shadow-sm ring-1 ring-black/10"
+    >
+      {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+      {copied ? t.copiedNo : t.copy}
+    </button>
+  );
+}
 
-  const [lang, setLang] = useState<'en' | 'bn'>('en');
-  const [copiedShare, setCopiedShare] = useState(false);
+function Center({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#faf6ef] px-4 text-center text-[#4b5563]">
+      {children}
+    </div>
+  );
+}
+
+function MosqueProfile() {
+  const id = useParams()?.id as string;
+  const lang = useLang();
+  const t = COPY[lang];
   const [mosque, setMosque] = useState<any>(null);
   const [staff, setStaff] = useState<any[]>([]);
   const [works, setWorks] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
   const [shared, setShared] = useState(false);
-  const [nowTick, setNowTick] = useState(() => new Date());
+  const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
-    const timer = setInterval(() => setNowTick(new Date()), 60000);
+    const tick = () => setNow(new Date());
+    tick();
+    const timer = setInterval(tick, 30000);
     return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
     if (!id) return;
-    async function load() {
-      setLoading(true);
-      const [{ data: mData }, { data: sData }, { data: wData }] = await Promise.all([
-        supabase.from('mosques').select('*').eq('id', id).single(),
-        supabase
-          .from('mosque_staff')
-          .select('*')
-          .eq('mosque_id', id)
-          .order('sort_order', { ascending: true }),
-        supabase.from('mosque_works').select('*').eq('mosque_id', id),
-      ]);
-      if (mData) setMosque(mData);
-      if (sData) setStaff(sData);
-      if (wData) setWorks(wData);
-      setLoading(false);
-    }
-    load();
+    let active = true;
+    Promise.all([
+      supabase.from('mosques').select('*').eq('id', id).maybeSingle(),
+      supabase.from('mosque_staff').select('*').eq('mosque_id', id).order('sort_order').order('created_at'),
+      supabase.from('mosque_works').select('*').eq('mosque_id', id).order('created_at', { ascending: false }),
+    ]).then(([m, s, w]) => {
+      if (!active) return;
+      // 22P02: the address does not contain a valid mosque id
+      if (m.error && m.error.code !== '22P02') return setState('error');
+      setMosque(m.data);
+      setStaff(s.data ?? []);
+      setWorks(w.data ?? []);
+      setState(m.data ? 'ready' : 'missing');
+    });
+    return () => {
+      active = false;
+    };
   }, [id]);
 
-  const nextPrayerInfo = useMemo(() => {
-    if (!mosque) return null;
-    const nowMins = nowTick.getHours() * 60 + nowTick.getMinutes();
-        const candidates = PRAYER_FIELDS
-      .filter((p) => p.key !== 'jummah_jamat')
-      .map((p) => ({
-        key: p.key,
-        en: p.en,
-        bn: p.bn,
-        mins: parseTimeToMinutes(mosque[p.key]),
-      }))
-      .filter((p) => p.mins !== null)
-      .sort((a, b) => Number(a.mins) - Number(b.mins));
+  if (state === 'loading') return <Center>{t.loading}</Center>;
+  if (state !== 'ready')
+    return (
+      <Center>
+        <p>{state === 'error' ? t.loadError : t.notFound}</p>
+        <Link href="/" className="font-semibold text-[#1b4332] underline">{t.back}</Link>
+      </Center>
+    );
 
-    if (candidates.length === 0) return null;
+  const name = localizeMosqueName(mosque.name, undefined, lang);
+  const address = localizeMosqueName(mosque.address || mosque.area, undefined, lang);
+  const known = hasTimes(mosque);
+  const next = now ? nextJamaat(mosque, now) : null;
+  const cover = mosque.cover_image_url || mosque.watermark_url;
+  const wallets = WALLETS.filter((w) => mosque[`${w.key}_number`]);
+  const hasBank = Boolean(mosque.bank_account_number);
+  const canGive = wallets.length > 0 || hasBank;
+  const photos: string[] = [...(mosque.gallery_urls ?? []), ...(mosque.design_urls ?? [])];
+  const facilities = [
+    { on: mosque.has_ac, en: 'AC', bn: 'এসি', Icon: Wind },
+    { on: mosque.has_wudu, en: 'Wudu area', bn: 'অজুখানা', Icon: Droplets },
+    { on: mosque.has_washroom, en: 'Washroom', bn: 'ওয়াশরুম', Icon: Droplets },
+    { on: mosque.has_women_space || mosque.women_prayer_space, en: "Women's space", bn: 'মহিলাদের নামাজের জায়গা', Icon: Users },
+    { on: mosque.has_elevator || mosque.has_lift, en: 'Lift', bn: 'লিফট', Icon: ArrowUpDown },
+    { on: mosque.wheelchair_accessible, en: 'Wheelchair access', bn: 'হুইলচেয়ার সুবিধা', Icon: Accessibility },
+    { on: mosque.has_parking, en: 'Parking', bn: 'পার্কিং', Icon: Car },
+  ].filter((f) => f.on);
 
-    const first = candidates[0]!;
-    const matched = candidates.find((c) => typeof c.mins === "number" && c.mins >= nowMins);
-    const upcoming = matched ?? {
-      key: first.key,
-      en: first.en,
-      bn: first.bn,
-      mins: Number(first.mins) + 24 * 60,
-    };
-
-    const diff = Number(upcoming.mins) - nowMins;
-    const hrs = Math.floor(diff / 60);
-    const mins = diff % 60;
-
-    return {
-      label: lang === 'bn' ? upcoming.bn : upcoming.en,
-      time: mosque[upcoming.key],
-      countdown:
-        lang === 'bn'
-          ? `${hrs > 0 ? `${hrs} ঘণ্টা ` : ''}${mins} মিনিট বাকি`
-          : `in ${hrs > 0 ? `${hrs}h ` : ''}${mins}m`,
-    };
-
-  }, [mosque, nowTick, lang]);
-
-  function copyValue(key: string, value: string) {
-    navigator.clipboard.writeText(value);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 2000);
+  let countdown = '';
+  if (next) {
+    const h = Math.floor(next.inMinutes / 60);
+    const m = next.inMinutes % 60;
+    countdown =
+      lang === 'bn'
+        ? `${h ? `${num(h, lang)} ঘণ্টা ` : ''}${num(m, lang)} মিনিট বাকি`
+        : `in ${h ? `${h} hr ` : ''}${m} min`;
   }
 
-  async function handleShare() {
-    const shareUrl = window.location.href;
-    const title = mosque?.name || 'JamatFinder';
+  async function share() {
+    const url = window.location.href;
+    if (navigator.share) {
+      await navigator.share({ title: name, url }).catch(() => {});
+      return;
+    }
     try {
-      if (navigator.share) {
-        await navigator.share({ title, url: shareUrl });
-        return;
-      }
-    } catch {
-      // Fallback to clipboard copy
-    }
-    navigator.clipboard.writeText(shareUrl);
-    setShared(true);
-    setTimeout(() => setShared(false), 2000);
+      await navigator.clipboard.writeText(url);
+      setShared(true);
+      setTimeout(() => setShared(false), 2000);
+    } catch {}
   }
 
-  const mapsUrl = useMemo(() => {
-    if (!mosque) return '';
-    if (mosque.latitude && mosque.longitude) {
-      return `https://www.google.com/maps/search/?api=1&query=${mosque.latitude},${mosque.longitude}`;
-    }
-    const q = encodeURIComponent(
-      `${mosque.name || ''} ${mosque.address || mosque.area || 'Dhaka'}`.trim()
-    );
-    return `https://www.google.com/maps/search/?api=1&query=${q}`;
-  }, [mosque]);
-
-  const facilities = useMemo(() => {
-    if (!mosque) return [];
-    return [
-      mosque.has_ac && { label: lang === 'bn' ? 'এসি সুবিধা' : 'AC', Icon: Wind },
-      mosque.has_women_space && {
-        label: lang === 'bn' ? 'মহিলাদের নামাজের জায়গা' : "Women's Space",
-        Icon: Accessibility,
-      },
-      mosque.has_elevator && { label: lang === 'bn' ? 'লিফট' : 'Elevator', Icon: ArrowUpDown },
-      mosque.has_washroom && {
-        label: lang === 'bn' ? 'ওজু ও ওয়াশরুম' : 'Wudu & Washroom',
-        Icon: Droplets,
-      },
-    ].filter(Boolean) as { label: string; Icon: any }[];
-  }, [mosque, lang]);
-
-  const hasDonations =
-    mosque?.bkash_number ||
-    mosque?.nagad_number ||
-    mosque?.rocket_number ||
-    mosque?.upay_number ||
-    mosque?.bank_account_number ||
-    mosque?.bank_name;
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-zinc-50 text-zinc-600">
-        {lang === 'bn' ? 'তথ্য লোড হচ্ছে...' : 'Loading mosque details...'}
-      </div>
-    );
-  }
-
-  if (!mosque) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-zinc-50 text-zinc-700 gap-4">
-        <p>{lang === 'bn' ? 'মসজিদ পাওয়া যায়নি।' : 'Mosque not found.'}</p>
-        <Link href="/" className="text-[#1b4332] font-medium hover:underline">
-          ← {lang === 'bn' ? 'সব মসজিদে ফিরুন' : 'Back to all mosques'}
-        </Link>
-      </div>
-    );
-  }
+  const action =
+    'inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold transition';
 
   return (
-    <div className="min-h-screen sunnah-surface bg-zinc-50 relative overflow-hidden">
-      {mosque.watermark_url && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center opacity-10"
-          style={{ backgroundImage: `url(${mosque.watermark_url})` }}
-        />
-      )}
-
-      <header className="relative z-10 bg-[#1b4332] text-white py-8 px-4 shadow-sm">
-        <div className="max-w-3xl mx-auto">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-sm text-emerald-100 hover:text-white"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              {lang === 'bn' ? 'সব মসজিদে ফিরুন' : 'Back to all mosques'}
+    <div className="min-h-screen bg-[#faf6ef] text-[#1f2937]">
+      <header className="medina-pattern relative text-white">
+        {cover && (
+          <>
+            <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#10291f] via-[#10291f]/75 to-[#10291f]/45" />
+          </>
+        )}
+        <div className={`relative mx-auto max-w-3xl px-4 pb-6 pt-4 ${cover ? 'sm:pt-6' : ''}`}>
+          <div className="flex items-center justify-between">
+            <Link href="/" className="inline-flex items-center gap-1.5 py-2 text-sm">
+              <ArrowLeft className="h-4 w-4" /> {t.back}
             </Link>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setLang((prev) => (prev === 'en' ? 'bn' : 'en'))}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-900/70 hover:bg-emerald-900 text-xs font-medium border border-emerald-500/40"
-              >
-                <Languages className="w-3.5 h-3.5" />
-                {lang === 'en' ? 'বাংলা' : 'English'}
-              </button>
-              <button
-                onClick={handleShare}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-900/70 hover:bg-emerald-900 text-xs font-medium border border-emerald-500/40"
-              >
-                {shared ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
-                {shared
-                  ? lang === 'bn'
-                    ? 'কপি হয়েছে'
-                    : 'Copied'
-                  : lang === 'bn'
-                  ? 'শেয়ার'
-                  : 'Share'}
-              </button>
-            </div>
+            <LanguageToggle />
           </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-center gap-4">
-              {mosque.watermark_url && (
-                <img
-                  src={mosque.watermark_url}
-                  alt={localizeMosqueName(mosque.name, mosque.name_bn, lang)}
-                  className="w-16 h-16 rounded-xl object-cover border-2 border-emerald-500/50 shadow"
-                />
-              )}
-              <div>
-                <h1 className="text-2xl md:text-3xl font-bold">{localizeMosqueName(mosque.name, mosque.name_bn, lang)}</h1>
-                <p className="text-emerald-100 text-sm mt-0.5 flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 shrink-0" />
-                  {lang === 'bn' ? localizeMosqueName(mosque.address_bn || mosque.address || mosque.area || mosque.location || 'Dhaka', undefined, 'bn') : (mosque.address || mosque.area || mosque.location || 'Dhaka')}
-                </p>
-              </div>
-            </div>
-
+          <div className={cover ? 'pt-28' : 'pt-6'}>
+            <h1 className="text-2xl font-bold leading-tight sm:text-3xl">{name}</h1>
+            <p className="mt-1.5 flex items-center gap-1.5 text-sm text-emerald-50">
+              <MapPin className="h-4 w-4 shrink-0" /> {address}
+            </p>
             {mosque.admin_user_id ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-900/70 border border-emerald-400/40 text-xs font-semibold text-emerald-100 mt-2 w-fit">
-                ✓ {lang === 'bn' ? 'মসজিদ কমিটি কর্তৃক যাচাইকৃত' : 'Verified by Mosque Committee'}
-              </span>
+              <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-emerald-100">
+                <BadgeCheck className="h-4 w-4 shrink-0" /> {t.verified}
+              </p>
             ) : (
-              <div className="flex flex-wrap items-center gap-2 mt-2">
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-500/20 border border-amber-300/50 text-xs font-semibold text-amber-100">
-                  {lang === 'bn' ? 'যাচাইয়ের অপেক্ষায়' : 'Pending Verification'}
-                </span>
-                <Link
-                  href={`/admin?mosqueId=${encodeURIComponent(mosque.id)}`}
-                  className="inline-flex items-center px-3 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition"
-                >
-                  {lang === 'bn' ? 'এই মসজিদের কমিটি? ৬০ সেকেন্ডে দাবি করুন →' : 'Committee member? Claim in 60s →'}
+              <p className="mt-2 text-sm text-amber-100">
+                {t.pending}.{' '}
+                <Link href={`/admin?mosqueId=${encodeURIComponent(mosque.id)}`} className="font-semibold underline underline-offset-2">
+                  {t.claim}
                 </Link>
-              </div>
+              </p>
             )}
-
-            {mapsUrl && (
-              <a
-                href={mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white text-emerald-900 font-semibold text-sm hover:bg-[#e9f2ee] transition shrink-0"
-              >
-                {lang === 'bn' ? 'ম্যাপে দেখুন' : 'Get Directions'}
-                <ExternalLink className="w-4 h-4" />
+          </div>
+          <div className="mt-5 flex gap-2">
+            <a href={directionsUrl(mosque)} target="_blank" rel="noopener noreferrer" className={`${action} bg-white text-[#1b4332] hover:bg-[#f5efe6]`}>
+              <Navigation className="h-4 w-4" /> {t.directions}
+            </a>
+            {canGive && (
+              <a href="#donate" className={`${action} bg-amber-500 text-slate-950 hover:bg-amber-400`}>
+                <HandHeart className="h-4 w-4" /> {t.donate}
               </a>
             )}
+            <button type="button" onClick={share} className={`${action} bg-white/15 text-white hover:bg-white/25`}>
+              {shared ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />} {shared ? t.copied : t.share}
+            </button>
           </div>
-
-          {facilities.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-5">
-              {facilities.map(({ label, Icon }) => (
-                <span
-                  key={label}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-900/60 border border-emerald-500/30 text-xs text-emerald-50"
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  {label}
-                </span>
-              ))}
-            </div>
-          )}
         </div>
       </header>
 
-      <main className="relative z-10 max-w-3xl mx-auto px-4 py-8 space-y-6">
-        <section className="bg-white/95 backdrop-blur rounded-2xl sunnah-card border border-zinc-200 shadow-sm p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h2 className="text-lg font-semibold text-zinc-900 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-[#1b4332]" />
-              {lang === 'bn' ? 'জামাতের সময়সূচি' : 'Live Jamat Timings'}
-            </h2>
-            {nextPrayerInfo && (
-              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#e9f2ee] text-emerald-800 border border-[#c7dfd3]">
-                {lang === 'bn' ? 'পরবর্তী জামাত:' : 'Next:'} {nextPrayerInfo.label} (
-                {nextPrayerInfo.time}) • {nextPrayerInfo.countdown}
-              </span>
-            )}
-          </div>
+      <main className="mx-auto max-w-3xl space-y-4 px-4 py-5">
+        {mosque.announcement_active && (mosque.announcement_title || mosque.announcement_body) && (
+          <section className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+            <Megaphone className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+            <div>
+              {mosque.announcement_title && <h2 className="font-bold text-amber-950">{mosque.announcement_title}</h2>}
+              {mosque.announcement_body && (
+                <p className="mt-0.5 whitespace-pre-line text-sm text-amber-950/80">{mosque.announcement_body}</p>
+              )}
+            </div>
+          </section>
+        )}
 
-          <div className="mb-6">
-              <MosqueLedBoard
-                name={localizeMosqueName(mosque.name, mosque.name_bn, lang)}
-                address={lang === 'bn' ? mosque.address_bn || mosque.address || mosque.area || '' : mosque.address || mosque.area || mosque.address_bn || ''}
-                courtesy={mosque.courtesy || mosque.submitted_by || ''}
-                lang={lang}
-                timings={{
-                  fajr: mosque.fajr_jamat || '--:--',
-                  dhuhr: mosque.dhuhr_jamat || '--:--',
-                  asr: mosque.asr_jamat || '--:--',
-                  maghrib: mosque.maghrib_jamat || '--:--',
-                  isha: mosque.isha_jamat || '--:--',
-                  jummah: mosque.jummah_jamat || '--:--',
-                }}
-              />
-            </div>
-            {/* Facility & Accessibility Badges */}
-            <div className="mt-5 flex flex-wrap gap-2">
-              {[
-                { key: "has_ac", labelEn: "AC", labelBn: "এসি সুবিধা" },
-                { key: "has_wudu", labelEn: "Wudu Area", labelBn: "ওযুখানা" },
-                { key: "has_parking", labelEn: "Parking", labelBn: "পার্কিং" },
-                { key: "women_prayer_space", labelEn: "Women's Area", labelBn: "মহিলাদের নামাজের জায়গা" },
-                { key: "wheelchair_accessible", labelEn: "Wheelchair Access", labelBn: "হুইলচেয়ার সুবিধা" },
-                { key: "has_lift", labelEn: "Lift / Elevator", labelBn: "লিফট সুবিধা" },
-              ]
-                .filter((item) => Boolean((mosque as Record<string, unknown>)[item.key]))
-                .map((item) => (
-                  <span
-                    key={item.key}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#c7dfd3] bg-[#e9f2ee] px-3 py-1 text-xs font-medium text-emerald-800"
-                  >
-                    <Accessibility className="h-3.5 w-3.5" />
-                    {lang === "bn" ? item.labelBn : item.labelEn}
-                  </span>
-                ))}
-            </div>
-            {/* Google Maps Directions */}
-            <div className="mt-4">
-              <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                  String(
-                    (mosque as Record<string, unknown>).latitude && (mosque as Record<string, unknown>).longitude
-                      ? `${(mosque as Record<string, unknown>).latitude},${(mosque as Record<string, unknown>).longitude}`
-                      : (lang === "bn"
-                          ? (mosque as Record<string, unknown>).address_bn || (mosque as Record<string, unknown>).address || (mosque as Record<string, unknown>).name || ""
-                          : (mosque as Record<string, unknown>).address || (mosque as Record<string, unknown>).name || "")
-                  )
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-sm font-medium text-zinc-800 shadow-sm hover:bg-zinc-50"
-              >
-                <MapPin className="h-4 w-4 text-[#1b4332]" />
-                {lang === "bn" ? "গুগল ম্যাপে দিকনির্দেশনা" : "Google Maps Directions"}
-                <ExternalLink className="h-3.5 w-3.5 text-zinc-500" />
-              </a>
-            </div>
-            {/* Donation Progress Bars */}
-            {(() => {
-              const m = mosque as Record<string, unknown>;
-              const raised = Number(m.raised_amount ?? m.donation_raised ?? m.funds_raised ?? m.collected_amount ?? 0);
-              const goal = Number(m.goal_amount ?? m.donation_goal ?? m.fund_goal ?? m.target_amount ?? 0);
-              const campaigns = Array.isArray(m.donation_campaigns) ? m.donation_campaigns : [];
-              const items = campaigns.length > 0
-                ? campaigns
-                : goal > 0
-                  ? [{
-                      title: lang === "bn" ? "মসজিদ উন্নয়ন তহবিল" : "Mosque Works Fund",
-                      raised,
-                      goal,
-                    }]
-                  : [];
-              if (items.length === 0) return null;
-              return (
-                <div className="mt-5 space-y-3 rounded-xl border border-zinc-200 bg-zinc-50/80 p-4">
-                  <div className="flex items-center justify-between text-sm font-semibold text-zinc-800">
-                    <span>{lang === "bn" ? "অনুদান অগ্রগতি" : "Donation Progress"}</span>
-                    <Wallet className="h-4 w-4 text-[#1b4332]" />
-                  </div>
-                  {items.map((c: Record<string, unknown>, idx: number) => {
-                    const r = Number(c.raised ?? 0);
-                    const g = Math.max(Number(c.goal ?? 1), 1);
-                    const pct = Math.min(100, Math.round((r / g) * 100));
-                    return (
-                      <div key={String(c.id ?? idx)} className="space-y-1.5">
-                        <div className="flex items-center justify-between text-xs text-zinc-700">
-                          <span className="font-medium">{String(c.title ?? (lang === "bn" ? "তহবিল" : "Fund"))}</span>
-                          <span>
-                            ৳{r.toLocaleString()} / ৳{Number(c.goal ?? 0).toLocaleString()} ({pct}%)
-                          </span>
-                        </div>
-                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-zinc-200">
-                          <div
-                            className="h-full rounded-full bg-emerald-600 transition-all"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            })()}
-            {/* Native Share Button */}
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                data-share-mosque="true"
-                onClick={async () => {
-                  const shareData = {
-                    title: String((mosque as Record<string, unknown>).name || "Mosque"),
-                    text: lang === "bn" ? "মসজিদের জামাতের সময়সূচি দেখুন" : "Check live Jamaat timings for this mosque",
-                    url: window.location.href,
-                  };
-                  try {
-                    if (navigator.share) {
-                      await navigator.share(shareData);
-                    } else if (navigator.clipboard) {
-                      await navigator.clipboard.writeText(window.location.href);
-                    }
-                  } catch {
-                    // User cancelled share sheet
-                  }
-                }}
-                className="inline-flex items-center gap-2 rounded-lg border border-emerald-700/20 bg-[#e9f2ee] px-3.5 py-2 text-sm font-medium text-emerald-900 hover:bg-emerald-100"
-              >
-                <Share2 className="h-4 w-4 text-[#1b4332]" />
-                {lang === "bn" ? "শেয়ার করুন" : "Share Mosque"}
-              </button>
-            </div>
-            {mosque.updated_at && (
-            <p className="text-xs text-zinc-400 mt-3">
-              {lang === 'bn' ? 'সর্বশেষ আপডেট:' : 'Last updated:'}{' '}
-              {new Date(mosque.updated_at).toLocaleString()}
-            </p>
-          )}
-        </section>
-
-        <section className="bg-white/95 backdrop-blur rounded-2xl border border-zinc-200 shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-zinc-900 flex items-center gap-2 mb-4">
-            <Users className="w-5 h-5 text-[#1b4332]" />
-            {lang === 'bn' ? 'ইমাম, মুয়াজ্জিন ও স্টাফ' : 'Imam, Muazzin & Staff'}
-          </h2>
-          {staff.length === 0 ? (
-            <p className="text-sm text-zinc-500">
-              {lang === 'bn' ? 'এখনো কোনো স্টাফ যুক্ত করা হয়নি।' : 'No staff profiles added yet.'}
-            </p>
+        <Card title={t.times}>
+          {!known ? (
+            <p className="text-sm text-[#6b7280]">{t.noTimes}</p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {staff.map((s) => (
-                <div
-                  key={s.id}
-                  className="flex items-center gap-3 p-3 rounded-xl border border-zinc-100 bg-zinc-50"
-                >
-                  {s.photo_url ? (
-                    <img
-                      src={s.photo_url}
-                      alt={s.name}
-                      className="w-12 h-12 rounded-full object-cover border border-[#c7dfd3]"
-                    />
-                  ) : (
-                    <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm">
-                      {s.initials || s.name?.slice(0, 2).toUpperCase()}
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-zinc-900 truncate">
-                      {s.name}{' '}
-                      {s.initials ? (
-                        <span className="text-zinc-500 font-normal">({s.initials})</span>
-                      ) : null}
+            <>
+              {next && (
+                <div className="mb-4 flex flex-wrap items-end justify-between gap-2 rounded-xl bg-[#1b4332] px-4 py-3.5 text-white">
+                  <div>
+                    <p className="text-sm text-emerald-100">{t.next}</p>
+                    <p className="text-2xl font-bold">
+                      {next.prayer[lang]} {formatJamaat(mosque[next.prayer.key], next.prayer.key, lang)}
                     </p>
-                    <p className="text-xs font-medium text-[#1b4332]">{s.role}</p>
-                    {s.degrees && <p className="text-xs text-zinc-500 truncate">{s.degrees}</p>}
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="bg-white/95 backdrop-blur rounded-2xl border border-zinc-200 shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-zinc-900 flex items-center gap-2 mb-4">
-            <Wrench className="w-5 h-5 text-[#1b4332]" />
-            {lang === 'bn' ? 'চলমান ও প্রয়োজনীয় কাজ' : 'Needed Works & Renovations'}
-          </h2>
-          {works.length === 0 ? (
-            <p className="text-sm text-zinc-500">
-              {lang === 'bn'
-                ? 'বর্তমানে কোনো সংস্কার বা নির্মাণ কাজ তালিকাভুক্ত নেই।'
-                : 'No active renovation or construction works listed right now.'}
-            </p>
-          ) : (
-            <div className="space-y-3">
-              {works.map((w) => {
-                const budget = Number(w.budget_bdt || 0);
-                return (
-                  <div key={w.id} className="p-4 rounded-xl border border-zinc-100 bg-zinc-50">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-zinc-900">{w.title}</h3>
-                      <span className="shrink-0 text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                        {w.status}
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#1b4332] font-medium mt-1">
-                      {w.work_type}
-                      {budget > 0
-                        ? ` • ${lang === 'bn' ? 'লক্ষ্য:' : 'Budget:'} ৳${budget.toLocaleString()}`
-                        : ''}
-                    </p>
-                    {w.description && <p className="text-sm text-zinc-600 mt-2">{w.description}</p>}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
-
-        <section className="bg-white/95 backdrop-blur rounded-2xl border border-zinc-200 shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-zinc-900 flex items-center gap-2 mb-4">
-            <Wallet className="w-5 h-5 text-[#1b4332]" />
-            {lang === 'bn' ? 'সরাসরি দান করার মাধ্যম' : 'Direct Donation Channels'}
-          </h2>
-          {!hasDonations ? (
-            <p className="text-sm text-zinc-500">
-              {lang === 'bn'
-                ? 'এখনো কোনো ডোনেশন অ্যাকাউন্ট যুক্ত করা হয়নি।'
-                : 'No donation accounts added yet.'}
-            </p>
-          ) : (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {mosque.bkash_number && (
-                  <div className="flex items-center justify-between p-3 rounded-xl border border-pink-100 bg-pink-50/60">
-                    <div>
-                      <p className="text-xs font-semibold text-pink-700">
-                        বিকাশ ({mosque.bkash_type === 'Agent' ? 'এজেন্ট' : mosque.bkash_type === 'Merchant' ? 'মার্চেন্ট' : 'পার্সোনাল'})
-                      </p>
-                      <p className="text-sm font-mono font-semibold text-zinc-900">
-                        {mosque.bkash_number}
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => copyValue('bkash', mosque.bkash_number)}
-                      className="p-2 rounded-lg text-pink-700 hover:bg-pink-100"
-                      title="Copy number"
-                    >
-                      {copiedKey === 'bkash' ? (
-                        <Check className="w-4 h-4" />
-                      ) : (
-                        <Copy className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-                )}
-
-                {mosque.nagad_number && (
-                  <div className="flex items-center justify-between p-3 rounded-xl border border-orange-100 bg-orange-50/60">
-                    <div>
-                      <p className="text-xs font-semibold text-orange-700">
-                        নগদ ({mosque.nagad_type === 'Agent' ? 'এজেন্ট' : mosque.nagad_type === 'Merchant' ? 'মার্চেন্ট' : 'পার্সোনাল'})
-                      </p>
-                      <p className="text-sm font-mono font-semibold text-zinc-900">
-                        {mosque.nagad_number}
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => copyValue('nagad', mosque.nagad_number)}
-                      className="p-2 rounded-lg text-orange-700 hover:bg-orange-100"
-                      title="Copy number"
-                    >
-                      {copiedKey === 'nagad' ? (
-                        <Check className="w-4 h-4" />
-                      ) : (
-                        <Copy className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-                )}
-
-                {mosque.rocket_number && (
-                  <div className="flex items-center justify-between p-3 rounded-xl border border-purple-100 bg-purple-50/60">
-                    <div>
-                      <p className="text-xs font-semibold text-purple-700">রকেট</p>
-                      <p className="text-sm font-mono font-semibold text-zinc-900">
-                        {mosque.rocket_number}
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => copyValue('rocket', mosque.rocket_number)}
-                      className="p-2 rounded-lg text-purple-700 hover:bg-purple-100"
-                      title="Copy number"
-                    >
-                      {copiedKey === 'rocket' ? (
-                        <Check className="w-4 h-4" />
-                      ) : (
-                        <Copy className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-                )}
-
-                {mosque.upay_number && (
-                  <div className="flex items-center justify-between p-3 rounded-xl border border-blue-100 bg-blue-50/60">
-                    <div>
-                      <p className="text-xs font-semibold text-blue-700">উপায়</p>
-                      <p className="text-sm font-mono font-semibold text-zinc-900">
-                        {mosque.upay_number}
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => copyValue('upay', mosque.upay_number)}
-                      className="p-2 rounded-lg text-blue-700 hover:bg-blue-100"
-                      title="Copy number"
-                    >
-                      {copiedKey === 'upay' ? (
-                        <Check className="w-4 h-4" />
-                      ) : (
-                        <Copy className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {(mosque.bank_name || mosque.bank_account_number) && (
-                <div className="p-4 rounded-xl border border-zinc-200 bg-zinc-50 space-y-1">
-                  <p className="text-xs font-semibold text-emerald-800 flex items-center gap-1.5 mb-2">
-                    <Building2 className="w-4 h-4" />
-                    {lang === 'bn' ? 'ব্যাংক ট্রান্সফার' : 'Bank Transfer'}
-                  </p>
-                  {mosque.bank_name && (
-                    <p className="text-sm text-zinc-800">
-                      <span className="font-medium">{lang === 'bn' ? 'ব্যাংক:' : 'Bank:'}</span> {mosque.bank_name}
-                    </p>
-                  )}
-                  {mosque.bank_account_name && (
-                    <p className="text-sm text-zinc-800">
-                      <span className="font-medium">{lang === 'bn' ? 'অ্যাকাউন্টের নাম:' : 'Account Name:'}</span> {mosque.bank_account_name}
-                    </p>
-                  )}
-                  {mosque.bank_account_number && (
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm text-zinc-800">
-                        <span className="font-medium">{lang === 'bn' ? 'অ্যাকাউন্ট নম্বর:' : 'Account No:'}</span>{' '}
-                        <span className="font-mono font-semibold">
-                          {mosque.bank_account_number}
-                        </span>
-                      </p>
-                      <button
-                        onClick={() => copyValue('bank', mosque.bank_account_number)}
-                        className="text-[#1b4332] hover:text-emerald-900"
-                        title="Copy account number"
-                      >
-                        {copiedKey === 'bank' ? (
-                          <Check className="w-3.5 h-3.5" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                    </div>
-                  )}
-                  {mosque.bank_branch && (
-                    <p className="text-sm text-zinc-800">
-                      <span className="font-medium">{lang === 'bn' ? 'শাখা:' : 'Branch:'}</span> {mosque.bank_branch}
-                    </p>
-                  )}
-                  {mosque.bank_routing_number && (
-                    <p className="text-sm text-zinc-800">
-                      <span className="font-medium">{lang === 'bn' ? 'রাউটিং নম্বর:' : 'Routing No:'}</span>{' '}
-                      <span className="font-mono">{mosque.bank_routing_number}</span>
-                    </p>
-                  )}
+                  <p className="text-sm font-semibold text-amber-300">{countdown}</p>
                 </div>
               )}
-
-              {mosque.donation_note && (
-                <p className="text-xs text-zinc-600 bg-[#e9f2ee] border border-emerald-100 rounded-lg p-3">
-                  <span className="font-semibold text-emerald-800">{lang === 'bn' ? 'নোট:' : 'Note:'}</span>{' '}
-                  {mosque.donation_note}
+              <dl className="divide-y divide-[#ece6dc]">
+                {PRAYERS.map((p) => (
+                  <div key={p.key} className={`flex items-center justify-between py-3 ${next?.prayer.key === p.key ? 'font-bold text-[#1b4332]' : ''}`}>
+                    <dt>{p[lang]}</dt>
+                    <dd className="text-lg font-semibold tabular-nums">{formatJamaat(mosque[p.key], p.key, lang) ?? '—'}</dd>
+                  </div>
+                ))}
+              </dl>
+              {mosque.updated_at && (
+                <p className="mt-3 text-xs text-[#6b7280]">
+                  {t.updated}{' '}
+                  {new Date(mosque.updated_at).toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', {
+                    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka',
+                  })}
                 </p>
               )}
+              <details className="mt-4">
+                <summary className="cursor-pointer text-sm font-semibold text-emerald-800">{t.board}</summary>
+                <div className="mt-4">
+                  <MosqueLedBoard
+                    name={name}
+                    address={address}
+                    lang={lang}
+                    timings={Object.fromEntries(
+                      PRAYERS.map((p) => [p.key.replace('_jamat', ''), formatJamaat(mosque[p.key], p.key, lang) ?? '--:--'])
+                    ) as any}
+                  />
+                </div>
+              </details>
+            </>
+          )}
+        </Card>
+
+        <Card title={t.giveTitle} id="donate">
+          {!canGive ? (
+            <p className="text-sm text-[#6b7280]">{t.noGive}</p>
+          ) : (
+            <>
+              <p className="text-sm text-[#4b5563]">{t.giveIntro}</p>
+              {!mosque.admin_user_id && (
+                <p role="alert" className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-950">
+                  {t.unverifiedGive}
+                </p>
+              )}
+              {mosque.donation_note && (
+                <p className="mt-3 whitespace-pre-line rounded-xl bg-[#e9f2ee] p-3 text-sm text-[#1b4332]">{mosque.donation_note}</p>
+              )}
+              {wallets.length > 0 && (
+                <>
+                  <ol style={{ listStyleType: lang === 'bn' ? 'bengali' : 'decimal' }} className="mt-4 list-inside space-y-1 text-sm text-[#4b5563]">
+                    <li>{t.step1}</li>
+                    <li>{t.step2}</li>
+                    <li>{t.step3}</li>
+                  </ol>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {wallets.map((w) => {
+                      const type = mosque[`${w.key}_type`] as string | undefined;
+                      return (
+                        <div key={w.key} className={`flex items-center justify-between gap-3 rounded-xl border p-3.5 ${w.tone}`}>
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold">
+                              {w[lang]}
+                              {type && <span className="font-medium"> · {lang === 'bn' ? ACCOUNT_BN[type] ?? type : type}</span>}
+                            </p>
+                            <p className="mt-0.5 text-lg font-bold tabular-nums text-[#1f2937]">{num(mosque[`${w.key}_number`], lang)}</p>
+                          </div>
+                          <CopyButton value={mosque[`${w.key}_number`]} lang={lang} />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+              {hasBank && (
+                <div className="mt-3 rounded-xl border border-[#e8e2d9] bg-[#faf8f5] p-4">
+                  <p className="flex items-center gap-2 text-sm font-bold text-[#1b4332]">
+                    <Building2 className="h-4 w-4" /> {t.bank}
+                    {mosque.bank_name && ` · ${mosque.bank_name}`}
+                  </p>
+                  <div className="mt-2 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs text-[#6b7280]">{t.accNo}</p>
+                      <p className="break-all text-lg font-bold tabular-nums">{num(mosque.bank_account_number, lang)}</p>
+                    </div>
+                    <CopyButton value={mosque.bank_account_number} lang={lang} />
+                  </div>
+                  <dl className="mt-3 space-y-1 text-sm">
+                    {[
+                      [t.accName, mosque.bank_account_name],
+                      [t.branch, mosque.bank_branch],
+                      [t.routing, mosque.bank_routing_number && num(mosque.bank_routing_number, lang)],
+                    ].map(([label, value]) =>
+                      value ? (
+                        <div key={label} className="flex gap-2">
+                          <dt className="text-[#6b7280]">{label}:</dt>
+                          <dd className="font-medium">{value}</dd>
+                        </div>
+                      ) : null
+                    )}
+                  </dl>
+                </div>
+              )}
+            </>
+          )}
+
+          {works.length > 0 && (
+            <div className="mt-6 border-t border-[#ece6dc] pt-5">
+              <h3 className="font-bold text-[#1b4332]">{t.projects}</h3>
+              <div className="mt-3 space-y-4">
+                {works.map((w) => {
+                  const goal = Number(w.target_amount || w.budget_bdt || 0);
+                  const raised = Number(w.raised_amount || 0);
+                  const pct = goal > 0 ? Math.min(100, Math.round((raised / goal) * 100)) : 0;
+                  const type = w.work_type === 'repair' ? t.repair : w.work_type ? t.build : '';
+                  return (
+                    <article key={w.id} className="rounded-xl bg-[#faf8f5] p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <h4 className="font-semibold">{w.title}</h4>
+                        <span className="shrink-0 text-xs font-semibold text-emerald-800">
+                          {w.status === 'completed' ? t.done : t.active}
+                        </span>
+                      </div>
+                      {type && <p className="mt-0.5 text-xs text-[#6b7280]">{type}</p>}
+                      {w.description && <p className="mt-2 whitespace-pre-line text-sm text-[#4b5563]">{w.description}</p>}
+                      {goal > 0 && (
+                        <>
+                          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-[#e8e2d9]">
+                            <div className="h-full rounded-full bg-emerald-700" style={{ width: `${pct}%` }} />
+                          </div>
+                          <p className="mt-2 flex justify-between text-sm">
+                            <span className="font-semibold">{taka(raised, lang)} {t.raised} ({num(pct, lang)}%)</span>
+                            <span className="text-[#6b7280]">{t.goal} {taka(goal, lang)}</span>
+                          </p>
+                        </>
+                      )}
+                      {w.bank_details && <p className="mt-2 whitespace-pre-line text-sm">{w.bank_details}</p>}
+                    </article>
+                  );
+                })}
+              </div>
             </div>
           )}
-        </section>
+        </Card>
+
+        {staff.length > 0 && (
+          <Card title={t.staff}>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {staff.map((s) => (
+                <li key={s.id} className="flex items-center gap-3 rounded-xl bg-[#faf8f5] p-3">
+                  {s.photo_url ? (
+                    <img src={s.photo_url} alt={s.name} className="h-14 w-14 rounded-full object-cover" />
+                  ) : (
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#e9f2ee] text-xl font-bold text-[#1b4332]">
+                      {[...(s.name ?? '')][0]}
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    <p className="font-semibold">{s.name}{s.initials ? `, ${s.initials}` : ''}</p>
+                    <p className="text-sm text-emerald-800">{lang === 'bn' ? ROLES_BN[s.role] ?? s.role : s.role}</p>
+                    {(s.degrees || s.bio) && <p className="text-sm text-[#6b7280]">{s.degrees || s.bio}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
+
+        {photos.length > 0 && (
+          <Card title={t.photos}>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {photos.map((url) => (
+                <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                  <img src={url} alt={name} loading="lazy" className="aspect-[4/3] w-full rounded-xl object-cover" />
+                </a>
+              ))}
+            </div>
+          </Card>
+        )}
+
+        {(facilities.length > 0 || mosque.description || mosque.capacity) && (
+          <Card title={mosque.description ? t.about : t.facilities}>
+            {mosque.description && <p className="mb-4 whitespace-pre-line leading-relaxed text-[#374151]">{mosque.description}</p>}
+            {mosque.capacity > 0 && (
+              <p className="mb-4 text-sm">
+                {t.capacity} <strong>{num(mosque.capacity, lang)}</strong> {t.people}
+              </p>
+            )}
+            <ul className="flex flex-wrap gap-2">
+              {facilities.map(({ en, bn, Icon }) => (
+                <li key={en} className="inline-flex items-center gap-1.5 rounded-lg border border-[#e5e0d8] bg-[#faf8f5] px-3 py-1.5 text-sm">
+                  <Icon className="h-4 w-4 text-[#2d6a4f]" /> {lang === 'bn' ? bn : en}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
       </main>
     </div>
   );
@@ -727,14 +477,8 @@ function MosqueProfileContent() {
 
 export default function PublicMosquePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center bg-zinc-50 text-zinc-600">
-          Loading mosque details...
-        </div>
-      }
-    >
-      <MosqueProfileContent />
+    <Suspense fallback={<Center>...</Center>}>
+      <MosqueProfile />
     </Suspense>
   );
 }

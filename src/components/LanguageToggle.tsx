@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { setLang, useLang } from '@/lib/useLang';
 import { Lang, TRANSLATIONS } from '@/lib/i18n';
 
 const enToBn = new Map<string, string>(TRANSLATIONS.map((t) => [t.en.trim(), t.bn]));
@@ -91,29 +92,26 @@ export function applySiteLanguage(lang: Lang) {
   });
 }
 
-export default function LanguageToggle({ variant = 'dark' }: { variant?: 'dark' | 'light' }) {
-  const [lang, setLang] = useState<Lang>('en');
+export default function LanguageToggle({
+  variant = 'dark',
+  translatePage = false,
+}: {
+  variant?: 'dark' | 'light';
+  /** Older committee pages still rely on swapping words in the finished page. */
+  translatePage?: boolean;
+}) {
+  const lang = useLang();
 
   useEffect(() => {
-    const saved = (localStorage.getItem('jf_lang') as Lang) || 'en';
-    setLang(saved);
-    applySiteLanguage(saved);
-
-    const observer = new MutationObserver(() => {
-      const activeLang = (localStorage.getItem('jf_lang') as Lang) || 'en';
-      applySiteLanguage(activeLang);
-    });
-
+    if (!translatePage) return;
+    applySiteLanguage(lang);
+    const observer = new MutationObserver(() => applySiteLanguage(lang));
     observer.observe(document.body, { childList: true, subtree: true });
     return () => observer.disconnect();
-  }, []);
+  }, [lang, translatePage]);
 
   function toggle() {
-    const next: Lang = lang === 'en' ? 'bn' : 'en';
-    setLang(next);
-    localStorage.setItem('jf_lang', next);
-      window.dispatchEvent(new CustomEvent('jamatfinder-lang-change', { detail: { lang: next } }));
-    applySiteLanguage(next);
+    setLang(lang === 'en' ? 'bn' : 'en');
   }
 
   const styles =
@@ -125,10 +123,10 @@ export default function LanguageToggle({ variant = 'dark' }: { variant?: 'dark' 
     <button
       type="button"
       onClick={toggle}
-      aria-label="Toggle language"
+      aria-label={lang === 'en' ? 'বাংলায় দেখুন' : 'View in English'}
       className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition cursor-pointer ${styles}`}
     >
-      <span className={lang === 'en' ? 'text-white' : 'text-white/60'}>EN</span>
+      <span className={lang === 'en' ? 'text-white' : 'text-white/60'}>{lang === 'en' ? 'EN' : 'ইং'}</span>
       <span className="text-white/50">/</span>
       <span className={lang === 'bn' ? 'text-white' : 'text-white/60'}>বাং</span>
     </button>

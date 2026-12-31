@@ -103,7 +103,7 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
   async function uploadToStorage(file: File, folder: string) {
     const ext = file.name.split('.').pop();
     const path = `${mosque.id}/${folder}-${Date.now()}.${ext}`;
-    const { error } = await supabase.storage.from('mosque-media').upload(path, file, { upsert: true });
+    const { error } = await supabase.storage.from('mosque-media').upload(path, file, { upsert: false });
     if (error) throw error;
     const { data } = supabase.storage.from('mosque-media').getPublicUrl(path);
     return data.publicUrl;
@@ -313,7 +313,6 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
           <input type="number" value={workBudget} onChange={(e) => setWorkBudget(e.target.value)} placeholder={isBnLang ? 'আনুমানিক বাজেট (টাকা)' : 'Estimated Budget (BDT)'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <select value={workStatus} onChange={(e) => setWorkStatus(e.target.value as 'in_progress' | 'completed')} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white">
             <option value="completed">{isBnLang ? 'সম্পন্ন' : 'Completed'}</option>
-            <option value="চলমান">{isBnLang ? 'চলমান' : 'In Progress'}</option>
             <option value="in_progress">{isBnLang ? 'চলমান' : 'In Progress'}</option>
           </select>
           <textarea value={workDesc} onChange={(e) => setWorkDesc(e.target.value)} placeholder={isBnLang ? 'কাজের বিবরণ লিখুন...' : 'Write work details...'} rows={2} className="md:col-span-2 rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
@@ -350,13 +349,11 @@ export default function AdminExtras({ mosque, onMosqueUpdated }: AdminExtrasProp
           <select value={bkashType} onChange={(e) => setBkashType(e.target.value)} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white">
             <option value="Personal">{isBnLang ? 'বিকাশ পার্সোনাল' : 'bKash Personal'}</option>
             <option value="Merchant">{isBnLang ? 'বিকাশ মার্চেন্ট' : 'bKash Merchant'}</option>
-            <option value="Agent">{isBnLang ? 'বিকাশ এজেন্ট' : 'bKash Agent'}</option>
           </select>
           <input value={nagadNumber} onChange={(e) => setNagadNumber(e.target.value)} placeholder={isBnLang ? 'নগদ নম্বর' : 'Nagad Number'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <select value={nagadType} onChange={(e) => setNagadType(e.target.value)} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white">
             <option value="Personal">{isBnLang ? 'নগদ পার্সোনাল' : 'Nagad Personal'}</option>
             <option value="Merchant">{isBnLang ? 'নগদ মার্চেন্ট' : 'Nagad Merchant'}</option>
-            <option value="Agent">{isBnLang ? 'নগদ এজেন্ট' : 'Nagad Agent'}</option>
           </select>
           <input value={rocketNumber} onChange={(e) => setRocketNumber(e.target.value)} placeholder={isBnLang ? 'রকেট নম্বর' : 'Rocket Number'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
           <input value={upayNumber} onChange={(e) => setUpayNumber(e.target.value)} placeholder={isBnLang ? 'উপায় নম্বর' : 'Upay Number'} className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white" />
