@@ -14,16 +14,17 @@ import ReportTime from '@/components/ReportTime';
 import MosqueLedBoard from '@/components/MosqueLedBoard';
 import { localizeMosqueName } from '@/lib/bnMosque';
 import { useLang, type Lang } from '@/lib/useLang';
-import { PRAYERS, WALLETS, directionsUrl, formatDay, formatJamaat, hasTimes, nextJamaat, num, roleName, taka } from '@/lib/mosqueInfo';
+import { PRAYERS, WALLETS, directionsUrl, formatDay, formatJamaat, hasTimes, nextJamaat, num, onlyConfirmedTimes, roleName, taka } from '@/lib/mosqueInfo';
 
 const COPY = {
   en: {
     loading: 'Loading mosque...', notFound: 'Mosque not found.', back: 'All mosques',
     loadError: 'Could not load this mosque. Check your internet and refresh the page.',
-    verified: 'Verified by the mosque committee', pending: 'Not verified by the committee yet',
+    verified: 'Managed by the mosque committee', pending: 'Not managed by the committee yet',
     claim: 'Are you on the committee? Manage this page', directions: 'Directions', share: 'Share', copied: 'Link copied',
-    donate: 'Donate', next: 'Next jamaat', times: 'Jamaat times', noTimes: 'Jamaat times have not been added yet.',
-    updated: 'Updated', board: 'Show mosque display board', facilities: 'Facilities', capacity: 'Space for about',
+    donate: 'Donate', next: 'Next jamaat', times: 'Jamaat times', noTimes: 'Jamaat times not updated yet', hope: "We hope this mosque will join Jamat Finder soon, in sha Allah. Once it does, you'll see its jamaat times here.",
+    join: "Are you on this mosque's committee? Sign up and add your times.",
+    updated: 'Times confirmed on', board: 'Show mosque display board', facilities: 'Facilities', capacity: 'Space for about',
     people: 'people', giveTitle: 'Support this mosque',
     giveIntro: 'Your donation goes straight to the mosque. JamatFinder does not handle the money.',
     unverifiedGive: 'The committee has not verified this page yet. Please confirm the number with the mosque before sending money.',
@@ -37,10 +38,11 @@ const COPY = {
   bn: {
     loading: 'মসজিদের তথ্য আসছে...', notFound: 'মসজিদ পাওয়া যায়নি।', back: 'সব মসজিদ',
     loadError: 'মসজিদের তথ্য আনা যায়নি। ইন্টারনেট দেখে পাতাটি আবার খুলুন।',
-    verified: 'মসজিদ কমিটি কর্তৃক যাচাইকৃত', pending: 'কমিটি এখনো যাচাই করেনি',
+    verified: 'মসজিদ কমিটি পরিচালিত পাতা', pending: 'কমিটি এখনো পাতাটির দায়িত্ব নেয়নি',
     claim: 'আপনি কি কমিটির সদস্য? পাতাটি পরিচালনা করুন', directions: 'পথ দেখুন', share: 'শেয়ার', copied: 'লিংক কপি হয়েছে',
-    donate: 'দান করুন', next: 'পরবর্তী জামাত', times: 'জামাতের সময়', noTimes: 'জামাতের সময় এখনো যোগ করা হয়নি।',
-    updated: 'হালনাগাদ', board: 'মসজিদের ডিসপ্লে বোর্ড দেখুন', facilities: 'সুযোগ-সুবিধা', capacity: 'ধারণক্ষমতা প্রায়',
+    donate: 'দান করুন', next: 'পরবর্তী জামাত', times: 'জামাতের সময়', noTimes: 'জামাতের সময় এখনো হালনাগাদ করা হয়নি', hope: 'ইনশাআল্লাহ, এই মসজিদ শীঘ্রই জামাত ফাইন্ডারে যুক্ত হবে বলে আমরা আশা করি। যুক্ত হলে জামাতের সময় এখানেই দেখতে পাবেন।',
+    join: 'আপনি কি এই মসজিদের কমিটির সদস্য? সাইন আপ করে সময় যোগ করুন।',
+    updated: 'সময় নিশ্চিত করা হয়েছে:', board: 'মসজিদের ডিসপ্লে বোর্ড দেখুন', facilities: 'সুযোগ-সুবিধা', capacity: 'ধারণক্ষমতা প্রায়',
     people: 'জন', giveTitle: 'মসজিদে দান করুন',
     giveIntro: 'আপনার দান সরাসরি মসজিদে যায়। জামাত ফাইন্ডার কোনো টাকা গ্রহণ করে না।',
     unverifiedGive: 'কমিটি এখনো এই পাতা যাচাই করেনি। টাকা পাঠানোর আগে মসজিদের সঙ্গে নম্বরটি মিলিয়ে নিন।',
@@ -125,7 +127,7 @@ function MosqueProfile() {
       if (!active) return;
       // 22P02: the address does not contain a valid mosque id
       if (m.error && m.error.code !== '22P02') return setState('error');
-      setMosque(m.data);
+      setMosque(m.data && onlyConfirmedTimes(m.data));
       setStaff(s.data ?? []);
       setWorks(w.data ?? []);
       setState(m.data ? 'ready' : 'missing');
@@ -262,7 +264,18 @@ function MosqueProfile() {
 
         <Card title={t.times}>
           {!known ? (
-            <p className="text-sm text-[#6b7280]">{t.noTimes}</p>
+            <div className="rounded-xl bg-[#faf8f5] p-4">
+              <p className="font-semibold">{t.noTimes}</p>
+              {/* A mosque with a manager has already joined, so only the title is true for it. */}
+              {!mosque.admin_user_id && (
+                <>
+                  <p className="mt-1 text-sm text-[#4b5563]">{t.hope}</p>
+                  <Link href={`/admin?mosqueId=${encodeURIComponent(mosque.id)}`} className="mt-3 inline-block text-sm font-semibold text-emerald-800 underline underline-offset-2">
+                    {t.join}
+                  </Link>
+                </>
+              )}
+            </div>
           ) : (
             <>
               {next && (
@@ -284,10 +297,10 @@ function MosqueProfile() {
                   </div>
                 ))}
               </dl>
-              {mosque.updated_at && (
+              {mosque.times_confirmed_at && (
                 <p className="mt-3 text-xs text-[#6b7280]">
                   {t.updated}{' '}
-                  {formatDay(mosque.times_updated_at ?? mosque.updated_at, lang)}
+                  {formatDay(mosque.times_confirmed_at, lang)}
                 </p>
               )}
               <details className="mt-4">
@@ -305,7 +318,7 @@ function MosqueProfile() {
               </details>
             </>
           )}
-          {'bkash_name' in mosque && <ReportTime mosqueId={mosque.id} lang={lang} />}
+          {known && <ReportTime mosqueId={mosque.id} lang={lang} />}
         </Card>
 
         <Card title={t.giveTitle} id="donate">

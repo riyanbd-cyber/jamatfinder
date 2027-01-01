@@ -49,6 +49,12 @@ export function hasTimes(mosque: Partial<Record<PrayerKey, string | null>>): boo
   return timesKnown(mosque) > 0;
 }
 
+/** Times nobody at the mosque has confirmed are never shown to visitors. */
+export function onlyConfirmedTimes<T extends object>(mosque: T): T {
+  if ((mosque as { times_confirmed_at?: string | null }).times_confirmed_at) return mosque;
+  return { ...mosque, ...Object.fromEntries(PRAYERS.map((p) => [p.key, null])) };
+}
+
 /** Imported mosques were all given this same centre-of-Dhaka point. It is not a real location. */
 export function hasLocation(m: { latitude?: number | null; longitude?: number | null }): boolean {
   if (!m.latitude || !m.longitude) return false;

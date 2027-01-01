@@ -13,13 +13,13 @@ const HOURS: Record<PrayerKey, number[]> = {
 };
 const COPY = {
   en: {
-    title: 'Jamaat times', hint: 'People plan their journey by these times. Leave one empty if you are not sure.',
-    save: 'Save jamaat times', busy: 'Saving...', saved: 'Saved. The new times are on your page now.', hour: 'hour', minute: 'minute',
+    title: 'Jamaat times', hint: 'People plan their journey by these times. Saving confirms them and shows them to everyone. Leave one empty if you are not sure.', waiting: 'Visitors cannot see any times for this mosque yet. Enter the real times and save them.',
+    save: 'Confirm and save times', busy: 'Saving...', saved: 'Saved. The new times are on your page now.', hour: 'hour', minute: 'minute',
     reports: 'Visitors say a time is wrong', now: 'Your page says', says: 'Visitor says', close: 'Checked', empty: 'no time',
   },
   bn: {
-    title: 'জামাতের সময়', hint: 'এই সময় দেখে মানুষ মসজিদে আসেন। নিশ্চিত না হলে ঘরটি খালি রাখুন।',
-    save: 'জামাতের সময় সংরক্ষণ করুন', busy: 'সংরক্ষণ হচ্ছে...', saved: 'সংরক্ষণ হয়েছে। নতুন সময় এখন আপনার পাতায় দেখা যাচ্ছে।', hour: 'ঘণ্টা', minute: 'মিনিট',
+    title: 'জামাতের সময়', hint: 'এই সময় দেখে মানুষ মসজিদে আসেন। সংরক্ষণ করলে সময়গুলো নিশ্চিত হয় এবং সবাই দেখতে পান। নিশ্চিত না হলে ঘরটি খালি রাখুন।', waiting: 'দর্শনার্থীরা এখনো এই মসজিদের কোনো সময় দেখতে পাচ্ছেন না। সঠিক সময় দিয়ে সংরক্ষণ করুন।',
+    save: 'সময় নিশ্চিত করে সংরক্ষণ করুন', busy: 'সংরক্ষণ হচ্ছে...', saved: 'সংরক্ষণ হয়েছে। নতুন সময় এখন আপনার পাতায় দেখা যাচ্ছে।', hour: 'ঘণ্টা', minute: 'মিনিট',
     reports: 'দর্শনার্থীরা জানিয়েছেন সময় ভুল আছে', now: 'আপনার পাতায় আছে', says: 'দর্শনার্থী বলেছেন', close: 'দেখা হয়েছে', empty: 'সময় নেই',
   },
 };
@@ -28,7 +28,7 @@ type Report = { id: string; prayer: PrayerKey; suggested_time: string | null; no
 export default function TimesTab({ mosque, lang, save, busy, note, extended }: TabProps) {
   const t = COPY[lang];
   const [times, setTimes] = useState<Record<PrayerKey, string>>(
-    () => Object.fromEntries(PRAYERS.map((p) => [p.key, timeToMinutes(mosque[p.key]) === null ? '' : mosque[p.key].slice(0, 5)])) as Record<PrayerKey, string>
+    () => Object.fromEntries(PRAYERS.map((p) => [p.key, !mosque.times_confirmed_at || timeToMinutes(mosque[p.key]) === null ? '' : mosque[p.key].slice(0, 5)])) as Record<PrayerKey, string>
   );
   const [reports, setReports] = useState<Report[]>([]);
 
@@ -76,9 +76,14 @@ export default function TimesTab({ mosque, lang, save, busy, note, extended }: T
           className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault();
-            save(Object.fromEntries(PRAYERS.map((p) => [p.key, `${times[p.key] || '00:00'}:00`])), t.saved);
+            const given = PRAYERS.some((p) => times[p.key]);
+            save({
+              ...Object.fromEntries(PRAYERS.map((p) => [p.key, `${times[p.key] || '00:00'}:00`])),
+              times_confirmed_at: given ? new Date().toISOString() : null,
+            }, t.saved);
           }}
         >
+          {!mosque.times_confirmed_at && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-950">{t.waiting}</p>}
           {PRAYERS.map((p) => {
             const [h, m] = times[p.key] ? times[p.key].split(':') : ['', ''];
             const hours = h && !HOURS[p.key].includes(Number(h)) ? [Number(h), ...HOURS[p.key]] : HOURS[p.key];

@@ -52,7 +52,7 @@ export default function Dashboard({ mosque, lang, onChange }: { mosque: MosqueRo
   }
 
   const steps = [
-    { tab: 'times', done: timesKnown(mosque) === 6, label: bn ? 'সব জামাতের সময় দিন' : 'Add all jamaat times' },
+    { tab: 'times', done: timesKnown(mosque) === 6 && Boolean(mosque.times_confirmed_at), label: bn ? 'সব জামাতের সময় নিশ্চিত করুন' : 'Confirm all jamaat times' },
     { tab: 'page', done: hasLocation(mosque), label: bn ? 'মানচিত্রে অবস্থান দিন' : 'Set the map location' },
     { tab: 'page', done: Boolean(mosque.cover_image_url), label: bn ? 'মসজিদের ছবি দিন' : 'Add a photo of the mosque' },
     { tab: 'donate', done: WALLETS.some((w) => mosque[`${w.key}_number`]) || Boolean(mosque.bank_account_number), label: bn ? 'দানের তথ্য দিন' : 'Add donation details' },

@@ -17,6 +17,7 @@ import {
   hasLocation,
   hasTimes,
   num,
+  onlyConfirmedTimes,
   taka,
   timesKnown,
 } from '@/lib/mosqueInfo';
@@ -58,10 +59,10 @@ const COPY = {
     none: 'No mosques matched your search.',
     loadError: 'Could not load the mosques. Check your internet and try again.',
     retry: 'Try again',
-    noTimes: 'Jamaat times have not been added yet.',
+    noTimes: 'Not updated yet',
+    honest: 'We are visiting mosques one by one, starting with Dhanmondi. A jamaat time appears here only after the mosque confirms it.',
     directions: 'Directions',
-    verified: 'Verified by committee',
-    pending: 'Not verified yet',
+    verified: 'Times confirmed',
     claim: 'Is this your mosque?',
     noGps: 'Your browser does not support location.',
     gpsDenied: 'Could not get your location. Please allow location access in your browser.',
@@ -86,10 +87,10 @@ const COPY = {
     none: 'কোনো মসজিদ পাওয়া যায়নি।',
     loadError: 'মসজিদের তালিকা আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
     retry: 'আবার চেষ্টা করুন',
-    noTimes: 'জামাতের সময় এখনো যোগ করা হয়নি।',
+    noTimes: 'এখনো হালনাগাদ হয়নি',
+    honest: 'ধানমন্ডি থেকে শুরু করে আমরা একে একে মসজিদে যাচ্ছি। মসজিদ নিশ্চিত করার পরেই এখানে জামাতের সময় দেখানো হয়।',
     directions: 'পথ দেখুন',
-    verified: 'কমিটি কর্তৃক যাচাইকৃত',
-    pending: 'এখনো যাচাই হয়নি',
+    verified: 'সময় নিশ্চিত',
     claim: 'এটি কি আপনার মসজিদ?',
     noGps: 'আপনার ব্রাউজারে অবস্থান দেখার সুবিধা নেই।',
     gpsDenied: 'আপনার অবস্থান জানা যায়নি। ব্রাউজারে লোকেশনের অনুমতি দিন।',
@@ -133,7 +134,7 @@ export default function Home() {
       .then(({ data, error }) => {
         if (!active) return;
         if (error || !data) return setStatus('error');
-        setMosques(data as Mosque[]);
+        setMosques((data as Mosque[]).map(onlyConfirmedTimes));
         setStatus('ready');
       });
     supabase
@@ -243,6 +244,9 @@ export default function Home() {
         <SunnahBanner />
         <AreaFilterBar areas={areas} selectedArea={area} onSelectArea={setArea} />
 
+        {status === 'ready' && (
+          <p className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">{t.honest}</p>
+        )}
         {status === 'loading' && <p className="py-12 text-center text-[#6b7280]">{t.loading}</p>}
         {status === 'error' && (
           <div className="rounded-2xl border border-[#e8e2d9] bg-white py-10 text-center">
@@ -365,20 +369,18 @@ function MosqueCard({ mosque, lang, need }: { mosque: Mosque & { distance?: numb
             </span>
           ))}
         </div>
-        {mosque.admin_user_id ? (
+        {known && (
           <span className="inline-flex items-center gap-1 rounded-full bg-[#e9f2ee] px-2.5 py-1 font-medium">
             <CheckCircle2 className="h-3.5 w-3.5" /> {t.verified}
           </span>
-        ) : (
-          <span className="flex flex-wrap items-center gap-2">
-            <span className="text-[#6b7280]">{t.pending}</span>
-            <Link
-              href={`/admin?mosqueId=${encodeURIComponent(mosque.id)}`}
-              className="font-semibold text-emerald-800 underline underline-offset-2"
-            >
-              {t.claim}
-            </Link>
-          </span>
+        )}
+        {!mosque.admin_user_id && (
+          <Link
+            href={`/admin?mosqueId=${encodeURIComponent(mosque.id)}`}
+            className="font-semibold text-emerald-800 underline underline-offset-2"
+          >
+            {t.claim}
+          </Link>
         )}
       </div>
     </article>
