@@ -9,6 +9,7 @@ import { useLang } from '@/lib/useLang';
 import { localizeMosqueName } from '@/lib/bnMosque';
 import LanguageToggle from '@/components/LanguageToggle';
 import ClaimReview from '@/components/ClaimReview';
+import OwnerDonations from '@/components/OwnerDonations';
 import AuthPanel from '@/components/committee/AuthPanel';
 import ClaimForm from '@/components/committee/ClaimForm';
 import Dashboard, { type MosqueRow } from '@/components/committee/Dashboard';
@@ -84,6 +85,7 @@ export default function CommitteePage() {
         {failed && <p role="alert">{bn ? 'তথ্য আনা যায়নি। ইন্টারনেট দেখে পাতাটি আবার খুলুন।' : 'Could not load your mosque. Check your internet and refresh the page.'}</p>}
         {(user === undefined || (user && !mosques && !failed)) && <p className="py-12 text-center text-[#6b7280]">{bn ? 'তথ্য আসছে...' : 'Loading...'}</p>}
         {user && owner && <ClaimReview lang={lang} onReviewed={() => load(user.id)} />}
+        {user && owner && mosques && <OwnerDonations lang={lang} mosques={mosques as { id: string; name: string }[]} />}
         {user && mosques && mosques.length > 1 && (
           <Field label={bn ? 'কোন মসজিদ হালনাগাদ করবেন?' : 'Which mosque do you want to update?'}>
             <select value={chosen} onChange={(e) => setChosen(e.target.value)} className={inputClass}>

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { MapPin, Search, Navigation, Wind, Users, CheckCircle2, ArrowUpDown, Droplets } from 'lucide-react';
+import { HandHeart, MapPin, Search, Navigation, Wind, Users, CheckCircle2, ArrowUpDown, Droplets } from 'lucide-react';
 import SunnahBanner from '@/components/SunnahBanner';
 import LanguageToggle from '@/components/LanguageToggle';
 import AreaFilterBar from '@/components/AreaFilterBar';
@@ -17,6 +17,7 @@ import {
   hasLocation,
   hasTimes,
   num,
+  taka,
   timesKnown,
 } from '@/lib/mosqueInfo';
 
@@ -34,10 +35,19 @@ type Mosque = {
   has_lift?: boolean;
   has_washroom?: boolean;
   admin_user_id?: string | null;
+  bkash_number?: string | null;
+  nagad_number?: string | null;
+  rocket_number?: string | null;
+  upay_number?: string | null;
+  bank_account_number?: string | null;
 } & Partial<Record<PrayerKey, string | null>>;
+
+type Need = { mosque_id: string; title: string; target_amount: number | null; raised_amount: number | null };
 
 const COPY = {
   en: {
+    needs: 'Needs help',
+    raisedOf: (a: string, b: string) => `${a} of ${b} raised`,
     tagline: 'Jamaat times at mosques across Dhaka',
     committee: 'For mosques',
     search: 'Search mosque, road or area',
@@ -64,6 +74,8 @@ const COPY = {
     motto: 'Find your jamaat, wherever you are in Dhaka',
   },
   bn: {
+    needs: 'সাহায্য প্রয়োজন',
+    raisedOf: (a: string, b: string) => `${b}-এর মধ্যে ${a} সংগৃহীত`,
     tagline: 'ঢাকার মসজিদগুলোর জামাতের সময়',
     committee: 'মসজিদ কমিটি',
     search: 'মসজিদ, রোড বা এলাকা খুঁজুন',
@@ -103,6 +115,7 @@ export default function Home() {
   const lang = useLang();
   const t = COPY[lang];
   const [mosques, setMosques] = useState<Mosque[]>([]);
+  const [needs, setNeeds] = useState<Record<string, Need>>({});
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState('');
@@ -122,6 +135,17 @@ export default function Home() {
         if (error || !data) return setStatus('error');
         setMosques(data as Mosque[]);
         setStatus('ready');
+      });
+    supabase
+      .from('mosque_works')
+      .select('mosque_id, title, target_amount, raised_amount')
+      .neq('status', 'completed')
+      .gt('target_amount', 0)
+      .order('created_at')
+      .then(({ data }) => {
+        if (!active) return;
+        // The newest project that still needs money is the one shown on the card.
+        setNeeds(Object.fromEntries(((data ?? []) as Need[]).filter((w) => (w.raised_amount ?? 0) < w.target_amount!).map((w) => [w.mosque_id, w])));
       });
     return () => {
       active = false;
@@ -241,7 +265,7 @@ export default function Home() {
 
         <div className="space-y-4">
           {visible.map((m) => (
-            <MosqueCard key={m.id} mosque={m} lang={lang} />
+            <MosqueCard key={m.id} mosque={m} lang={lang} need={needs[m.id]} />
           ))}
         </div>
 
@@ -260,9 +284,10 @@ export default function Home() {
   );
 }
 
-function MosqueCard({ mosque, lang }: { mosque: Mosque & { distance?: number }; lang: 'en' | 'bn' }) {
+function MosqueCard({ mosque, lang, need }: { mosque: Mosque & { distance?: number }; lang: 'en' | 'bn'; need?: Need }) {
   const t = COPY[lang];
   const known = hasTimes(mosque);
+  const canGive = mosque.bkash_number || mosque.nagad_number || mosque.rocket_number || mosque.upay_number || mosque.bank_account_number;
   const facilities = [
     { on: mosque.has_ac, label: t.ac, Icon: Wind },
     { on: mosque.has_women_space || mosque.women_prayer_space, label: t.women, Icon: Users },
@@ -320,6 +345,16 @@ function MosqueCard({ mosque, lang }: { mosque: Mosque & { distance?: number }; 
         </div>
       ) : (
         <p className="mt-4 rounded-xl bg-[#faf8f5] px-4 py-3 text-sm text-[#6b7280]">{t.noTimes}</p>
+      )}
+
+      {need && canGive && (
+        <Link href={`/mosque/${mosque.id}#donate`} className="mt-3 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          <HandHeart className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+          <span>
+            <strong>{t.needs}: {need.title}</strong>
+            <span className="block">{t.raisedOf(taka(need.raised_amount ?? 0, lang), taka(need.target_amount!, lang))}</span>
+          </span>
+        </Link>
       )}
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#ece6dc] pt-3 text-xs">

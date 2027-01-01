@@ -12,6 +12,7 @@ import TimesTab from './TimesTab';
 import PageTab from './PageTab';
 import StaffTab from './StaffTab';
 import DonateTab from './DonateTab';
+import RecordsTab from './RecordsTab';
 import { plainButton, type Note } from './ui';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- one row of the mosques table, which has no generated types yet
@@ -31,6 +32,7 @@ const TABS = [
   { key: 'page', en: 'Page', bn: 'পাতা', View: PageTab },
   { key: 'staff', en: 'Staff', bn: 'কর্মী', View: StaffTab },
   { key: 'donate', en: 'Donations', bn: 'দান', View: DonateTab },
+  { key: 'records', en: 'Records', bn: 'রেকর্ড', View: RecordsTab },
 ];
 
 export default function Dashboard({ mosque, lang, onChange }: { mosque: MosqueRow; lang: Lang; onChange: (row: MosqueRow) => void }) {
@@ -88,7 +90,7 @@ export default function Dashboard({ mosque, lang, onChange }: { mosque: MosqueRo
         </section>
       )}
 
-      <nav className="sticky top-0 z-10 grid grid-cols-4 gap-1 rounded-xl bg-[#efe7da] p-1">
+      <nav className="sticky top-0 z-10 grid grid-cols-5 gap-1 rounded-xl bg-[#efe7da] p-1">
         {TABS.map((x) => (
           <button
             key={x.key}
@@ -98,7 +100,7 @@ export default function Dashboard({ mosque, lang, onChange }: { mosque: MosqueRo
               setTab(x.key);
               setNote(null);
             }}
-            className={`cursor-pointer rounded-lg px-1 py-3 text-sm font-semibold ${tab === x.key ? 'bg-white text-[#1b4332] shadow-sm' : 'text-[#6b5d4c]'}`}
+            className={`cursor-pointer rounded-lg px-0.5 py-3 text-xs font-semibold sm:text-sm ${tab === x.key ? 'bg-white text-[#1b4332] shadow-sm' : 'text-[#6b5d4c]'}`}
           >
             {x[lang]}
           </button>

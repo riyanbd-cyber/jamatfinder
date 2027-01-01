@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import LanguageToggle from '@/components/LanguageToggle';
+import RecordDonation from '@/components/RecordDonation';
 import ReportTime from '@/components/ReportTime';
 import MosqueLedBoard from '@/components/MosqueLedBoard';
 import { localizeMosqueName } from '@/lib/bnMosque';
@@ -30,7 +31,7 @@ const COPY = {
     step1: 'Copy the number.', step2: 'Open your bKash, Nagad, Rocket or Upay app and send your donation.',
     step3: 'Check the name in the app before you confirm.', bank: 'Bank transfer', accName: 'Account name',
     accNo: 'Account number', branch: 'Branch', routing: 'Routing number', projects: 'What your donation supports',
-    raised: 'raised', goal: 'Goal', done: 'Completed', active: 'In progress', staff: 'Imam and staff',
+    raised: 'raised', left: 'still needed', anyAmount: 'Even ৳10 counts. Your donation goes straight to the mosque\'s work.', goal: 'Goal', done: 'Completed', active: 'In progress', staff: 'Imam and staff',
     holder: 'Name', giveChanged: 'Donation details last changed on', used: 'How the money was used', spent: 'spent', photos: 'Photos', about: 'About this mosque', repair: 'Repair', build: 'Construction',
   },
   bn: {
@@ -47,7 +48,7 @@ const COPY = {
     step1: 'নম্বরটি কপি করুন।', step2: 'আপনার বিকাশ, নগদ, রকেট বা উপায় অ্যাপ খুলে দান পাঠান।',
     step3: 'নিশ্চিত করার আগে অ্যাপে নামটি মিলিয়ে নিন।', bank: 'ব্যাংক ট্রান্সফার', accName: 'হিসাবের নাম',
     accNo: 'হিসাব নম্বর', branch: 'শাখা', routing: 'রাউটিং নম্বর', projects: 'আপনার দান যে কাজে লাগবে',
-    raised: 'সংগৃহীত', goal: 'লক্ষ্য', done: 'সম্পন্ন', active: 'চলমান', staff: 'ইমাম ও কর্মীবৃন্দ',
+    raised: 'সংগৃহীত', left: 'আরও প্রয়োজন', anyAmount: '১০ টাকাও মূল্যবান। আপনার দান সরাসরি মসজিদের কাজে যায়।', goal: 'লক্ষ্য', done: 'সম্পন্ন', active: 'চলমান', staff: 'ইমাম ও কর্মীবৃন্দ',
     holder: 'নাম', giveChanged: 'দানের তথ্য সর্বশেষ পরিবর্তন:', used: 'টাকা যেভাবে খরচ হয়েছে', spent: 'খরচ', photos: 'ছবি', about: 'মসজিদ পরিচিতি', repair: 'মেরামত', build: 'নির্মাণ',
   },
 };
@@ -136,6 +137,11 @@ function MosqueProfile() {
       active = false;
     };
   }, [id]);
+
+  useEffect(() => {
+    // The page is filled in after it opens, so the browser cannot jump to the donation part by itself.
+    if (state === 'ready' && window.location.hash === '#donate') document.getElementById('donate')?.scrollIntoView();
+  }, [state]);
 
   if (state === 'loading') return <Center>{t.loading}</Center>;
   if (state !== 'ready')
@@ -303,11 +309,67 @@ function MosqueProfile() {
         </Card>
 
         <Card title={t.giveTitle} id="donate">
+          {works.length > 0 && (
+            <div className="mb-6 border-b border-[#ece6dc] pb-6">
+              <h3 className="font-bold text-[#1b4332]">{t.projects}</h3>
+              <div className="mt-3 space-y-4">
+                {works.map((w) => {
+                  const goal = Number(w.target_amount || w.budget_bdt || 0);
+                  const raised = Number(w.raised_amount || 0);
+                  const pct = goal > 0 ? Math.min(100, Math.round((raised / goal) * 100)) : 0;
+                  const type = w.work_type === 'repair' ? t.repair : w.work_type ? t.build : '';
+                  return (
+                    <article key={w.id} className="rounded-xl bg-[#faf8f5] p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <h4 className="font-semibold">{w.title}</h4>
+                        <span className="shrink-0 text-xs font-semibold text-emerald-800">
+                          {w.status === 'completed' ? t.done : t.active}
+                        </span>
+                      </div>
+                      {type && <p className="mt-0.5 text-xs text-[#6b7280]">{type}</p>}
+                      {w.description && <p className="mt-2 whitespace-pre-line text-sm text-[#4b5563]">{w.description}</p>}
+                      {goal > 0 && (
+                        <>
+                          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-[#e8e2d9]">
+                            <div className="h-full rounded-full bg-emerald-700" style={{ width: `${pct}%` }} />
+                          </div>
+                          <p className="mt-2 flex justify-between text-sm">
+                            <span className="font-semibold">{taka(raised, lang)} {t.raised} ({num(pct, lang)}%)</span>
+                            <span className="text-[#6b7280]">{t.goal} {taka(goal, lang)}</span>
+                          </p>
+                          {w.status !== 'completed' && raised < goal && (
+                            <p className="mt-1 text-sm font-semibold text-amber-800">{taka(goal - raised, lang)} {t.left}</p>
+                          )}
+                        </>
+                      )}
+                      {updates.some((u) => u.work_id === w.id) && (
+                        <div className="mt-3 border-t border-[#e8e2d9] pt-3 text-sm">
+                          <p className="font-semibold">{t.used}</p>
+                          <ul className="mt-1 space-y-2">
+                            {updates.filter((u) => u.work_id === w.id).map((u) => (
+                              <li key={u.id}>
+                                <p className="whitespace-pre-line">{u.body}</p>
+                                <p className="text-xs text-[#6b7280]">
+                                  {formatDay(u.created_at, lang)}{u.spent_amount !== null && ` · ${taka(u.spent_amount, lang)} ${t.spent}`}
+                                </p>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {w.bank_details && <p className="mt-2 whitespace-pre-line text-sm">{w.bank_details}</p>}
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           {!canGive ? (
             <p className="text-sm text-[#6b7280]">{t.noGive}</p>
           ) : (
             <>
-              <p className="text-sm text-[#4b5563]">{t.giveIntro}</p>
+              <p className="text-lg font-bold text-[#1b4332]">{t.anyAmount}</p>
+              <p className="mt-1 text-sm text-[#4b5563]">{t.giveIntro}</p>
               {!mosque.admin_user_id && (
                 <p role="alert" className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-950">
                   {t.unverifiedGive}
@@ -375,61 +437,17 @@ function MosqueProfile() {
             </>
           )}
 
-          {canGive && mosque.donation_updated_at && (
-            <p className="mt-3 text-xs text-[#6b7280]">{t.giveChanged} {formatDay(mosque.donation_updated_at, lang)}</p>
+          {canGive && (
+            <RecordDonation
+              mosqueId={mosque.id}
+              lang={lang}
+              methods={[...wallets.map((w) => w.key as string), ...(hasBank ? ['bank'] : [])]}
+              projects={works.filter((w) => w.status !== 'completed')}
+            />
           )}
 
-          {works.length > 0 && (
-            <div className="mt-6 border-t border-[#ece6dc] pt-5">
-              <h3 className="font-bold text-[#1b4332]">{t.projects}</h3>
-              <div className="mt-3 space-y-4">
-                {works.map((w) => {
-                  const goal = Number(w.target_amount || w.budget_bdt || 0);
-                  const raised = Number(w.raised_amount || 0);
-                  const pct = goal > 0 ? Math.min(100, Math.round((raised / goal) * 100)) : 0;
-                  const type = w.work_type === 'repair' ? t.repair : w.work_type ? t.build : '';
-                  return (
-                    <article key={w.id} className="rounded-xl bg-[#faf8f5] p-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <h4 className="font-semibold">{w.title}</h4>
-                        <span className="shrink-0 text-xs font-semibold text-emerald-800">
-                          {w.status === 'completed' ? t.done : t.active}
-                        </span>
-                      </div>
-                      {type && <p className="mt-0.5 text-xs text-[#6b7280]">{type}</p>}
-                      {w.description && <p className="mt-2 whitespace-pre-line text-sm text-[#4b5563]">{w.description}</p>}
-                      {goal > 0 && (
-                        <>
-                          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-[#e8e2d9]">
-                            <div className="h-full rounded-full bg-emerald-700" style={{ width: `${pct}%` }} />
-                          </div>
-                          <p className="mt-2 flex justify-between text-sm">
-                            <span className="font-semibold">{taka(raised, lang)} {t.raised} ({num(pct, lang)}%)</span>
-                            <span className="text-[#6b7280]">{t.goal} {taka(goal, lang)}</span>
-                          </p>
-                        </>
-                      )}
-                      {updates.some((u) => u.work_id === w.id) && (
-                        <div className="mt-3 border-t border-[#e8e2d9] pt-3 text-sm">
-                          <p className="font-semibold">{t.used}</p>
-                          <ul className="mt-1 space-y-2">
-                            {updates.filter((u) => u.work_id === w.id).map((u) => (
-                              <li key={u.id}>
-                                <p className="whitespace-pre-line">{u.body}</p>
-                                <p className="text-xs text-[#6b7280]">
-                                  {formatDay(u.created_at, lang)}{u.spent_amount !== null && ` · ${taka(u.spent_amount, lang)} ${t.spent}`}
-                                </p>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                      {w.bank_details && <p className="mt-2 whitespace-pre-line text-sm">{w.bank_details}</p>}
-                    </article>
-                  );
-                })}
-              </div>
-            </div>
+          {canGive && mosque.donation_updated_at && (
+            <p className="mt-3 text-xs text-[#6b7280]">{t.giveChanged} {formatDay(mosque.donation_updated_at, lang)}</p>
           )}
         </Card>
 
