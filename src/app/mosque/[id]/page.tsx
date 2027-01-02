@@ -4,18 +4,18 @@ import { Suspense, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import {
-  ArrowUpDown, Accessibility, BadgeCheck, Building2, Car, Check, Copy, Droplets,
+  ArrowUpDown, Accessibility, BadgeCheck, Car, Check, Droplets,
   HandHeart, Megaphone, MapPin, Navigation, Share2, Users, Wind,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import PageTop from '@/components/PageTop';
 import MosqueScene from '@/components/MosqueScene';
 import NearbyWithTimes from '@/components/NearbyWithTimes';
-import RecordDonation from '@/components/RecordDonation';
+import Donate from '@/components/Donate';
 import ReportTime from '@/components/ReportTime';
 import MosqueLedBoard from '@/components/MosqueLedBoard';
 import { localizeMosqueName } from '@/lib/bnMosque';
-import { useLang, type Lang } from '@/lib/useLang';
+import { useLang } from '@/lib/useLang';
 import { clockText, leftText } from '@/lib/jamaatNow';
 import { SKIES, skyKeyAt } from '@/lib/sky';
 import { PRAYERS, WALLETS, directionsUrl, formatDay, formatJamaat, hasTimes, nextJamaat, num, onlyConfirmedTimes, roleName, taka } from '@/lib/mosqueInfo';
@@ -32,12 +32,10 @@ const COPY = {
     people: 'people', giveTitle: 'Support this mosque',
     giveIntro: 'Your donation goes straight to the mosque. Jamat Finder does not handle the money.',
     unverifiedGive: 'The committee has not verified this page yet. Please confirm the number with the mosque before sending money.',
-    noGive: 'This mosque has not added its donation details yet.', copy: 'Copy', copiedNo: 'Copied',
-    step1: 'Copy the number.', step2: 'Open your bKash, Nagad, Rocket or Upay app and send your donation.',
-    step3: 'Check the name in the app before you confirm.', bank: 'Bank transfer', accName: 'Account name',
-    accNo: 'Account number', branch: 'Branch', routing: 'Routing number', projects: 'What your donation supports',
-    raised: 'raised', left: 'still needed', anyAmount: 'Even ৳10 counts. Your donation goes straight to the mosque\'s work.', goal: 'Goal', done: 'Completed', active: 'In progress', staff: 'Imam and staff',
-    holder: 'Name', giveChanged: 'Donation details last changed on', used: 'How the money was used', spent: 'spent', photos: 'Photos', about: 'About this mosque', repair: 'Repair', build: 'Construction',
+    noGive: 'This mosque has not added its donation details yet.',
+    projects: 'What your donation supports',
+    raised: 'raised', left: 'still needed', anyAmount: 'Even ৳10 counts.', goal: 'Goal', done: 'Completed', active: 'In progress', staff: 'Imam and staff',
+    giveChanged: 'Donation details last changed on', used: 'How the money was used', spent: 'spent', photos: 'Photos', about: 'About this mosque', repair: 'Repair', build: 'Construction',
   },
   bn: {
     loading: 'মসজিদের তথ্য আসছে...', notFound: 'মসজিদ পাওয়া যায়নি।', back: 'সব মসজিদ',
@@ -50,16 +48,12 @@ const COPY = {
     people: 'জন', giveTitle: 'মসজিদে দান করুন',
     giveIntro: 'আপনার দান সরাসরি মসজিদে যায়। জামাত ফাইন্ডার কোনো টাকা গ্রহণ করে না।',
     unverifiedGive: 'কমিটি এখনো এই পাতা যাচাই করেনি। টাকা পাঠানোর আগে মসজিদের সঙ্গে নম্বরটি মিলিয়ে নিন।',
-    noGive: 'এই মসজিদ এখনো দানের তথ্য যোগ করেনি।', copy: 'কপি', copiedNo: 'কপি হয়েছে',
-    step1: 'নম্বরটি কপি করুন।', step2: 'আপনার বিকাশ, নগদ, রকেট বা উপায় অ্যাপ খুলে দান পাঠান।',
-    step3: 'নিশ্চিত করার আগে অ্যাপে নামটি মিলিয়ে নিন।', bank: 'ব্যাংক ট্রান্সফার', accName: 'হিসাবের নাম',
-    accNo: 'হিসাব নম্বর', branch: 'শাখা', routing: 'রাউটিং নম্বর', projects: 'আপনার দান যে কাজে লাগবে',
-    raised: 'সংগৃহীত', left: 'আরও প্রয়োজন', anyAmount: '১০ টাকাও মূল্যবান। আপনার দান সরাসরি মসজিদের কাজে যায়।', goal: 'লক্ষ্য', done: 'সম্পন্ন', active: 'চলমান', staff: 'ইমাম ও কর্মীবৃন্দ',
-    holder: 'নাম', giveChanged: 'দানের তথ্য সর্বশেষ পরিবর্তন:', used: 'টাকা যেভাবে খরচ হয়েছে', spent: 'খরচ', photos: 'ছবি', about: 'মসজিদ পরিচিতি', repair: 'মেরামত', build: 'নির্মাণ',
+    noGive: 'এই মসজিদ এখনো দানের তথ্য যোগ করেনি।',
+    projects: 'আপনার দান যে কাজে লাগবে',
+    raised: 'সংগৃহীত', left: 'আরও প্রয়োজন', anyAmount: '১০ টাকাও মূল্যবান।', goal: 'লক্ষ্য', done: 'সম্পন্ন', active: 'চলমান', staff: 'ইমাম ও কর্মীবৃন্দ',
+    giveChanged: 'দানের তথ্য সর্বশেষ পরিবর্তন:', used: 'টাকা যেভাবে খরচ হয়েছে', spent: 'খরচ', photos: 'ছবি', about: 'মসজিদ পরিচিতি', repair: 'মেরামত', build: 'নির্মাণ',
   },
 };
-
-const ACCOUNT_BN: Record<string, string> = { Personal: 'পার্সোনাল', Merchant: 'মার্চেন্ট', Agent: 'এজেন্ট' };
 
 function Card({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return (
@@ -67,29 +61,6 @@ function Card({ title, id, children }: { title: string; id?: string; children: R
       <h2 className="mb-4 text-xl font-bold">{title}</h2>
       {children}
     </section>
-  );
-}
-
-function CopyButton({ value, lang }: { value: string; lang: Lang }) {
-  const [copied, setCopied] = useState(false);
-  const t = COPY[lang];
-  return (
-    <button
-      type="button"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(value);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 2000);
-        } catch {
-          // The number stays on screen, so it can still be copied by hand.
-        }
-      }}
-      className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-[#173f4a] shadow-sm ring-1 ring-black/10"
-    >
-      {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-      {copied ? t.copiedNo : t.copy}
-    </button>
   );
 }
 
@@ -163,9 +134,7 @@ function MosqueProfile() {
   const known = hasTimes(mosque);
   const next = now ? nextJamaat(mosque, now) : null;
   const cover = mosque.cover_image_url || mosque.watermark_url;
-  const wallets = WALLETS.filter((w) => mosque[`${w.key}_number`]);
-  const hasBank = Boolean(mosque.bank_account_number);
-  const canGive = wallets.length > 0 || hasBank;
+  const canGive = WALLETS.some((w) => mosque[`${w.key}_number`]) || Boolean(mosque.bank_account_number);
   const photos: string[] = [...(mosque.gallery_urls ?? []), ...(mosque.design_urls ?? [])];
   const facilities = [
     { on: mosque.has_ac, en: 'AC', bn: 'এসি', Icon: Wind },
@@ -381,72 +350,8 @@ function MosqueProfile() {
               {mosque.donation_note && (
                 <p className="mt-3 whitespace-pre-line rounded-xl bg-[#e4eff0] p-3 text-sm text-[#173f4a]">{mosque.donation_note}</p>
               )}
-              {wallets.length > 0 && (
-                <>
-                  <ol style={{ listStyleType: lang === 'bn' ? 'bengali' : 'decimal' }} className="mt-4 list-inside space-y-1 text-sm text-[#5a4338]">
-                    <li>{t.step1}</li>
-                    <li>{t.step2}</li>
-                    <li>{t.step3}</li>
-                  </ol>
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    {wallets.map((w) => {
-                      const type = mosque[`${w.key}_type`] as string | undefined;
-                      return (
-                        <div key={w.key} className={`flex items-center justify-between gap-3 rounded-xl border p-3.5 ${w.tone}`}>
-                          <div className="min-w-0">
-                            <p className="text-sm font-bold">
-                              {w[lang]}
-                              {type && <span className="font-medium"> · {lang === 'bn' ? ACCOUNT_BN[type] ?? type : type}</span>}
-                            </p>
-                            <p className="mt-0.5 text-lg font-bold tabular-nums text-[#33211a]">{num(mosque[`${w.key}_number`], lang)}</p>
-                            {mosque[`${w.key}_name`] && <p className="text-sm text-[#4a342a]">{t.holder}: <strong>{mosque[`${w.key}_name`]}</strong></p>}
-                          </div>
-                          <CopyButton value={mosque[`${w.key}_number`]} lang={lang} />
-                        </div>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-              {hasBank && (
-                <div className="mt-3 rounded-xl border border-[#e8d9c2] bg-[#fbf5ea] p-4">
-                  <p className="flex items-center gap-2 text-sm font-bold text-[#173f4a]">
-                    <Building2 className="h-4 w-4" /> {t.bank}
-                    {mosque.bank_name && ` · ${mosque.bank_name}`}
-                  </p>
-                  <div className="mt-2 flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-xs text-[#6b5145]">{t.accNo}</p>
-                      <p className="break-all text-lg font-bold tabular-nums">{num(mosque.bank_account_number, lang)}</p>
-                    </div>
-                    <CopyButton value={mosque.bank_account_number} lang={lang} />
-                  </div>
-                  <dl className="mt-3 space-y-1 text-sm">
-                    {[
-                      [t.accName, mosque.bank_account_name],
-                      [t.branch, mosque.bank_branch],
-                      [t.routing, mosque.bank_routing_number && num(mosque.bank_routing_number, lang)],
-                    ].map(([label, value]) =>
-                      value ? (
-                        <div key={label} className="flex gap-2">
-                          <dt className="text-[#6b5145]">{label}:</dt>
-                          <dd className="font-medium">{value}</dd>
-                        </div>
-                      ) : null
-                    )}
-                  </dl>
-                </div>
-              )}
+              <Donate mosque={mosque} lang={lang} projects={works.filter((w) => w.status !== 'completed')} />
             </>
-          )}
-
-          {canGive && (
-            <RecordDonation
-              mosqueId={mosque.id}
-              lang={lang}
-              methods={[...wallets.map((w) => w.key as string), ...(hasBank ? ['bank'] : [])]}
-              projects={works.filter((w) => w.status !== 'completed')}
-            />
           )}
 
           {canGive && mosque.donation_updated_at && (

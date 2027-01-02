@@ -11,12 +11,12 @@ import { NoteBox, Section, mainButton, plainButton, type Note } from './ui';
 
 const COPY = {
   en: {
-    waiting: 'Donations to check', hint: 'Look for each transaction ID in your own account. Confirm only the payments you can see there.', none: 'Nothing to check right now.',
+    waiting: 'Donations to check', hint: 'Look for each transaction ID in your own account. The reference should say JF. Confirm only the payments you can see there.', none: 'Nothing to check right now.',
     yes: 'Money received', no: 'Not found', done: 'Confirmed donations', doneHint: 'The latest 20. Each one is added to its project total by itself.', noneDone: 'No confirmed donations yet.',
     missing: 'Not found', undo: 'Undo', anon: 'Anonymous donor', general: 'General donation', report: 'Monthly report', saved: 'Saved.', trx: 'Transaction ID',
   },
   bn: {
-    waiting: 'যে দানগুলো মিলিয়ে দেখতে হবে', hint: 'প্রতিটি ট্রানজেকশন আইডি নিজেদের হিসাবে খুঁজুন। সেখানে টাকা দেখলে তবেই নিশ্চিত করুন।', none: 'এখন মিলিয়ে দেখার কিছু নেই।',
+    waiting: 'যে দানগুলো মিলিয়ে দেখতে হবে', hint: 'প্রতিটি ট্রানজেকশন আইডি নিজেদের হিসাবে খুঁজুন। রেফারেন্সে JF লেখা থাকার কথা। সেখানে টাকা দেখলে তবেই নিশ্চিত করুন।', none: 'এখন মিলিয়ে দেখার কিছু নেই।',
     yes: 'টাকা পেয়েছি', no: 'পাওয়া যায়নি', done: 'নিশ্চিত হওয়া দান', doneHint: 'সর্বশেষ ২০টি। প্রতিটি দান নিজে থেকেই কাজের মোট টাকায় যোগ হয়।', noneDone: 'এখনো কোনো দান নিশ্চিত হয়নি।',
     missing: 'পাওয়া যায়নি', undo: 'ফিরিয়ে নিন', anon: 'নাম প্রকাশে অনিচ্ছুক', general: 'সাধারণ দান', report: 'মাসিক প্রতিবেদন', saved: 'সংরক্ষণ হয়েছে।', trx: 'ট্রানজেকশন আইডি',
   },
