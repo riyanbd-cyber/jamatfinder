@@ -114,7 +114,7 @@ export default function PageTab({ mosque, lang, save, busy }: TabProps) {
           <Field label={t.heading}><input maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} /></Field>
           <Field label={t.details}><textarea rows={3} maxLength={1000} value={body} onChange={(e) => setBody(e.target.value)} className={inputClass} /></Field>
           <label className="flex cursor-pointer items-center gap-3">
-            <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="h-5 w-5 accent-[#1b4332]" /> {t.show}
+            <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="h-5 w-5 accent-[#173f4a]" /> {t.show}
           </label>
           <NoteBox note={notes.notice ?? null} />
           <button type="submit" disabled={busy} className={mainButton}>{t.saveNotice}</button>
@@ -148,7 +148,7 @@ export default function PageTab({ mosque, lang, save, busy }: TabProps) {
       <Section title={t.place} hint={t.placeHint}>
         <p className="text-sm font-medium">{hasLocation(mosque) ? t.set : t.unset}</p>
         {spot ? (
-          <div className="space-y-3 rounded-xl bg-[#e9f2ee] p-4">
+          <div className="space-y-3 rounded-xl bg-[#e4eff0] p-4">
             <p>{t.exact} {num(spot.accuracy, lang)} {t.metres}</p>
             <button
               type="button"
@@ -185,11 +185,11 @@ export default function PageTab({ mosque, lang, save, busy }: TabProps) {
           <Field label={t.words}><textarea rows={4} maxLength={2000} value={words} onChange={(e) => setWords(e.target.value)} className={inputClass} /></Field>
           <Field label={t.capacity}><input type="number" min={1} max={500000} value={capacity} onChange={(e) => setCapacity(e.target.value)} className={inputClass} /></Field>
           <fieldset>
-            <legend className="mb-2 text-sm font-semibold text-[#374151]">{t.facilities}</legend>
+            <legend className="mb-2 text-sm font-semibold text-[#4a342a]">{t.facilities}</legend>
             <div className="grid gap-1 sm:grid-cols-2">
               {FACILITIES.map(([key, en, bn]) => (
                 <label key={key} className="flex cursor-pointer items-center gap-3 py-1.5">
-                  <input type="checkbox" checked={Boolean(on[key])} onChange={(e) => setOn({ ...on, [key]: e.target.checked })} className="h-5 w-5 accent-[#1b4332]" />
+                  <input type="checkbox" checked={Boolean(on[key])} onChange={(e) => setOn({ ...on, [key]: e.target.checked })} className="h-5 w-5 accent-[#173f4a]" />
                   {lang === 'bn' ? bn : en}
                 </label>
               ))}

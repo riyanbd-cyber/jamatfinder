@@ -36,10 +36,10 @@ export default function SunnahBanner() {
   }, []);
   const item = REMINDERS[idx];
   return (
-    <div className="w-full rounded-2xl border border-[#e6ddd2] bg-[#f5efe6]/80 px-5 py-4 text-center shadow-sm">
-      <p dir="rtl" className="font-arabic text-lg sm:text-xl text-[#1b4332] leading-relaxed">{item.arabic}</p>
-      <p className="mt-1.5 text-sm sm:text-base font-medium text-[#1f2937]">{isBn ? item.bn : item.en}</p>
-      <p className="mt-0.5 text-xs font-medium text-[#b08968]">— {isBn ? item.source : item.sourceEn}</p>
+    <div className="w-full rounded-2xl border border-[#e8d9c2] bg-[#f0e4d0]/80 px-5 py-4 text-center shadow-sm">
+      <p dir="rtl" className="font-arabic text-lg sm:text-xl text-[#173f4a] leading-relaxed">{item.arabic}</p>
+      <p className="mt-1.5 text-sm sm:text-base font-medium text-[#33211a]">{isBn ? item.bn : item.en}</p>
+      <p className="mt-0.5 text-xs font-medium text-[#9c4a2f]">— {isBn ? item.source : item.sourceEn}</p>
     </div>
   );
 }

@@ -76,9 +76,9 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-[#f5efe6] px-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-md border border-[#e6ddd2]">
-        <h1 className="text-xl font-bold text-[#1b4332]">{t.title}</h1>
+    <main className="min-h-screen flex items-center justify-center bg-[#f0e4d0] px-4">
+      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-md border border-[#e8d9c2]">
+        <h1 className="text-xl font-bold text-[#173f4a]">{t.title}</h1>
         <p className="mt-1 text-sm text-gray-600">{t.subtitle}</p>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
@@ -90,7 +90,7 @@ export default function ResetPasswordPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#9c4a2f]"
             />
           </div>
 
@@ -102,24 +102,24 @@ export default function ResetPasswordPage() {
               required
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#9c4a2f]"
             />
           </div>
 
           {error && <p className="text-sm text-red-600">{error}</p>}
-          {message && <p className="text-sm text-emerald-700">{message}</p>}
+          {message && <p className="text-sm text-[#9c4a2f]">{message}</p>}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-[#1b4332] text-white py-2.5 text-sm font-semibold hover:bg-emerald-900 transition disabled:opacity-60"
+            className="w-full rounded-lg bg-[#173f4a] text-white py-2.5 text-sm font-semibold hover:bg-[#10303a] transition disabled:opacity-60"
           >
             {loading ? t.submitting : t.submit}
           </button>
         </form>
 
         <div className="mt-4 text-center">
-          <Link href="/admin" className="text-sm text-emerald-700 hover:underline">
+          <Link href="/admin" className="text-sm text-[#9c4a2f] hover:underline">
             {t.back}
           </Link>
         </div>

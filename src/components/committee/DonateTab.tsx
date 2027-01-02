@@ -9,7 +9,7 @@ import { Field, NoteBox, RemoveButton, Section, inputClass, mainButton, plainBut
 
 const COPY = {
   en: {
-    title: 'Where donations go', hint: 'Money goes straight to these accounts. JamatFinder never receives it. Use an account that belongs to the mosque, not to one person.',
+    title: 'Where donations go', hint: 'Money goes straight to these accounts. Jamat Finder never receives it. Use an account that belongs to the mosque, not to one person.',
     number: 'number', type: 'Account type', Personal: 'Personal', Merchant: 'Merchant', holder: 'Account holder name', holderHint: 'Donors compare this with the name in their app.',
     bank: 'Bank account', bank_name: 'Bank name', bank_account_name: 'Account name', bank_account_number: 'Account number', bank_branch: 'Branch', bank_routing_number: 'Routing number',
     message: 'Message to donors (optional)', bad: 'is not a correct mobile number. It has 11 digits and starts with 01.', needName: 'Add the account holder name for',
@@ -112,24 +112,24 @@ export default function DonateTab({ mosque, lang, save, busy, extended }: TabPro
               </div>
             </fieldset>
           ))}
-          {extended && <p className="text-sm text-[#6b7280]">{t.holderHint}</p>}
-          <fieldset className="rounded-xl border border-[#e8e2d9] p-4">
-            <legend className="px-1 font-bold text-[#1b4332]">{t.bank}</legend>
+          {extended && <p className="text-sm text-[#6b5145]">{t.holderHint}</p>}
+          <fieldset className="rounded-xl border border-[#e8d9c2] p-4">
+            <legend className="px-1 font-bold text-[#173f4a]">{t.bank}</legend>
             <div className="grid gap-3 sm:grid-cols-2">
               {BANK.map((k) => <Field key={k} label={t[k]}><input maxLength={120} value={form[k]} onChange={(e) => set(k, e.target.value)} className={inputClass} /></Field>)}
             </div>
           </fieldset>
           <Field label={t.message}><textarea rows={2} maxLength={500} value={form.donation_note} onChange={(e) => set('donation_note', e.target.value)} className={inputClass} /></Field>
           <label className="flex cursor-pointer items-start gap-3 font-medium">
-            <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#1b4332]" /> {t.check}
+            <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#173f4a]" /> {t.check}
           </label>
           <NoteBox note={note} />
           <button type="submit" disabled={busy} className={`${mainButton} w-full`}>{busy ? t.busy : t.save}</button>
         </form>
         {history.length > 0 && (
-          <div className="border-t border-[#ece6dc] pt-4 text-sm">
+          <div className="border-t border-[#e8d9c2] pt-4 text-sm">
             <h3 className="font-bold">{t.history}</h3>
-            <p className="text-[#6b7280]">{t.historyHint}</p>
+            <p className="text-[#6b5145]">{t.historyHint}</p>
             <ul className="mt-2 space-y-1">{history.map((h) => <li key={h.id}>{formatDay(h.changed_at, lang)}</li>)}</ul>
           </div>
         )}
@@ -173,11 +173,11 @@ function Projects({ mosqueId, lang, extended }: { mosqueId: string; lang: 'en' |
         const target = Number(w.target_amount || w.budget_bdt || 0);
         const finished = w.status === 'completed';
         return (
-          <article key={w.id} className="space-y-3 rounded-xl bg-[#faf8f5] p-4">
+          <article key={w.id} className="space-y-3 rounded-xl bg-[#fbf5ea] p-4">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h3 className="font-bold">{w.title}{finished && ` · ${t.finished}`}</h3>
-                {target > 0 && <p className="text-sm text-[#6b7280]">{taka(Number(w.raised_amount ?? 0), lang)} / {taka(target, lang)}</p>}
+                {target > 0 && <p className="text-sm text-[#6b5145]">{taka(Number(w.raised_amount ?? 0), lang)} / {taka(target, lang)}</p>}
               </div>
               <RemoveButton lang={lang} onRemove={() => run(supabase.from('mosque_works').delete().eq('id', w.id))} />
             </div>
@@ -200,7 +200,7 @@ function Projects({ mosqueId, lang, extended }: { mosqueId: string; lang: 'en' |
             </form>
             {extended && (
               <form
-                className="space-y-3 border-t border-[#e8e2d9] pt-3"
+                className="space-y-3 border-t border-[#e8d9c2] pt-3"
                 onSubmit={async (e) => {
                   e.preventDefault();
                   const ok = await run(supabase.from('mosque_work_updates').insert({
@@ -221,7 +221,7 @@ function Projects({ mosqueId, lang, extended }: { mosqueId: string; lang: 'en' |
         );
       })}
       <form
-        className="space-y-4 border-t border-[#ece6dc] pt-4"
+        className="space-y-4 border-t border-[#e8d9c2] pt-4"
         onSubmit={async (e) => {
           e.preventDefault();
           const ok = await run(supabase.from('mosque_works').insert({ mosque_id: mosqueId, title: title.trim(), description: why.trim() || null, target_amount: goal ? Number(goal) : null, status: 'open' }));
@@ -232,7 +232,7 @@ function Projects({ mosqueId, lang, extended }: { mosqueId: string; lang: 'en' |
           }
         }}
       >
-        <h3 className="font-bold text-[#1b4332]">{t.add}</h3>
+        <h3 className="font-bold text-[#173f4a]">{t.add}</h3>
         <Field label={t.what}><input required maxLength={120} value={title} placeholder={t.whatEx} onChange={(e) => setTitle(e.target.value)} className={inputClass} /></Field>
         <Field label={t.why}><textarea rows={2} maxLength={1000} value={why} onChange={(e) => setWhy(e.target.value)} className={inputClass} /></Field>
         <Field label={t.goal}><input type="number" min={1} max={2000000000} value={goal} onChange={(e) => setGoal(e.target.value)} className={inputClass} /></Field>

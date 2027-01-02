@@ -14,7 +14,7 @@ import { Field, inputClass, mainButton } from '@/components/committee/ui';
 
 const COPY = {
   en: {
-    back: 'Committee page', print: 'Print', month: 'Month', title: 'Donations through JamatFinder', total: 'Total confirmed', by: 'By project', general: 'General donation',
+    back: 'Committee page', print: 'Print', month: 'Month', title: 'Donations through Jamat Finder', total: 'Total confirmed', by: 'By project', general: 'General donation',
     thanks: 'Donors who shared their name', none: 'No confirmed donations in this month.', login: 'Log in on the committee page to see this report.',
     foot: 'Only donations the committee has confirmed are counted. Every payment went straight to the mosque.', made: 'Report made on', denied: 'This account cannot see this report.',
   },
@@ -68,11 +68,11 @@ function Report() {
   const names = [...new Set((rows ?? []).flatMap((r) => (r.donor_name ? [r.donor_name] : [])))];
 
   return (
-    <div className="min-h-screen bg-white text-[#1f2937]">
+    <div className="min-h-screen bg-white text-[#33211a]">
       <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 p-4 print:hidden">
-        <Link href="/admin" className="font-semibold text-[#1b4332] underline">{t.back}</Link>
+        <Link href="/admin" className="font-semibold text-[#173f4a] underline">{t.back}</Link>
         <div className="flex items-center gap-3">
-          <LanguageToggle variant="light" />
+          <LanguageToggle />
           {rows && <button type="button" onClick={() => window.print()} className={mainButton}>{t.print}</button>}
         </div>
       </div>
@@ -88,20 +88,20 @@ function Report() {
                 </select>
               </Field>
             </div>
-            <h1 className="text-2xl font-bold text-[#1b4332]">{localizeMosqueName(name, undefined, lang)}</h1>
+            <h1 className="text-2xl font-bold text-[#173f4a]">{localizeMosqueName(name, undefined, lang)}</h1>
             <p className="mt-1">{t.title} · {monthName(month, lang)}</p>
             {Boolean(result?.month === month && result.error) && <p role="alert" className="mt-4 text-red-800">{errorText(result!.error, lang)}</p>}
             {rows && !result?.error && (
               <>
-                <div className="mt-5 rounded-2xl border-2 border-[#1b4332] p-5">
+                <div className="mt-5 rounded-2xl border-2 border-[#173f4a] p-5">
                   <p className="text-sm">{t.total}</p>
-                  <p className="text-3xl font-bold text-[#1b4332]">{taka(rows.reduce((sum, r) => sum + r.amount, 0), lang)}</p>
+                  <p className="text-3xl font-bold text-[#173f4a]">{taka(rows.reduce((sum, r) => sum + r.amount, 0), lang)}</p>
                   <p className="mt-1">{rows.length ? peopleGave(rows.length, lang) : t.none}</p>
                 </div>
                 {groups.size > 0 && (
                   <>
                     <h2 className="mt-6 font-bold">{t.by}</h2>
-                    <dl className="divide-y divide-[#ece6dc]">
+                    <dl className="divide-y divide-[#e8d9c2]">
                       {[...groups].map(([title, g]) => (
                         <div key={title} className="flex justify-between gap-3 py-2.5">
                           <dt>{title}</dt>
@@ -117,7 +117,7 @@ function Report() {
                     <p className="mt-1">{names.join(', ')}</p>
                   </>
                 )}
-                <p className="mt-8 border-t border-[#ece6dc] pt-3 text-sm text-[#4b5563]">{t.foot} {t.made} {formatDay(new Date().toISOString(), lang)}</p>
+                <p className="mt-8 border-t border-[#e8d9c2] pt-3 text-sm text-[#5a4338]">{t.foot} {t.made} {formatDay(new Date().toISOString(), lang)}</p>
               </>
             )}
           </>

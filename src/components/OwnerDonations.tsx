@@ -29,10 +29,10 @@ export default function OwnerDonations({ lang, mosques }: { lang: Lang; mosques:
     .filter((m) => m.count > 0)
     .sort((a, b) => b.total - a.total);
   return (
-    <section className="rounded-2xl border border-[#e8e2d9] bg-white p-5">
-      <h2 className="font-bold text-[#1b4332]">{bn ? 'জামাত ফাইন্ডারের মাধ্যমে দান' : 'Donations through JamatFinder'} · {monthName(month, lang)}</h2>
-      {list.length === 0 && <p className="mt-2 text-sm text-[#6b7280]">{bn ? 'এই মাসে এখনো কোনো নিশ্চিত দান নেই।' : 'No confirmed donations this month yet.'}</p>}
-      <ul className="mt-2 divide-y divide-[#ece6dc]">
+    <section className="rounded-2xl border border-[#e8d9c2] bg-white p-5">
+      <h2 className="font-bold text-[#173f4a]">{bn ? 'জামাত ফাইন্ডারের মাধ্যমে দান' : 'Donations through Jamat Finder'} · {monthName(month, lang)}</h2>
+      {list.length === 0 && <p className="mt-2 text-sm text-[#6b5145]">{bn ? 'এই মাসে এখনো কোনো নিশ্চিত দান নেই।' : 'No confirmed donations this month yet.'}</p>}
+      <ul className="mt-2 divide-y divide-[#e8d9c2]">
         {list.map((m) => (
           <li key={m.id}>
             <Link href={`/mosque/${m.id}/report`} className="flex items-center justify-between gap-3 py-3">

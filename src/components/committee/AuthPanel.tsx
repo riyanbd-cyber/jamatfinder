@@ -10,7 +10,6 @@ import { Field, NoteBox, inputClass, mainButton, type Note } from './ui';
 const COPY = {
   en: {
     login: 'Log in', signup: 'Create account', loginTitle: 'Log in to your mosque page', signupTitle: 'Create a free account',
-    loginHint: 'Update jamaat times, notices, photos and donation details.',
     signupHint: 'After this you choose your mosque. We check each request before giving access.',
     email: 'Email', password: 'Password', rule: 'Password (at least 8 characters)', wait: 'Please wait...',
     forgot: 'Forgot your password?', needEmail: 'Type your email above first.',
@@ -19,7 +18,6 @@ const COPY = {
   },
   bn: {
     login: 'লগইন', signup: 'অ্যাকাউন্ট খুলুন', loginTitle: 'আপনার মসজিদের পাতায় লগইন করুন', signupTitle: 'বিনামূল্যে অ্যাকাউন্ট খুলুন',
-    loginHint: 'জামাতের সময়, নোটিশ, ছবি ও দানের তথ্য হালনাগাদ করুন।',
     signupHint: 'এরপর আপনার মসজিদ বেছে নেবেন। প্রতিটি আবেদন যাচাই করে অনুমতি দেওয়া হয়।',
     email: 'ইমেইল', password: 'পাসওয়ার্ড', rule: 'পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)', wait: 'অপেক্ষা করুন...',
     forgot: 'পাসওয়ার্ড ভুলে গেছেন?', needEmail: 'আগে উপরে আপনার ইমেইল লিখুন।',
@@ -69,8 +67,8 @@ export default function AuthPanel({ lang }: { lang: Lang }) {
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-md space-y-4 rounded-2xl border border-[#e8e2d9] bg-white p-6">
-      <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#f5efe6] p-1">
+    <form onSubmit={submit} className="mx-auto max-w-md space-y-4 rounded-[18px] border border-[#e8d9c2] bg-white p-6">
+      <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#f0e4d0] p-1">
         {(['login', 'signup'] as const).map((m) => (
           <button
             key={m}
@@ -80,15 +78,15 @@ export default function AuthPanel({ lang }: { lang: Lang }) {
               setMode(m);
               setNote(null);
             }}
-            className={`cursor-pointer rounded-lg py-2.5 text-sm font-semibold ${mode === m ? 'bg-white text-[#1b4332] shadow-sm' : 'text-[#6b7280]'}`}
+            className={`cursor-pointer rounded-lg py-2.5 text-sm font-semibold ${mode === m ? 'bg-white text-[#173f4a] shadow-sm' : 'text-[#6b5145]'}`}
           >
             {t[m]}
           </button>
         ))}
       </div>
       <div>
-        <h1 className="text-xl font-bold text-[#1b4332]">{mode === 'login' ? t.loginTitle : t.signupTitle}</h1>
-        <p className="mt-1 text-sm text-[#6b7280]">{mode === 'login' ? t.loginHint : t.signupHint}</p>
+        <h2 className="text-xl font-bold">{mode === 'login' ? t.loginTitle : t.signupTitle}</h2>
+        {mode === 'signup' && <p className="mt-1 text-sm text-[#6b5145]">{t.signupHint}</p>}
       </div>
       <NoteBox note={note} />
       <Field label={t.email}>
@@ -106,7 +104,7 @@ export default function AuthPanel({ lang }: { lang: Lang }) {
       </Field>
       <button type="submit" disabled={busy} className={`${mainButton} w-full`}>{busy ? t.wait : t[mode]}</button>
       {mode === 'login' && (
-        <button type="button" onClick={forgot} disabled={busy} className="cursor-pointer text-sm font-semibold text-emerald-800 underline underline-offset-2">
+        <button type="button" onClick={forgot} disabled={busy} className="cursor-pointer text-sm font-semibold text-[#173f4a] underline underline-offset-2">
           {t.forgot}
         </button>
       )}

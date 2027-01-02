@@ -30,8 +30,8 @@ export default function ReportTime({ mosqueId, lang }: { mosqueId: string; lang:
 
   return (
     <details className="mt-4">
-      <summary className="cursor-pointer text-sm font-semibold text-emerald-800">{bn ? 'সময় ভুল আছে? জানান' : 'Is a time wrong? Tell us'}</summary>
-      <form onSubmit={send} className="mt-3 space-y-3 rounded-xl bg-[#faf8f5] p-4">
+      <summary className="cursor-pointer text-sm font-semibold text-[#173f4a]">{bn ? 'সময় ভুল আছে? জানান' : 'Is a time wrong? Tell us'}</summary>
+      <form onSubmit={send} className="mt-3 space-y-3 rounded-xl bg-[#fbf5ea] p-4">
         <Field label={bn ? 'কোন নামাজ?' : 'Which prayer?'}>
           <select required value={prayer} onChange={(e) => setPrayer(e.target.value)} className={inputClass}>
             <option value="">{bn ? 'বেছে নিন' : 'Choose'}</option>

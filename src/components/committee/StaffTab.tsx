@@ -71,14 +71,14 @@ export default function StaffTab({ mosque, lang }: TabProps) {
   return (
     <>
       <Section title={t.title} hint={t.hint}>
-        {people?.length === 0 && <p className="text-sm text-[#6b7280]">{t.none}</p>}
-        <ul className="divide-y divide-[#ece6dc]">
+        {people?.length === 0 && <p className="text-sm text-[#6b5145]">{t.none}</p>}
+        <ul className="divide-y divide-[#e8d9c2]">
           {people?.map((p) => (
             <li key={p.id} className="flex items-center gap-3 py-3">
               {p.photo_url && <img src={p.photo_url} alt="" className="h-12 w-12 rounded-full object-cover" />}
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{p.name}</p>
-                <p className="text-sm text-[#6b7280]">{[roleName(p.role, lang), p.degrees].filter(Boolean).join(' · ')}</p>
+                <p className="text-sm text-[#6b5145]">{[roleName(p.role, lang), p.degrees].filter(Boolean).join(' · ')}</p>
               </div>
               <RemoveButton lang={lang} onRemove={() => remove(p)} />
             </li>

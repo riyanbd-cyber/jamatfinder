@@ -40,7 +40,7 @@ export default function PasswordInput({
       <button
         type="button"
         onClick={() => setShow((prev) => !prev)}
-        className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-emerald-800 hover:text-emerald-950 select-none"
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#173f4a] hover:text-[#10303a] select-none"
         aria-label={show ? resolvedHide : resolvedShow}
       >
         {show ? resolvedHide : resolvedShow}

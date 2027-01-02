@@ -1,72 +1,61 @@
 @import "tailwindcss";
 
 :root {
-  --bg-sand: #faf8f5;
-  --bg-card: #ffffff;
-  --emerald-deep: #1b4332;
-  --emerald-mid: #2d6a4f;
-  --emerald-soft: #e9f2ee;
-  --gold-muted: #b08968;
-  --gold-soft: #f5efe6;
-  --text-main: #1f2937;
-  --text-muted: #6b7280;
+  --paper: #fbf5ea;
+  --ink: #33211a;
 }
 
 body {
-  background-color: var(--bg-sand);
-  color: var(--text-main);
+  background-color: var(--paper);
+  color: var(--ink);
   font-family: var(--font-bangla), system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+.font-heading {
+  font-family: var(--font-heading), var(--font-bangla), system-ui, sans-serif;
+}
+
+/* Bangla letters rise high above the line, so headings need more room than Latin ones. */
+h1 {
+  line-height: 1.25;
 }
 
 .font-arabic {
   font-family: var(--font-arabic), serif;
 }
 
-/* Modern Medina Public Page Utilities */
-body {
-  background-color: #faf6ef;
-  color: #1f2937;
+/* Posters and receipts keep their colours on paper. */
+@media print {
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }
 
-.medina-pattern {
-  background-color: #1b4332;
-  background-image:
-    radial-gradient(rgba(176, 137, 104, 0.16) 1px, transparent 1px),
-    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 24px 24px;
-  background-position: 0 0, 12px 12px;
+/* All sizes inside the poster follow its width, so the screen and the A4 page match. */
+.poster {
+  font-size: min(16px, 2.7vw);
 }
 
-.medina-card {
-  background-color: #ffffff;
-  border: 1px solid #e8e2d9;
-  border-radius: 1rem;
-  box-shadow: 0 2px 10px rgba(27, 67, 50, 0.04);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+@page {
+  size: A4;
+  margin: 12mm;
 }
 
-.medina-card:hover {
-  border-color: #b08968;
-  box-shadow: 0 8px 24px rgba(27, 67, 50, 0.09);
-  transform: translateY(-1px);
+@page poster {
+  margin: 0;
 }
 
-.medina-divider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-}
-.medina-divider::before,
-.medina-divider::after {
-  content: "";
-  height: 1px;
-  width: 3rem;
-  background-color: #d8cbb8;
-}
-.medina-divider-diamond {
-  width: 6px;
-  height: 6px;
-  background-color: #b08968;
-  transform: rotate(45deg);
+@media print {
+  .poster {
+    page: poster;
+    width: 210mm;
+    max-width: none;
+    height: 296mm;
+    aspect-ratio: auto;
+    font-size: 21.3px;
+  }
 }

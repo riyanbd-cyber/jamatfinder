@@ -54,7 +54,7 @@ export default function TimesTab({ mosque, lang, save, busy, note, extended }: T
                   <p className="font-bold">{PRAYERS.find((p) => p.key === r.prayer)?.[lang]}</p>
                   <p>{t.now}: {formatJamaat(mosque[r.prayer], r.prayer, lang) ?? t.empty}</p>
                   {r.suggested_time && <p>{t.says}: {formatJamaat(r.suggested_time, r.prayer, lang)}</p>}
-                  {r.note && <p className="mt-1 text-[#4b5563]">{r.note}</p>}
+                  {r.note && <p className="mt-1 text-[#5a4338]">{r.note}</p>}
                 </div>
                 <button
                   type="button"

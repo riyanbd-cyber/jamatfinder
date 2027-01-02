@@ -60,32 +60,36 @@ function Receipt() {
     ...(data.status === 'confirmed' && data.reviewed_at ? [[t.checked, formatDay(data.reviewed_at, lang)] as [string, string]] : []),
   ];
   return (
-    <div className="min-h-screen bg-[#faf6ef] text-[#1f2937] print:bg-white">
+    <div className="min-h-screen bg-[#fbf5ea] text-[#33211a] print:bg-white">
       <div className="mx-auto flex max-w-lg items-center justify-between gap-3 p-4 print:hidden">
-        <Link href={`/mosque/${data.mosque_id}`} className="font-semibold text-[#1b4332] underline">{t.home}</Link>
+        <Link href={`/mosque/${data.mosque_id}`} className="font-semibold text-[#173f4a] underline">{t.home}</Link>
         <div className="flex items-center gap-3">
-          <LanguageToggle variant="light" />
+          <LanguageToggle />
           {data.status === 'confirmed' && <button type="button" onClick={() => window.print()} className={mainButton}>{t.print}</button>}
         </div>
       </div>
       <main className="mx-auto max-w-lg px-4 pb-10">
-        <article className={`rounded-2xl border-2 bg-white p-6 ${data.status === 'confirmed' ? 'border-[#1b4332]' : 'border-dashed border-amber-500'}`}>
-          <p className={`font-bold ${data.status === 'confirmed' ? 'text-emerald-800' : 'text-amber-800'}`}>{t[data.status]}</p>
-          <h1 className="mt-2 text-2xl font-bold text-[#1b4332]">{localizeMosqueName(data.mosque, undefined, lang)}</h1>
-          <p className="text-sm text-[#6b7280]">{localizeMosqueName(data.address, undefined, lang)}</p>
+        <article className={`overflow-hidden rounded-[18px] border-2 bg-white ${data.status === 'confirmed' ? 'border-[#173f4a]' : 'border-dashed border-[#9c4a2f]'}`}>
+          <div className={`px-6 pt-5 pb-3 ${data.status === 'confirmed' ? 'bg-[#173f4a] text-[#fff9ee]' : 'bg-[#fbe3b8] text-[#643a00]'}`}>
+            <p className="font-semibold">{t[data.status]}</p>
+            <h1 className="mt-1 text-[26px] font-bold">{localizeMosqueName(data.mosque, undefined, lang)}</h1>
+            <p className="text-sm">{localizeMosqueName(data.address, undefined, lang)}</p>
+          </div>
+          <div className="px-6 pb-6">
           <p className="mt-5 text-sm">{t.amount}</p>
-          <p className="text-3xl font-bold">{taka(data.amount, lang)}</p>
-          <dl className="mt-4 divide-y divide-[#ece6dc]">
+          <p className="font-heading text-[40px] font-bold leading-tight text-[#9c4a2f]">{taka(data.amount, lang)}</p>
+          <dl className="mt-4 divide-y divide-[#e8d9c2]">
             {lines.map(([label, value]) => (
               <div key={label} className="flex justify-between gap-4 py-2.5">
-                <dt className="text-[#6b7280]">{label}</dt>
+                <dt className="text-[#6b5145]">{label}</dt>
                 <dd className="break-all text-right font-semibold">{value}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-4 border-t border-[#ece6dc] pt-4 text-sm text-[#4b5563]">
+          <p className="mt-4 border-t border-[#e8d9c2] pt-4 text-sm text-[#5a4338]">
             {data.status === 'confirmed' ? t.foot : data.status === 'pending' ? t.pendingHint : t.rejectedHint}
           </p>
+          </div>
         </article>
       </main>
     </div>

@@ -15,7 +15,7 @@ const COPY = {
     amount: 'How much did you send? (taka)', how: 'How did you send it?', choose: 'Choose', forWhat: 'What is it for?', general: 'Whatever the mosque needs most',
     trx: 'Transaction ID', trxHint: 'You can find it in the message or receipt from your app or bank.',
     nameQ: 'Would you like to share your name?', hide: 'Keep my name private', show: 'Share my name with the mosque', name: 'Your name',
-    showHint: 'The mosque committee and JamatFinder will see your name. It is never shown on the public page.',
+    showHint: 'The mosque committee and Jamat Finder will see your name. It is never shown on the public page.',
     hideHint: 'We will not save your name. The mosque may still see your name or number in its own bKash or bank account.',
     send: 'Save my donation', busy: 'Saving...', thanks: 'JazakAllahu khairan. Your donation has been recorded.',
     after: 'Your receipt will be ready once the mosque confirms the payment. Save this link to open it again.', receipt: 'Open my receipt', again: 'Record another donation',
@@ -67,7 +67,7 @@ export default function RecordDonation({ mosqueId, lang, methods, projects }: {
 
   if (code)
     return (
-      <div role="status" className="mt-5 space-y-3 rounded-xl border border-[#c7dfd3] bg-[#e9f2ee] p-4 text-[#1b4332]">
+      <div role="status" className="mt-5 space-y-3 rounded-xl border border-[#b9cdd0] bg-[#e4eff0] p-4 text-[#173f4a]">
         <p className="font-bold">{t.thanks}</p>
         <p className="text-sm">{t.after}</p>
         <Link href={`/receipt/${code}`} className={mainButton}>{t.receipt}</Link>
@@ -86,10 +86,10 @@ export default function RecordDonation({ mosqueId, lang, methods, projects }: {
     );
 
   return (
-    <details className="mt-5 rounded-xl border border-[#c7dfd3] bg-[#f3f8f5]">
-      <summary className="cursor-pointer p-4 font-bold text-[#1b4332]">{t.open}</summary>
+    <details className="mt-5 rounded-xl border border-[#b9cdd0] bg-[#eff5f6]">
+      <summary className="cursor-pointer p-4 font-bold text-[#173f4a]">{t.open}</summary>
       <form onSubmit={send} className="space-y-4 px-4 pb-4">
-        <p className="text-sm text-[#4b5563]">{t.intro}</p>
+        <p className="text-sm text-[#5a4338]">{t.intro}</p>
         <Field label={t.amount}><input required inputMode="numeric" maxLength={14} value={amount} onChange={(e) => setAmount(e.target.value)} className={inputClass} /></Field>
         <Field label={t.how}>
           <select required value={via} onChange={(e) => setVia(e.target.value)} className={inputClass}>
@@ -107,16 +107,16 @@ export default function RecordDonation({ mosqueId, lang, methods, projects }: {
         )}
         <div>
           <Field label={t.trx}><input required maxLength={50} autoCapitalize="characters" autoComplete="off" value={trx} onChange={(e) => setTrx(e.target.value)} className={inputClass} /></Field>
-          <p className="mt-1 text-xs text-[#6b7280]">{t.trxHint}</p>
+          <p className="mt-1 text-xs text-[#6b5145]">{t.trxHint}</p>
         </div>
         <fieldset className="space-y-2">
-          <legend className="mb-1.5 text-sm font-semibold text-[#374151]">{t.nameQ}</legend>
+          <legend className="mb-1.5 text-sm font-semibold text-[#4a342a]">{t.nameQ}</legend>
           {[false, true].map((yes) => (
-            <label key={String(yes)} className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#d8cbb8] bg-white px-3.5 py-3">
-              <input type="radio" name="share" checked={share === yes} onChange={() => setShare(yes)} className="h-5 w-5 accent-[#1b4332]" /> {yes ? t.show : t.hide}
+            <label key={String(yes)} className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#cdbba3] bg-white px-3.5 py-3">
+              <input type="radio" name="share" checked={share === yes} onChange={() => setShare(yes)} className="h-5 w-5 accent-[#173f4a]" /> {yes ? t.show : t.hide}
             </label>
           ))}
-          <p className="text-xs text-[#6b7280]">{share ? t.showHint : t.hideHint}</p>
+          <p className="text-xs text-[#6b5145]">{share ? t.showHint : t.hideHint}</p>
         </fieldset>
         {share && <Field label={t.name}><input required maxLength={80} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} /></Field>}
         <NoteBox note={note} />

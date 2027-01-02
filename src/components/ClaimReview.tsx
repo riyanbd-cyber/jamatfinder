@@ -56,21 +56,21 @@ export default function ClaimReview({ lang, onReviewed }: { lang: Lang; onReview
 
   if (!claims) return null;
   return (
-    <section className="rounded-2xl border border-[#e8e2d9] bg-white p-5">
-      <h2 className="font-bold text-[#1b4332]">{bn ? 'মসজিদের দায়িত্ব নেওয়ার আবেদন' : 'Requests to manage a mosque'}</h2>
+    <section className="rounded-2xl border border-[#e8d9c2] bg-white p-5">
+      <h2 className="font-bold text-[#173f4a]">{bn ? 'মসজিদের দায়িত্ব নেওয়ার আবেদন' : 'Requests to manage a mosque'}</h2>
       {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
-      {claims.length === 0 && <p className="mt-2 text-sm text-[#6b7280]">{bn ? 'কোনো আবেদন বাকি নেই।' : 'No requests waiting.'}</p>}
+      {claims.length === 0 && <p className="mt-2 text-sm text-[#6b5145]">{bn ? 'কোনো আবেদন বাকি নেই।' : 'No requests waiting.'}</p>}
       <ul className="mt-3 space-y-3">
         {claims.map((c) => (
-          <li key={c.id} className="rounded-xl bg-[#faf8f5] p-4 text-sm">
+          <li key={c.id} className="rounded-xl bg-[#fbf5ea] p-4 text-sm">
             <p className="font-semibold">{c.mosques?.name ?? c.custom_mosque_name}</p>
-            <p className="text-[#4b5563]">{c.committee_name} · {c.phone}</p>
-            <p className="text-[#6b7280]">{c.user_email}</p>
+            <p className="text-[#5a4338]">{c.committee_name} · {c.phone}</p>
+            <p className="text-[#6b5145]">{c.user_email}</p>
             <div className="mt-3 flex gap-2">
-              <button type="button" disabled={busy} onClick={() => review(c.id, true)} className="cursor-pointer rounded-lg bg-[#1b4332] px-4 py-2 font-semibold text-white disabled:opacity-60">
+              <button type="button" disabled={busy} onClick={() => review(c.id, true)} className="cursor-pointer rounded-lg bg-[#173f4a] px-4 py-2 font-semibold text-white disabled:opacity-60">
                 {bn ? 'অনুমোদন' : 'Approve'}
               </button>
-              <button type="button" disabled={busy} onClick={() => review(c.id, false)} className="cursor-pointer rounded-lg border border-[#d8cbb8] px-4 py-2 font-semibold disabled:opacity-60">
+              <button type="button" disabled={busy} onClick={() => review(c.id, false)} className="cursor-pointer rounded-lg border border-[#cdbba3] px-4 py-2 font-semibold disabled:opacity-60">
                 {bn ? 'বাতিল' : 'Reject'}
               </button>
             </div>

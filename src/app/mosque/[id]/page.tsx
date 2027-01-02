@@ -4,16 +4,20 @@ import { Suspense, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import {
-  ArrowLeft, ArrowUpDown, Accessibility, BadgeCheck, Building2, Car, Check, Copy, Droplets,
+  ArrowUpDown, Accessibility, BadgeCheck, Building2, Car, Check, Copy, Droplets,
   HandHeart, Megaphone, MapPin, Navigation, Share2, Users, Wind,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import LanguageToggle from '@/components/LanguageToggle';
+import PageTop from '@/components/PageTop';
+import MosqueScene from '@/components/MosqueScene';
+import NearbyWithTimes from '@/components/NearbyWithTimes';
 import RecordDonation from '@/components/RecordDonation';
 import ReportTime from '@/components/ReportTime';
 import MosqueLedBoard from '@/components/MosqueLedBoard';
 import { localizeMosqueName } from '@/lib/bnMosque';
 import { useLang, type Lang } from '@/lib/useLang';
+import { clockText, leftText } from '@/lib/jamaatNow';
+import { SKIES, skyKeyAt } from '@/lib/sky';
 import { PRAYERS, WALLETS, directionsUrl, formatDay, formatJamaat, hasTimes, nextJamaat, num, onlyConfirmedTimes, roleName, taka } from '@/lib/mosqueInfo';
 
 const COPY = {
@@ -21,12 +25,12 @@ const COPY = {
     loading: 'Loading mosque...', notFound: 'Mosque not found.', back: 'All mosques',
     loadError: 'Could not load this mosque. Check your internet and refresh the page.',
     verified: 'Managed by the mosque committee', pending: 'Not managed by the committee yet',
-    claim: 'Are you on the committee? Manage this page', directions: 'Directions', share: 'Share', copied: 'Link copied',
+    claim: "Are you on this mosque's committee? You can manage this page.", signUp: 'Sign up', directions: 'Directions', share: 'Share', copied: 'Link copied',
     donate: 'Donate', next: 'Next jamaat', times: 'Jamaat times', noTimes: 'Jamaat times not updated yet', hope: "We hope this mosque will join Jamat Finder soon, in sha Allah. Once it does, you'll see its jamaat times here.",
     join: "Are you on this mosque's committee? Sign up and add your times.",
     updated: 'Times confirmed on', board: 'Show mosque display board', facilities: 'Facilities', capacity: 'Space for about',
     people: 'people', giveTitle: 'Support this mosque',
-    giveIntro: 'Your donation goes straight to the mosque. JamatFinder does not handle the money.',
+    giveIntro: 'Your donation goes straight to the mosque. Jamat Finder does not handle the money.',
     unverifiedGive: 'The committee has not verified this page yet. Please confirm the number with the mosque before sending money.',
     noGive: 'This mosque has not added its donation details yet.', copy: 'Copy', copiedNo: 'Copied',
     step1: 'Copy the number.', step2: 'Open your bKash, Nagad, Rocket or Upay app and send your donation.',
@@ -39,7 +43,7 @@ const COPY = {
     loading: 'মসজিদের তথ্য আসছে...', notFound: 'মসজিদ পাওয়া যায়নি।', back: 'সব মসজিদ',
     loadError: 'মসজিদের তথ্য আনা যায়নি। ইন্টারনেট দেখে পাতাটি আবার খুলুন।',
     verified: 'মসজিদ কমিটি পরিচালিত পাতা', pending: 'কমিটি এখনো পাতাটির দায়িত্ব নেয়নি',
-    claim: 'আপনি কি কমিটির সদস্য? পাতাটি পরিচালনা করুন', directions: 'পথ দেখুন', share: 'শেয়ার', copied: 'লিংক কপি হয়েছে',
+    claim: 'আপনি কি এই মসজিদের কমিটির সদস্য? পাতাটি আপনি পরিচালনা করতে পারেন।', signUp: 'সাইন আপ করুন', directions: 'পথ দেখুন', share: 'শেয়ার', copied: 'লিংক কপি হয়েছে',
     donate: 'দান করুন', next: 'পরবর্তী জামাত', times: 'জামাতের সময়', noTimes: 'জামাতের সময় এখনো হালনাগাদ করা হয়নি', hope: 'ইনশাআল্লাহ, এই মসজিদ শীঘ্রই জামাত ফাইন্ডারে যুক্ত হবে বলে আমরা আশা করি। যুক্ত হলে জামাতের সময় এখানেই দেখতে পাবেন।',
     join: 'আপনি কি এই মসজিদের কমিটির সদস্য? সাইন আপ করে সময় যোগ করুন।',
     updated: 'সময় নিশ্চিত করা হয়েছে:', board: 'মসজিদের ডিসপ্লে বোর্ড দেখুন', facilities: 'সুযোগ-সুবিধা', capacity: 'ধারণক্ষমতা প্রায়',
@@ -59,8 +63,8 @@ const ACCOUNT_BN: Record<string, string> = { Personal: 'পার্সোনা
 
 function Card({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-4 rounded-2xl border border-[#e8e2d9] bg-white p-5 sm:p-6">
-      <h2 className="mb-4 text-lg font-bold text-[#1b4332]">{title}</h2>
+    <section id={id} className="scroll-mt-4 rounded-[18px] border border-[#e8d9c2] bg-white p-5 sm:p-6">
+      <h2 className="mb-4 text-xl font-bold">{title}</h2>
       {children}
     </section>
   );
@@ -81,7 +85,7 @@ function CopyButton({ value, lang }: { value: string; lang: Lang }) {
           // The number stays on screen, so it can still be copied by hand.
         }
       }}
-      className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-[#1b4332] shadow-sm ring-1 ring-black/10"
+      className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-[#173f4a] shadow-sm ring-1 ring-black/10"
     >
       {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
       {copied ? t.copiedNo : t.copy}
@@ -91,7 +95,7 @@ function CopyButton({ value, lang }: { value: string; lang: Lang }) {
 
 function Center({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#faf6ef] px-4 text-center text-[#4b5563]">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#fbf5ea] px-4 text-center text-[#5a4338]">
       {children}
     </div>
   );
@@ -150,7 +154,7 @@ function MosqueProfile() {
     return (
       <Center>
         <p>{state === 'error' ? t.loadError : t.notFound}</p>
-        <Link href="/" className="font-semibold text-[#1b4332] underline">{t.back}</Link>
+        <Link href="/" className="font-semibold text-[#173f4a] underline">{t.back}</Link>
       </Center>
     );
 
@@ -173,16 +177,6 @@ function MosqueProfile() {
     { on: mosque.has_parking, en: 'Parking', bn: 'পার্কিং', Icon: Car },
   ].filter((f) => f.on);
 
-  let countdown = '';
-  if (next) {
-    const h = Math.floor(next.inMinutes / 60);
-    const m = next.inMinutes % 60;
-    countdown =
-      lang === 'bn'
-        ? `${h ? `${num(h, lang)} ঘণ্টা ` : ''}${num(m, lang)} মিনিট বাকি`
-        : `in ${h ? `${h} hr ` : ''}${m} min`;
-  }
-
   async function share() {
     const url = window.location.href;
     if (navigator.share) {
@@ -197,59 +191,26 @@ function MosqueProfile() {
   }
 
   const action =
-    'inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold transition';
+    'inline-flex min-h-[50px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-[14px] px-3 font-semibold transition';
+  const sky = SKIES[known && next ? (next.prayer.key === 'jummah_jamat' ? 'dhuhr_jamat' : next.prayer.key) : now ? skyKeyAt(now) : 'isha_jamat'];
 
   return (
-    <div className="min-h-screen bg-[#faf6ef] text-[#1f2937]">
-      <header className="medina-pattern relative text-white">
-        {cover && (
-          <>
-            <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#10291f] via-[#10291f]/75 to-[#10291f]/45" />
-          </>
+    <div className="min-h-screen">
+      <PageTop back={t.back} href="/mosques">
+        <h1 className="pt-1 text-[30px] font-bold sm:text-4xl">{name}</h1>
+        <p className="mt-0.5 flex items-start gap-1.5 text-[#d5e5e6]">
+          <MapPin className="mt-1 h-4 w-4 shrink-0" /> {address}
+        </p>
+        {mosque.admin_user_id ? (
+          <p className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-[#d5e5e6]">
+            <BadgeCheck className="h-4 w-4 shrink-0" /> {t.verified}
+          </p>
+        ) : (
+          <p className="mt-1.5 text-sm text-[#d5e5e6]">{t.pending}</p>
         )}
-        <div className={`relative mx-auto max-w-3xl px-4 pb-6 pt-4 ${cover ? 'sm:pt-6' : ''}`}>
-          <div className="flex items-center justify-between">
-            <Link href="/" className="inline-flex items-center gap-1.5 py-2 text-sm">
-              <ArrowLeft className="h-4 w-4" /> {t.back}
-            </Link>
-            <LanguageToggle />
-          </div>
-          <div className={cover ? 'pt-28' : 'pt-6'}>
-            <h1 className="text-2xl font-bold leading-tight sm:text-3xl">{name}</h1>
-            <p className="mt-1.5 flex items-center gap-1.5 text-sm text-emerald-50">
-              <MapPin className="h-4 w-4 shrink-0" /> {address}
-            </p>
-            {mosque.admin_user_id ? (
-              <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-emerald-100">
-                <BadgeCheck className="h-4 w-4 shrink-0" /> {t.verified}
-              </p>
-            ) : (
-              <p className="mt-2 text-sm text-amber-100">
-                {t.pending}.{' '}
-                <Link href={`/admin?mosqueId=${encodeURIComponent(mosque.id)}`} className="font-semibold underline underline-offset-2">
-                  {t.claim}
-                </Link>
-              </p>
-            )}
-          </div>
-          <div className="mt-5 flex gap-2">
-            <a href={directionsUrl(mosque)} target="_blank" rel="noopener noreferrer" className={`${action} bg-white text-[#1b4332] hover:bg-[#f5efe6]`}>
-              <Navigation className="h-4 w-4" /> {t.directions}
-            </a>
-            {canGive && (
-              <a href="#donate" className={`${action} bg-amber-500 text-slate-950 hover:bg-amber-400`}>
-                <HandHeart className="h-4 w-4" /> {t.donate}
-              </a>
-            )}
-            <button type="button" onClick={share} className={`${action} bg-white/15 text-white hover:bg-white/25`}>
-              {shared ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />} {shared ? t.copied : t.share}
-            </button>
-          </div>
-        </div>
-      </header>
+      </PageTop>
 
-      <main className="mx-auto max-w-3xl space-y-4 px-4 py-5">
+      <main className="mx-auto max-w-3xl space-y-4 px-4 pb-10 pt-1">
         {mosque.announcement_active && (mosque.announcement_title || mosque.announcement_body) && (
           <section className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
             <Megaphone className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
@@ -262,49 +223,54 @@ function MosqueProfile() {
           </section>
         )}
 
-        <Card title={t.times}>
-          {!known ? (
-            <div className="rounded-xl bg-[#faf8f5] p-4">
-              <p className="font-semibold">{t.noTimes}</p>
-              {/* A mosque with a manager has already joined, so only the title is true for it. */}
-              {!mosque.admin_user_id && (
-                <>
-                  <p className="mt-1 text-sm text-[#4b5563]">{t.hope}</p>
-                  <Link href={`/admin?mosqueId=${encodeURIComponent(mosque.id)}`} className="mt-3 inline-block text-sm font-semibold text-emerald-800 underline underline-offset-2">
-                    {t.join}
-                  </Link>
-                </>
-              )}
+        {cover ? (
+          <img src={cover} alt={name} className="h-52 w-full rounded-t-[150px] rounded-b-[18px] object-cover sm:h-80 sm:rounded-t-[240px]" />
+        ) : (
+          known && (
+            <div style={{ backgroundColor: sky.bg }} className="overflow-hidden rounded-t-[150px] rounded-b-[18px] pt-3">
+              <MosqueScene sky={sky} ground={false} className="sm:h-56" />
             </div>
-          ) : (
-            <>
-              {next && (
-                <div className="mb-4 flex flex-wrap items-end justify-between gap-2 rounded-xl bg-[#1b4332] px-4 py-3.5 text-white">
-                  <div>
-                    <p className="text-sm text-emerald-100">{t.next}</p>
-                    <p className="text-2xl font-bold">
-                      {next.prayer[lang]} {formatJamaat(mosque[next.prayer.key], next.prayer.key, lang)}
-                    </p>
-                  </div>
-                  <p className="text-sm font-semibold text-amber-300">{countdown}</p>
+          )
+        )}
+
+        {!known ? (
+          <section style={{ backgroundColor: SKIES.fajr_jamat.bg, color: SKIES.fajr_jamat.ink }} className="overflow-hidden rounded-[18px]">
+            <div className="px-5 pt-5">
+              <h2 className="text-2xl font-bold leading-snug">{t.noTimes}</h2>
+              {/* A mosque with a manager has already joined, so only the title is true for it. */}
+              {!mosque.admin_user_id && <p className="mt-2">{t.hope}</p>}
+            </div>
+            <MosqueScene sky={SKIES.fajr_jamat} ground={false} className="mt-3 sm:h-56" />
+          </section>
+        ) : (
+          <section className="overflow-hidden rounded-[18px] border border-[#e8d9c2] bg-white">
+            {next && (
+              <div className="flex flex-wrap items-end justify-between gap-x-4 bg-[#9c4a2f] px-5 py-4 text-[#fff9ee]">
+                <div>
+                  <p>{t.next}: <strong>{next.prayer[lang]}</strong></p>
+                  <p className="font-heading pt-1 text-[44px] font-bold leading-[1.15]">{clockText(mosque[next.prayer.key], lang)}</p>
                 </div>
-              )}
-              <dl className="divide-y divide-[#ece6dc]">
+                <p className="pb-1 text-lg font-semibold">{leftText(next.inMinutes, lang)}</p>
+              </div>
+            )}
+            <div className="p-5">
+              <h2 className="text-xl font-bold">{t.times}</h2>
+              <dl className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
                 {PRAYERS.map((p) => (
-                  <div key={p.key} className={`flex items-center justify-between py-3 ${next?.prayer.key === p.key ? 'font-bold text-[#1b4332]' : ''}`}>
-                    <dt>{p[lang]}</dt>
-                    <dd className="text-lg font-semibold tabular-nums">{formatJamaat(mosque[p.key], p.key, lang) ?? '—'}</dd>
+                  <div key={p.key} className={`rounded-xl px-1 py-2.5 text-center ${next?.prayer.key === p.key ? 'bg-[#fbe3b8] text-[#643a00]' : 'bg-[#fbf5ea]'}`}>
+                    <dt className="text-[15px]">{p[lang]}</dt>
+                    <dd className="font-heading text-xl font-bold tabular-nums">{clockText(mosque[p.key], lang)}</dd>
                   </div>
                 ))}
               </dl>
               {mosque.times_confirmed_at && (
-                <p className="mt-3 text-xs text-[#6b7280]">
-                  {t.updated}{' '}
-                  {formatDay(mosque.times_confirmed_at, lang)}
+                <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-[#14532d]">
+                  <Check className="h-4 w-4 shrink-0" /> {t.updated} {formatDay(mosque.times_confirmed_at, lang)}
                 </p>
               )}
-              <details className="mt-4">
-                <summary className="cursor-pointer text-sm font-semibold text-emerald-800">{t.board}</summary>
+              <ReportTime mosqueId={mosque.id} lang={lang} />
+              <details className="mt-3">
+                <summary className="cursor-pointer py-1 text-sm font-semibold text-[#173f4a]">{t.board}</summary>
                 <div className="mt-4">
                   <MosqueLedBoard
                     name={name}
@@ -316,15 +282,39 @@ function MosqueProfile() {
                   />
                 </div>
               </details>
-            </>
+            </div>
+          </section>
+        )}
+
+        <div className="flex flex-wrap gap-2">
+          <a href={directionsUrl(mosque)} target="_blank" rel="noopener noreferrer" className={`${action} ${canGive ? 'basis-full' : ''} bg-[#173f4a] text-[#fff9ee] hover:bg-[#10303a] sm:basis-0`}>
+            <Navigation className="h-5 w-5" /> {t.directions}
+          </a>
+          {canGive && (
+            <a href="#donate" className={`${action} bg-[#9c4a2f] text-[#fff9ee] hover:bg-[#6f2f1b]`}>
+              <HandHeart className="h-5 w-5" /> {t.donate}
+            </a>
           )}
-          {known && <ReportTime mosqueId={mosque.id} lang={lang} />}
-        </Card>
+          <button type="button" onClick={share} className={`${action} border border-[#b9cdd0] bg-white text-[#173f4a]`}>
+            {shared ? <Check className="h-5 w-5" /> : <Share2 className="h-5 w-5" />} {shared ? t.copied : t.share}
+          </button>
+        </div>
+
+        {!known && now && <NearbyWithTimes id={mosque.id} area={mosque.area} latitude={mosque.latitude} longitude={mosque.longitude} now={now} lang={lang} />}
+
+        {!mosque.admin_user_id && (
+          <section className="rounded-[18px] border border-[#e8d9c2] bg-white p-5">
+            <p>{known ? t.claim : t.join}</p>
+            <Link href={`/admin?mosqueId=${encodeURIComponent(mosque.id)}`} className="mt-3 inline-flex min-h-11 items-center rounded-xl border border-[#b9cdd0] px-4 font-semibold text-[#173f4a]">
+              {t.signUp}
+            </Link>
+          </section>
+        )}
 
         <Card title={t.giveTitle} id="donate">
           {works.length > 0 && (
-            <div className="mb-6 border-b border-[#ece6dc] pb-6">
-              <h3 className="font-bold text-[#1b4332]">{t.projects}</h3>
+            <div className="mb-6 border-b border-[#e8d9c2] pb-6">
+              <h3 className="font-bold text-[#173f4a]">{t.projects}</h3>
               <div className="mt-3 space-y-4">
                 {works.map((w) => {
                   const goal = Number(w.target_amount || w.budget_bdt || 0);
@@ -332,23 +322,23 @@ function MosqueProfile() {
                   const pct = goal > 0 ? Math.min(100, Math.round((raised / goal) * 100)) : 0;
                   const type = w.work_type === 'repair' ? t.repair : w.work_type ? t.build : '';
                   return (
-                    <article key={w.id} className="rounded-xl bg-[#faf8f5] p-4">
+                    <article key={w.id} className="rounded-xl bg-[#ddecee] p-4">
                       <div className="flex items-start justify-between gap-3">
                         <h4 className="font-semibold">{w.title}</h4>
-                        <span className="shrink-0 text-xs font-semibold text-emerald-800">
+                        <span className="shrink-0 text-xs font-semibold text-[#173f4a]">
                           {w.status === 'completed' ? t.done : t.active}
                         </span>
                       </div>
-                      {type && <p className="mt-0.5 text-xs text-[#6b7280]">{type}</p>}
-                      {w.description && <p className="mt-2 whitespace-pre-line text-sm text-[#4b5563]">{w.description}</p>}
+                      {type && <p className="mt-0.5 text-xs text-[#6b5145]">{type}</p>}
+                      {w.description && <p className="mt-2 whitespace-pre-line text-sm text-[#5a4338]">{w.description}</p>}
                       {goal > 0 && (
                         <>
-                          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-[#e8e2d9]">
-                            <div className="h-full rounded-full bg-emerald-700" style={{ width: `${pct}%` }} />
+                          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white">
+                            <div className="h-full rounded-full bg-[#9c4a2f]" style={{ width: `${pct}%` }} />
                           </div>
                           <p className="mt-2 flex justify-between text-sm">
                             <span className="font-semibold">{taka(raised, lang)} {t.raised} ({num(pct, lang)}%)</span>
-                            <span className="text-[#6b7280]">{t.goal} {taka(goal, lang)}</span>
+                            <span className="text-[#6b5145]">{t.goal} {taka(goal, lang)}</span>
                           </p>
                           {w.status !== 'completed' && raised < goal && (
                             <p className="mt-1 text-sm font-semibold text-amber-800">{taka(goal - raised, lang)} {t.left}</p>
@@ -356,13 +346,13 @@ function MosqueProfile() {
                         </>
                       )}
                       {updates.some((u) => u.work_id === w.id) && (
-                        <div className="mt-3 border-t border-[#e8e2d9] pt-3 text-sm">
+                        <div className="mt-3 border-t border-[#e8d9c2] pt-3 text-sm">
                           <p className="font-semibold">{t.used}</p>
                           <ul className="mt-1 space-y-2">
                             {updates.filter((u) => u.work_id === w.id).map((u) => (
                               <li key={u.id}>
                                 <p className="whitespace-pre-line">{u.body}</p>
-                                <p className="text-xs text-[#6b7280]">
+                                <p className="text-xs text-[#6b5145]">
                                   {formatDay(u.created_at, lang)}{u.spent_amount !== null && ` · ${taka(u.spent_amount, lang)} ${t.spent}`}
                                 </p>
                               </li>
@@ -378,22 +368,22 @@ function MosqueProfile() {
             </div>
           )}
           {!canGive ? (
-            <p className="text-sm text-[#6b7280]">{t.noGive}</p>
+            <p className="text-sm text-[#6b5145]">{t.noGive}</p>
           ) : (
             <>
-              <p className="text-lg font-bold text-[#1b4332]">{t.anyAmount}</p>
-              <p className="mt-1 text-sm text-[#4b5563]">{t.giveIntro}</p>
+              <p className="font-heading text-xl font-bold leading-snug text-[#9c4a2f]">{t.anyAmount}</p>
+              <p className="mt-1 text-sm text-[#5a4338]">{t.giveIntro}</p>
               {!mosque.admin_user_id && (
                 <p role="alert" className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-950">
                   {t.unverifiedGive}
                 </p>
               )}
               {mosque.donation_note && (
-                <p className="mt-3 whitespace-pre-line rounded-xl bg-[#e9f2ee] p-3 text-sm text-[#1b4332]">{mosque.donation_note}</p>
+                <p className="mt-3 whitespace-pre-line rounded-xl bg-[#e4eff0] p-3 text-sm text-[#173f4a]">{mosque.donation_note}</p>
               )}
               {wallets.length > 0 && (
                 <>
-                  <ol style={{ listStyleType: lang === 'bn' ? 'bengali' : 'decimal' }} className="mt-4 list-inside space-y-1 text-sm text-[#4b5563]">
+                  <ol style={{ listStyleType: lang === 'bn' ? 'bengali' : 'decimal' }} className="mt-4 list-inside space-y-1 text-sm text-[#5a4338]">
                     <li>{t.step1}</li>
                     <li>{t.step2}</li>
                     <li>{t.step3}</li>
@@ -408,8 +398,8 @@ function MosqueProfile() {
                               {w[lang]}
                               {type && <span className="font-medium"> · {lang === 'bn' ? ACCOUNT_BN[type] ?? type : type}</span>}
                             </p>
-                            <p className="mt-0.5 text-lg font-bold tabular-nums text-[#1f2937]">{num(mosque[`${w.key}_number`], lang)}</p>
-                            {mosque[`${w.key}_name`] && <p className="text-sm text-[#374151]">{t.holder}: <strong>{mosque[`${w.key}_name`]}</strong></p>}
+                            <p className="mt-0.5 text-lg font-bold tabular-nums text-[#33211a]">{num(mosque[`${w.key}_number`], lang)}</p>
+                            {mosque[`${w.key}_name`] && <p className="text-sm text-[#4a342a]">{t.holder}: <strong>{mosque[`${w.key}_name`]}</strong></p>}
                           </div>
                           <CopyButton value={mosque[`${w.key}_number`]} lang={lang} />
                         </div>
@@ -419,14 +409,14 @@ function MosqueProfile() {
                 </>
               )}
               {hasBank && (
-                <div className="mt-3 rounded-xl border border-[#e8e2d9] bg-[#faf8f5] p-4">
-                  <p className="flex items-center gap-2 text-sm font-bold text-[#1b4332]">
+                <div className="mt-3 rounded-xl border border-[#e8d9c2] bg-[#fbf5ea] p-4">
+                  <p className="flex items-center gap-2 text-sm font-bold text-[#173f4a]">
                     <Building2 className="h-4 w-4" /> {t.bank}
                     {mosque.bank_name && ` · ${mosque.bank_name}`}
                   </p>
                   <div className="mt-2 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-xs text-[#6b7280]">{t.accNo}</p>
+                      <p className="text-xs text-[#6b5145]">{t.accNo}</p>
                       <p className="break-all text-lg font-bold tabular-nums">{num(mosque.bank_account_number, lang)}</p>
                     </div>
                     <CopyButton value={mosque.bank_account_number} lang={lang} />
@@ -439,7 +429,7 @@ function MosqueProfile() {
                     ].map(([label, value]) =>
                       value ? (
                         <div key={label} className="flex gap-2">
-                          <dt className="text-[#6b7280]">{label}:</dt>
+                          <dt className="text-[#6b5145]">{label}:</dt>
                           <dd className="font-medium">{value}</dd>
                         </div>
                       ) : null
@@ -460,7 +450,7 @@ function MosqueProfile() {
           )}
 
           {canGive && mosque.donation_updated_at && (
-            <p className="mt-3 text-xs text-[#6b7280]">{t.giveChanged} {formatDay(mosque.donation_updated_at, lang)}</p>
+            <p className="mt-3 text-xs text-[#6b5145]">{t.giveChanged} {formatDay(mosque.donation_updated_at, lang)}</p>
           )}
         </Card>
 
@@ -468,18 +458,18 @@ function MosqueProfile() {
           <Card title={t.staff}>
             <ul className="grid gap-3 sm:grid-cols-2">
               {staff.map((s) => (
-                <li key={s.id} className="flex items-center gap-3 rounded-xl bg-[#faf8f5] p-3">
+                <li key={s.id} className="flex items-center gap-3 rounded-xl bg-[#fbf5ea] p-3">
                   {s.photo_url ? (
                     <img src={s.photo_url} alt={s.name} className="h-14 w-14 rounded-full object-cover" />
                   ) : (
-                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#e9f2ee] text-xl font-bold text-[#1b4332]">
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#e4eff0] text-xl font-bold text-[#173f4a]">
                       {[...(s.name ?? '')][0]}
                     </span>
                   )}
                   <div className="min-w-0">
                     <p className="font-semibold">{s.name}{s.initials ? `, ${s.initials}` : ''}</p>
-                    <p className="text-sm text-emerald-800">{roleName(s.role, lang)}</p>
-                    {(s.degrees || s.bio) && <p className="text-sm text-[#6b7280]">{s.degrees || s.bio}</p>}
+                    <p className="text-sm text-[#173f4a]">{roleName(s.role, lang)}</p>
+                    {(s.degrees || s.bio) && <p className="text-sm text-[#6b5145]">{s.degrees || s.bio}</p>}
                   </div>
                 </li>
               ))}
@@ -501,7 +491,7 @@ function MosqueProfile() {
 
         {(facilities.length > 0 || mosque.description || mosque.capacity) && (
           <Card title={mosque.description ? t.about : t.facilities}>
-            {mosque.description && <p className="mb-4 whitespace-pre-line leading-relaxed text-[#374151]">{mosque.description}</p>}
+            {mosque.description && <p className="mb-4 whitespace-pre-line leading-relaxed text-[#4a342a]">{mosque.description}</p>}
             {mosque.capacity > 0 && (
               <p className="mb-4 text-sm">
                 {t.capacity} <strong>{num(mosque.capacity, lang)}</strong> {t.people}
@@ -509,8 +499,8 @@ function MosqueProfile() {
             )}
             <ul className="flex flex-wrap gap-2">
               {facilities.map(({ en, bn, Icon }) => (
-                <li key={en} className="inline-flex items-center gap-1.5 rounded-lg border border-[#e5e0d8] bg-[#faf8f5] px-3 py-1.5 text-sm">
-                  <Icon className="h-4 w-4 text-[#2d6a4f]" /> {lang === 'bn' ? bn : en}
+                <li key={en} className="inline-flex items-center gap-1.5 rounded-lg border border-[#e8d9c2] bg-[#fbf5ea] px-3 py-1.5 text-sm">
+                  <Icon className="h-4 w-4 text-[#9c4a2f]" /> {lang === 'bn' ? bn : en}
                 </li>
               ))}
             </ul>

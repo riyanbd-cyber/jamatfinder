@@ -8,6 +8,9 @@ import { supabase } from '@/lib/supabase';
 import { useLang } from '@/lib/useLang';
 import { localizeMosqueName } from '@/lib/bnMosque';
 import LanguageToggle from '@/components/LanguageToggle';
+import MosqueScene from '@/components/MosqueScene';
+import PageTop from '@/components/PageTop';
+import { SKIES, skyAbovePaper } from '@/lib/sky';
 import ClaimReview from '@/components/ClaimReview';
 import OwnerDonations from '@/components/OwnerDonations';
 import AuthPanel from '@/components/committee/AuthPanel';
@@ -64,26 +67,33 @@ export default function CommitteePage() {
   const mosque = mosques?.find((m) => m.id === chosen);
 
   return (
-    <div className="min-h-screen bg-[#faf6ef] text-[#1f2937]">
-      <header className="medina-pattern text-white">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4">
-          <Link href="/" className="inline-flex items-center gap-1.5 py-2 text-sm font-medium">
-            <ArrowLeft className="h-4 w-4" /> {bn ? 'মূল পাতা' : 'Home'}
-          </Link>
-          <div className="flex items-center gap-3">
-            {user && (
-              <button type="button" onClick={logout} className="cursor-pointer py-2 text-sm font-medium underline underline-offset-2">
-                {bn ? 'লগআউট' : 'Log out'}
-              </button>
-            )}
-            <LanguageToggle />
+    <div className="min-h-screen">
+      {user === null ? (
+        <header style={{ background: skyAbovePaper(SKIES.asr_jamat), color: SKIES.asr_jamat.ink }} className="overflow-hidden">
+          <div className="mx-auto max-w-3xl px-5 pt-2">
+            <div className="flex items-center justify-between">
+              <Link href="/" className="inline-flex min-h-11 items-center gap-2 font-semibold"><ArrowLeft className="h-5 w-5" /> {bn ? 'মূল পাতা' : 'Home'}</Link>
+              <LanguageToggle />
+            </div>
+            <h1 className="pt-2 text-[34px] font-bold sm:text-center sm:text-5xl">{bn ? 'আপনার মসজিদ, আপনার হাতে' : 'Your mosque, in your hands'}</h1>
+            <p className="mt-1 sm:text-center">{bn ? 'জামাতের সময়, নোটিশ ও দানের তথ্য নিজেরাই হালনাগাদ করুন।' : 'Keep your jamaat times, notices and donation details up to date.'}</p>
           </div>
-        </div>
-      </header>
-      <main className="mx-auto max-w-3xl space-y-4 px-4 py-6">
+          <MosqueScene sky={SKIES.asr_jamat} className="sm:h-60" />
+        </header>
+      ) : (
+        <PageTop
+          back={bn ? 'মূল পাতা' : 'Home'}
+          extra={user && (
+            <button type="button" onClick={logout} className="min-h-11 cursor-pointer px-2 font-semibold underline-offset-4 hover:underline">
+              {bn ? 'লগআউট' : 'Log out'}
+            </button>
+          )}
+        />
+      )}
+      <main className="mx-auto max-w-3xl space-y-4 px-4 pb-10 pt-2">
         {user === null && <AuthPanel lang={lang} />}
         {failed && <p role="alert">{bn ? 'তথ্য আনা যায়নি। ইন্টারনেট দেখে পাতাটি আবার খুলুন।' : 'Could not load your mosque. Check your internet and refresh the page.'}</p>}
-        {(user === undefined || (user && !mosques && !failed)) && <p className="py-12 text-center text-[#6b7280]">{bn ? 'তথ্য আসছে...' : 'Loading...'}</p>}
+        {(user === undefined || (user && !mosques && !failed)) && <p className="py-12 text-center text-[#6b5145]">{bn ? 'তথ্য আসছে...' : 'Loading...'}</p>}
         {user && owner && <ClaimReview lang={lang} onReviewed={() => load(user.id)} />}
         {user && owner && mosques && <OwnerDonations lang={lang} mosques={mosques as { id: string; name: string }[]} />}
         {user && mosques && mosques.length > 1 && (

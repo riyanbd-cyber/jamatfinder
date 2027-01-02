@@ -117,10 +117,10 @@ export default function ClaimForm({ user, lang }: { user: User; lang: Lang }) {
             <Field label={t.area}><input required maxLength={160} value={area} onChange={(e) => setArea(e.target.value)} className={inputClass} /></Field>
           </>
         ) : picked ? (
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-[#e9f2ee] p-4">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-[#e4eff0] p-4">
             <div>
-              <p className="font-semibold text-[#1b4332]">{label(picked.name)}</p>
-              <p className="text-sm text-[#4b5563]">{label(picked.address || picked.area)}</p>
+              <p className="font-semibold text-[#173f4a]">{label(picked.name)}</p>
+              <p className="text-sm text-[#5a4338]">{label(picked.address || picked.area)}</p>
             </div>
             <button type="button" onClick={() => setPicked(null)} className="cursor-pointer text-sm font-semibold underline">{t.change}</button>
           </div>
@@ -128,21 +128,21 @@ export default function ClaimForm({ user, lang }: { user: User; lang: Lang }) {
           <div>
             <Field label={t.search}><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.type} className={inputClass} /></Field>
             {q && (
-              <ul className="mt-2 divide-y divide-[#ece6dc] rounded-xl border border-[#e8e2d9]">
+              <ul className="mt-2 divide-y divide-[#e8d9c2] rounded-xl border border-[#e8d9c2]">
                 {found.map((m) => (
                   <li key={m.id}>
-                    <button type="button" onClick={() => setPicked(m)} className="w-full cursor-pointer px-4 py-3 text-left hover:bg-[#faf8f5]">
+                    <button type="button" onClick={() => setPicked(m)} className="w-full cursor-pointer px-4 py-3 text-left hover:bg-[#fbf5ea]">
                       <span className="block font-semibold">{label(m.name)}</span>
-                      <span className="block text-sm text-[#6b7280]">{label(m.address || m.area)}</span>
+                      <span className="block text-sm text-[#6b5145]">{label(m.address || m.area)}</span>
                     </button>
                   </li>
                 ))}
-                {!found.length && <li className="px-4 py-3 text-sm text-[#6b7280]">{t.none}</li>}
+                {!found.length && <li className="px-4 py-3 text-sm text-[#6b5145]">{t.none}</li>}
               </ul>
             )}
           </div>
         )}
-        <button type="button" onClick={() => setUnlisted(!unlisted)} className="cursor-pointer text-sm font-semibold text-emerald-800 underline underline-offset-2">
+        <button type="button" onClick={() => setUnlisted(!unlisted)} className="cursor-pointer text-sm font-semibold text-[#173f4a] underline underline-offset-2">
           {unlisted ? t.back : t.missing}
         </button>
         <Field label={t.person}><input required maxLength={120} value={person} onChange={(e) => setPerson(e.target.value)} placeholder={t.personEx} className={inputClass} /></Field>

@@ -64,8 +64,8 @@ export default function Dashboard({ mosque, lang, onChange }: { mosque: MosqueRo
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#1b4332]">{localizeMosqueName(mosque.name, undefined, lang)}</h1>
-          <p className="text-sm text-[#6b7280]">{localizeMosqueName(mosque.address || mosque.area, undefined, lang)}</p>
+          <h1 className="text-[28px] font-bold">{localizeMosqueName(mosque.name, undefined, lang)}</h1>
+          <p className="text-sm text-[#6b5145]">{localizeMosqueName(mosque.address || mosque.area, undefined, lang)}</p>
         </div>
         <div className="flex gap-2 text-sm">
           <Link href={`/mosque/${mosque.id}`} className={plainButton}>{bn ? 'পাতা দেখুন' : 'View page'}</Link>
@@ -74,15 +74,15 @@ export default function Dashboard({ mosque, lang, onChange }: { mosque: MosqueRo
       </div>
 
       {finished < steps.length && (
-        <section className="rounded-2xl border border-[#c7dfd3] bg-[#e9f2ee] p-4">
-          <h2 className="font-bold text-[#1b4332]">
+        <section className="rounded-2xl border border-[#b9cdd0] bg-[#e4eff0] p-4">
+          <h2 className="font-bold text-[#173f4a]">
             {bn ? `আপনার পাতা তৈরি করুন: ${num(steps.length, lang)}টির মধ্যে ${num(finished, lang)}টি সম্পন্ন` : `Complete your page: ${finished} of ${steps.length} done`}
           </h2>
           <ul className="mt-2 grid gap-1 sm:grid-cols-2">
             {steps.map((s) => (
               <li key={s.label}>
-                <button type="button" onClick={() => setTab(s.tab)} className={`flex cursor-pointer items-center gap-2 py-1.5 text-left text-sm ${s.done ? 'text-[#4b5563]' : 'font-semibold underline underline-offset-2'}`}>
-                  {s.done ? <Check className="h-4 w-4 text-emerald-700" /> : <Circle className="h-4 w-4" />} {s.label}
+                <button type="button" onClick={() => setTab(s.tab)} className={`flex cursor-pointer items-center gap-2 py-1.5 text-left text-sm ${s.done ? 'text-[#5a4338]' : 'font-semibold underline underline-offset-2'}`}>
+                  {s.done ? <Check className="h-4 w-4 text-[#9c4a2f]" /> : <Circle className="h-4 w-4" />} {s.label}
                 </button>
               </li>
             ))}
@@ -90,7 +90,7 @@ export default function Dashboard({ mosque, lang, onChange }: { mosque: MosqueRo
         </section>
       )}
 
-      <nav className="sticky top-0 z-10 grid grid-cols-5 gap-1 rounded-xl bg-[#efe7da] p-1">
+      <nav className="sticky top-0 z-10 grid grid-cols-5 gap-1 rounded-xl bg-[#f0e4d0] p-1">
         {TABS.map((x) => (
           <button
             key={x.key}
@@ -100,7 +100,7 @@ export default function Dashboard({ mosque, lang, onChange }: { mosque: MosqueRo
               setTab(x.key);
               setNote(null);
             }}
-            className={`cursor-pointer rounded-lg px-0.5 py-3 text-xs font-semibold sm:text-sm ${tab === x.key ? 'bg-white text-[#1b4332] shadow-sm' : 'text-[#6b5d4c]'}`}
+            className={`cursor-pointer rounded-lg px-0.5 py-3 text-xs font-semibold sm:text-sm ${tab === x.key ? 'bg-[#9c4a2f] text-[#fff9ee]' : 'text-[#5a4338]'}`}
           >
             {x[lang]}
           </button>

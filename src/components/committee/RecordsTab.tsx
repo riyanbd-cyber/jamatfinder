@@ -55,10 +55,10 @@ export default function RecordsTab({ mosque, lang }: TabProps) {
   }
 
   const row = (d: Donation) => (
-    <li key={d.id} className="rounded-xl bg-[#faf8f5] p-4">
+    <li key={d.id} className="rounded-xl bg-[#fbf5ea] p-4">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-lg font-bold">{taka(d.amount, lang)}</p>
-        <p className="text-sm text-[#6b7280]">{formatDay(d.created_at, lang)}</p>
+        <p className="text-sm text-[#6b5145]">{formatDay(d.created_at, lang)}</p>
       </div>
       <p className="text-sm">{(d.work_id && titles[d.work_id]) || t.general} · {d.donor_name ?? t.anon}</p>
       <p className="mt-1 break-all text-sm">{methodName(d.method, lang)} · {t.trx}: <strong>{d.trx_id}</strong></p>
@@ -79,11 +79,11 @@ export default function RecordsTab({ mosque, lang }: TabProps) {
     <>
       <Section title={t.waiting} hint={t.hint}>
         <NoteBox note={note} />
-        {lists && (lists.pending.length ? <ul className="space-y-3">{lists.pending.map(row)}</ul> : <p className="text-sm text-[#6b7280]">{t.none}</p>)}
+        {lists && (lists.pending.length ? <ul className="space-y-3">{lists.pending.map(row)}</ul> : <p className="text-sm text-[#6b5145]">{t.none}</p>)}
       </Section>
       <Section title={t.done} hint={t.doneHint}>
         <Link href={`/mosque/${mosque.id}/report`} className={plainButton}>{t.report}</Link>
-        {lists && (lists.confirmed.length ? <ul className="space-y-3">{lists.confirmed.map(row)}</ul> : <p className="text-sm text-[#6b7280]">{t.noneDone}</p>)}
+        {lists && (lists.confirmed.length ? <ul className="space-y-3">{lists.confirmed.map(row)}</ul> : <p className="text-sm text-[#6b5145]">{t.noneDone}</p>)}
       </Section>
       {lists && lists.rejected.length > 0 && <Section title={t.missing}><ul className="space-y-3">{lists.rejected.map(row)}</ul></Section>}
     </>
