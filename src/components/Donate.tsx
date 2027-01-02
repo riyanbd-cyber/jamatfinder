@@ -26,6 +26,8 @@ const COPY = {
     bank: 'Bank', branch: 'Branch', routing: 'Routing number', trx: 'After paying, paste the transaction ID here', trxHint: 'It is in the message you get after paying. You can leave this page to pay. Your details will still be here.',
     done: 'Done', busy: 'Saving...', badTrx: 'Check the transaction ID. It has letters and numbers, without spaces.', twice: 'This transaction ID has already been recorded.',
     thanks: 'JazakAllahu khairan. May Allah accept your donation.', after: 'The mosque can now see your donation and transaction ID.', receipt: 'See my receipt', again: 'Donate again',
+    follow: 'Want to see the finished work?', followHint: 'Leave your email and we will send you one message when the mosque finishes it. The mosque does not see your email.', email: 'Your email (optional)', followSend: 'Tell me when it is finished', followed: 'Done. We will email you when the work is finished, in sha Allah.', badEmail: 'Check the email address.',
+    later: 'Keep your receipt link. When the work is finished, you will see the photo there.',
   },
   bn: {
     intro: (m: string) => `এই তথ্যগুলো দিলেই মসজিদের ${m} নম্বর পাবেন।`, number: 'দানের', name: 'আপনার নাম', hide: 'আমার নাম গোপন রাখুন',
@@ -38,6 +40,8 @@ const COPY = {
     bank: 'ব্যাংক', branch: 'শাখা', routing: 'রাউটিং নম্বর', trx: 'টাকা পাঠানোর পর ট্রানজেকশন আইডি এখানে দিন', trxHint: 'টাকা পাঠানোর পর যে মেসেজ পাবেন, তাতে এটি থাকে। টাকা পাঠাতে এই পাতা থেকে বের হলেও আপনার তথ্য থেকে যাবে।',
     done: 'সম্পন্ন করুন', busy: 'সংরক্ষণ হচ্ছে...', badTrx: 'ট্রানজেকশন আইডি মিলিয়ে দেখুন। এতে ইংরেজি অক্ষর ও সংখ্যা থাকে, ফাঁকা জায়গা থাকে না।', twice: 'এই ট্রানজেকশন আইডি আগেই জমা দেওয়া হয়েছে।',
     thanks: 'জাযাকাল্লাহু খাইরান। আল্লাহ আপনার দান কবুল করুন।', after: 'মসজিদ এখন আপনার দান ও ট্রানজেকশন আইডি দেখতে পাবে।', receipt: 'আমার রসিদ দেখুন', again: 'আবার দান করুন',
+    follow: 'শেষ হওয়া কাজটি দেখতে চান?', followHint: 'ইমেইল দিলে মসজিদ কাজ শেষ করার পর আমরা আপনাকে একটি বার্তা পাঠাব। মসজিদ আপনার ইমেইল দেখবে না।', email: 'আপনার ইমেইল (ঐচ্ছিক)', followSend: 'কাজ শেষ হলে জানান', followed: 'ঠিক আছে। কাজ শেষ হলে আপনাকে ইমেইলে জানাব, ইনশাআল্লাহ।', badEmail: 'ইমেইল ঠিকানা মিলিয়ে দেখুন।',
+    later: 'রসিদের লিংকটি রেখে দিন। কাজ শেষ হলে সেখানে ছবি দেখতে পাবেন।',
   },
 };
 const ACCOUNT_BN: Record<string, string> = { Personal: 'পার্সোনাল', Merchant: 'মার্চেন্ট', Agent: 'এজেন্ট' };
@@ -76,17 +80,50 @@ function savedDraft(key: string): Draft {
   }
 }
 
+/** Shown after giving for one need. Emails are only asked for once the site can really send them. */
+function Follow({ code, lang }: { code: string; lang: Lang }) {
+  const t = COPY[lang];
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<Note>(null);
+  if (process.env.NEXT_PUBLIC_DONOR_EMAILS !== 'on') return <p>{t.later}</p>;
+  if (note?.ok) return <NoteBox note={note} />;
+  return (
+    <form
+      noValidate
+      className="space-y-3 rounded-xl bg-white p-4"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return setNote({ ok: false, text: t.badEmail });
+        setBusy(true);
+        const { error } = await supabase.rpc('follow_donation', { code, address: email.trim(), language: lang });
+        setBusy(false);
+        setNote(error ? { ok: false, text: errorText(error, lang) } : { ok: true, text: t.followed });
+      }}
+    >
+      <div>
+        <p className="font-bold">{t.follow}</p>
+        <p className="text-sm text-[#5a4338]">{t.followHint}</p>
+      </div>
+      <Field label={t.email}><input type="email" autoComplete="email" maxLength={200} value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} /></Field>
+      <NoteBox note={note} />
+      <button type="submit" disabled={busy} className={`${mainButton} w-full`}>{busy ? t.busy : t.followSend}</button>
+    </form>
+  );
+}
+
 /** Two short details first, then the number to pay, then the transaction ID. The money goes straight to the mosque. */
-export default function Donate({ mosque, lang, projects }: {
-  mosque: { id: string } & Record<string, string | null>; lang: Lang; projects: { id: string; title: string }[];
+export default function Donate({ mosque, lang, projects, start }: {
+  mosque: { id: string } & Record<string, string | null>; lang: Lang; projects: { id: string; title: string }[]; start?: string;
 }) {
   const t = COPY[lang];
   const key = `jf_give_${mosque.id}`;
   const methods = [...WALLETS.filter((w) => mosque[`${w.key}_number`]).map((w) => w.key as string), ...(mosque.bank_account_number ? ['bank'] : [])];
-  const [f, setF] = useState(() => savedDraft(key));
+  const [f, setF] = useState(() => (start ? { ...savedDraft(key), work: start, paying: false } : savedDraft(key)));
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<Note>(null);
   const [code, setCode] = useState('');
+  const [forWork, setForWork] = useState(false);
   const put = (values: Partial<Draft>) => {
     setNote(null);
     setF((old) => ({ ...old, ...values }));
@@ -117,14 +154,16 @@ export default function Donate({ mosque, lang, projects }: {
     e.preventDefault();
     const trx = toEnDigits(f.trx).replace(/\s/g, '').toUpperCase();
     if (!/^[A-Z0-9/._-]{4,40}$/.test(trx)) return setNote({ ok: false, text: t.badTrx });
+    const work = projects.some((p) => p.id === f.work) ? f.work : null;
     setBusy(true);
     setNote(null);
     const { data, error } = await supabase.rpc('record_donation', {
-      target: mosque.id, work: projects.some((p) => p.id === f.work) ? f.work : null, paid, via, trx, donor: f.hide ? null : f.name,
+      target: mosque.id, work, paid, via, trx, donor: f.hide ? null : f.name,
     });
     setBusy(false);
     if (error) return setNote({ ok: false, text: error.code === '23505' ? t.twice : errorText(error, lang) });
     setF(blank);
+    setForWork(work !== null);
     setCode(data as string);
   }
 
@@ -133,6 +172,7 @@ export default function Donate({ mosque, lang, projects }: {
       <div role="status" className="mt-4 space-y-3 rounded-xl border border-[#b9cdd0] bg-[#e4eff0] p-4 text-[#173f4a]">
         <p className="text-lg font-bold">{t.thanks}</p>
         <p>{t.after}</p>
+        {forWork && <Follow code={code} lang={lang} />}
         <Link href={`/receipt/${code}`} className={`${mainButton} w-full`}>{t.receipt}</Link>
         <button type="button" onClick={() => setCode('')} className="min-h-11 cursor-pointer text-sm font-semibold underline underline-offset-2">{t.again}</button>
       </div>
@@ -185,7 +225,10 @@ export default function Donate({ mosque, lang, projects }: {
   return (
     <form onSubmit={finish} noValidate className="mt-4 space-y-4">
       <p className="flex items-center justify-between gap-3 border-b border-[#e8d9c2] pb-2">
-        <span className="min-w-0 break-words"><strong>{taka(paid, lang)}</strong> · {f.hide ? t.hidden : f.name}</span>
+        <span className="min-w-0 break-words">
+          <strong>{taka(paid, lang)}</strong> · {f.hide ? t.hidden : f.name}
+          {projects.some((p) => p.id === f.work) && <span className="block text-sm text-[#5a4338]">{projects.find((p) => p.id === f.work)!.title}</span>}
+        </span>
         <button type="button" onClick={() => put({ paying: false })} className="min-h-11 shrink-0 cursor-pointer text-sm font-semibold underline">{t.change}</button>
       </p>
       {methods.length > 1 && (

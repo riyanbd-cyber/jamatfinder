@@ -12,13 +12,14 @@ import PageTop from '@/components/PageTop';
 import MosqueScene from '@/components/MosqueScene';
 import NearbyWithTimes from '@/components/NearbyWithTimes';
 import Donate from '@/components/Donate';
+import MosqueNeeds, { type WorkUpdate } from '@/components/MosqueNeeds';
 import ReportTime from '@/components/ReportTime';
 import MosqueLedBoard from '@/components/MosqueLedBoard';
 import { localizeMosqueName } from '@/lib/bnMosque';
 import { useLang } from '@/lib/useLang';
 import { clockText, leftText } from '@/lib/jamaatNow';
 import { SKIES, skyKeyAt } from '@/lib/sky';
-import { PRAYERS, WALLETS, directionsUrl, formatDay, formatJamaat, hasTimes, nextJamaat, num, onlyConfirmedTimes, roleName, taka } from '@/lib/mosqueInfo';
+import { PRAYERS, WALLETS, directionsUrl, formatDay, formatJamaat, hasTimes, nextJamaat, num, onlyConfirmedTimes, roleName, type Work } from '@/lib/mosqueInfo';
 
 const COPY = {
   en: {
@@ -33,9 +34,9 @@ const COPY = {
     giveIntro: 'Your donation goes straight to the mosque. Jamat Finder does not handle the money.',
     unverifiedGive: 'The committee has not verified this page yet. Please confirm the number with the mosque before sending money.',
     noGive: 'This mosque has not added its donation details yet.',
-    projects: 'What your donation supports',
-    raised: 'raised', left: 'still needed', anyAmount: 'Even ৳10 counts.', goal: 'Goal', done: 'Completed', active: 'In progress', staff: 'Imam and staff',
-    giveChanged: 'Donation details last changed on', used: 'How the money was used', spent: 'spent', photos: 'Photos', about: 'About this mosque', repair: 'Repair', build: 'Construction',
+    projects: 'What this mosque needs',
+    anyAmount: 'Even ৳10 counts.', staff: 'Imam and staff',
+    giveChanged: 'Donation details last changed on', photos: 'Photos', about: 'About this mosque', 
   },
   bn: {
     loading: 'মসজিদের তথ্য আসছে...', notFound: 'মসজিদ পাওয়া যায়নি।', back: 'সব মসজিদ',
@@ -49,9 +50,9 @@ const COPY = {
     giveIntro: 'আপনার দান সরাসরি মসজিদে যায়। জামাত ফাইন্ডার কোনো টাকা গ্রহণ করে না।',
     unverifiedGive: 'কমিটি এখনো এই পাতা যাচাই করেনি। টাকা পাঠানোর আগে মসজিদের সঙ্গে নম্বরটি মিলিয়ে নিন।',
     noGive: 'এই মসজিদ এখনো দানের তথ্য যোগ করেনি।',
-    projects: 'আপনার দান যে কাজে লাগবে',
-    raised: 'সংগৃহীত', left: 'আরও প্রয়োজন', anyAmount: '১০ টাকাও মূল্যবান।', goal: 'লক্ষ্য', done: 'সম্পন্ন', active: 'চলমান', staff: 'ইমাম ও কর্মীবৃন্দ',
-    giveChanged: 'দানের তথ্য সর্বশেষ পরিবর্তন:', used: 'টাকা যেভাবে খরচ হয়েছে', spent: 'খরচ', photos: 'ছবি', about: 'মসজিদ পরিচিতি', repair: 'মেরামত', build: 'নির্মাণ',
+    projects: 'এই মসজিদের যা প্রয়োজন',
+    anyAmount: '১০ টাকাও মূল্যবান।', staff: 'ইমাম ও কর্মীবৃন্দ',
+    giveChanged: 'দানের তথ্য সর্বশেষ পরিবর্তন:', photos: 'ছবি', about: 'মসজিদ পরিচিতি', 
   },
 };
 
@@ -78,8 +79,9 @@ function MosqueProfile() {
   const t = COPY[lang];
   const [mosque, setMosque] = useState<any>(null);
   const [staff, setStaff] = useState<any[]>([]);
-  const [works, setWorks] = useState<any[]>([]);
-  const [updates, setUpdates] = useState<{ id: string; work_id: string; body: string; spent_amount: number | null; created_at: string }[]>([]);
+  const [works, setWorks] = useState<Work[]>([]);
+  const [chosen, setChosen] = useState({ work: '', count: 0 });
+  const [updates, setUpdates] = useState<WorkUpdate[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
   const [shared, setShared] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
@@ -117,7 +119,7 @@ function MosqueProfile() {
 
   useEffect(() => {
     // The page is filled in after it opens, so the browser cannot jump to the donation part by itself.
-    if (state === 'ready' && window.location.hash === '#donate') document.getElementById('donate')?.scrollIntoView();
+    if (state === 'ready' && ['#donate', '#needs'].includes(window.location.hash)) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
   }, [state]);
 
   if (state === 'loading') return <Center>{t.loading}</Center>;
@@ -145,6 +147,12 @@ function MosqueProfile() {
     { on: mosque.wheelchair_accessible, en: 'Wheelchair access', bn: 'হুইলচেয়ার সুবিধা', Icon: Accessibility },
     { on: mosque.has_parking, en: 'Parking', bn: 'পার্কিং', Icon: Car },
   ].filter((f) => f.on);
+
+  function giveFor(work: string) {
+    // A new count opens the form again from its first step, with this need already chosen.
+    setChosen((old) => ({ work, count: old.count + 1 }));
+    document.getElementById('donate')?.scrollIntoView({ behavior: 'smooth' });
+  }
 
   async function share() {
     const url = window.location.href;
@@ -260,7 +268,7 @@ function MosqueProfile() {
             <Navigation className="h-5 w-5" /> {t.directions}
           </a>
           {canGive && (
-            <a href="#donate" className={`${action} bg-[#9c4a2f] text-[#fff9ee] hover:bg-[#6f2f1b]`}>
+            <a href={works.some((w) => w.status !== 'completed') ? '#needs' : '#donate'} className={`${action} bg-[#9c4a2f] text-[#fff9ee] hover:bg-[#6f2f1b]`}>
               <HandHeart className="h-5 w-5" /> {t.donate}
             </a>
           )}
@@ -280,62 +288,14 @@ function MosqueProfile() {
           </section>
         )}
 
+        {works.length > 0 && (
+          <section id="needs" className="scroll-mt-4 pt-2">
+            <h2 className="mb-3 text-2xl font-bold">{t.projects}</h2>
+            <MosqueNeeds works={works} updates={updates} lang={lang} onGive={canGive ? giveFor : undefined} />
+          </section>
+        )}
+
         <Card title={t.giveTitle} id="donate">
-          {works.length > 0 && (
-            <div className="mb-6 border-b border-[#e8d9c2] pb-6">
-              <h3 className="font-bold text-[#173f4a]">{t.projects}</h3>
-              <div className="mt-3 space-y-4">
-                {works.map((w) => {
-                  const goal = Number(w.target_amount || w.budget_bdt || 0);
-                  const raised = Number(w.raised_amount || 0);
-                  const pct = goal > 0 ? Math.min(100, Math.round((raised / goal) * 100)) : 0;
-                  const type = w.work_type === 'repair' ? t.repair : w.work_type ? t.build : '';
-                  return (
-                    <article key={w.id} className="rounded-xl bg-[#ddecee] p-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <h4 className="font-semibold">{w.title}</h4>
-                        <span className="shrink-0 text-xs font-semibold text-[#173f4a]">
-                          {w.status === 'completed' ? t.done : t.active}
-                        </span>
-                      </div>
-                      {type && <p className="mt-0.5 text-xs text-[#6b5145]">{type}</p>}
-                      {w.description && <p className="mt-2 whitespace-pre-line text-sm text-[#5a4338]">{w.description}</p>}
-                      {goal > 0 && (
-                        <>
-                          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white">
-                            <div className="h-full rounded-full bg-[#9c4a2f]" style={{ width: `${pct}%` }} />
-                          </div>
-                          <p className="mt-2 flex justify-between text-sm">
-                            <span className="font-semibold">{taka(raised, lang)} {t.raised} ({num(pct, lang)}%)</span>
-                            <span className="text-[#6b5145]">{t.goal} {taka(goal, lang)}</span>
-                          </p>
-                          {w.status !== 'completed' && raised < goal && (
-                            <p className="mt-1 text-sm font-semibold text-amber-800">{taka(goal - raised, lang)} {t.left}</p>
-                          )}
-                        </>
-                      )}
-                      {updates.some((u) => u.work_id === w.id) && (
-                        <div className="mt-3 border-t border-[#e8d9c2] pt-3 text-sm">
-                          <p className="font-semibold">{t.used}</p>
-                          <ul className="mt-1 space-y-2">
-                            {updates.filter((u) => u.work_id === w.id).map((u) => (
-                              <li key={u.id}>
-                                <p className="whitespace-pre-line">{u.body}</p>
-                                <p className="text-xs text-[#6b5145]">
-                                  {formatDay(u.created_at, lang)}{u.spent_amount !== null && ` · ${taka(u.spent_amount, lang)} ${t.spent}`}
-                                </p>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                      {w.bank_details && <p className="mt-2 whitespace-pre-line text-sm">{w.bank_details}</p>}
-                    </article>
-                  );
-                })}
-              </div>
-            </div>
-          )}
           {!canGive ? (
             <p className="text-sm text-[#6b5145]">{t.noGive}</p>
           ) : (
@@ -350,7 +310,7 @@ function MosqueProfile() {
               {mosque.donation_note && (
                 <p className="mt-3 whitespace-pre-line rounded-xl bg-[#e4eff0] p-3 text-sm text-[#173f4a]">{mosque.donation_note}</p>
               )}
-              <Donate mosque={mosque} lang={lang} projects={works.filter((w) => w.status !== 'completed')} />
+              <Donate key={chosen.count} start={chosen.work} mosque={mosque} lang={lang} projects={works.filter((w) => w.status !== 'completed')} />
             </>
           )}
 

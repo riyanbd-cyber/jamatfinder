@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { HandHeart, Navigation } from 'lucide-react';
 import { localizeMosqueName } from '@/lib/bnMosque';
-import { PRAYERS, directionsUrl, hasTimes, taka } from '@/lib/mosqueInfo';
+import { PRAYERS, directionsUrl, hasTimes, raisedTotal, taka } from '@/lib/mosqueInfo';
 import { awayText, clockText, leftText, walkMinutes, WALKABLE_KM, type Jamaat } from '@/lib/jamaatNow';
 import type { Mosque, Need } from '@/lib/useMosques';
 import type { Lang } from '@/lib/useLang';
@@ -54,11 +54,11 @@ export default function MosqueRow({ mosque: m, lang, need }: { mosque: Listed; l
         )}
       </div>
       {need && m.canGive && (
-        <Link href={`/mosque/${m.id}#donate`} className="relative z-10 mt-3 flex items-start gap-2.5 rounded-xl bg-[#ddecee] px-3.5 py-2.5 text-sm text-[#173f4a]">
+        <Link href={`/mosque/${m.id}#needs`} className="relative z-10 mt-3 flex items-start gap-2.5 rounded-xl bg-[#ddecee] px-3.5 py-2.5 text-sm text-[#173f4a]">
           <HandHeart className="mt-0.5 h-5 w-5 shrink-0" />
           <span>
             <strong>{t.needs}: {need.title}</strong>
-            <span className="block">{t.of(taka(need.raised_amount ?? 0, lang), taka(need.target_amount!, lang))}</span>
+            <span className="block">{t.of(taka(raisedTotal(need), lang), taka(need.target_amount!, lang))}</span>
           </span>
         </Link>
       )}

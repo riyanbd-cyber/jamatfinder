@@ -127,3 +127,17 @@ export function formatDay(value: string, lang: Lang): string {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka',
   });
 }
+
+export type Work = {
+  id: string; title: string; description: string | null; status: string; work_type: string | null; target_amount: number | null; budget_bdt: number | null;
+  raised_amount: number | null; box_amount: number | null; need_photo_url: string | null; done_photo_url: string | null; done_note: string | null; bank_details: string | null;
+};
+
+/** Confirmed donations through this site, plus what the mosque collected itself. */
+export function raisedTotal(w: { raised_amount: number | null; box_amount?: number | null }): number {
+  return Number(w.raised_amount ?? 0) + Number(w.box_amount ?? 0);
+}
+
+export function goalOf(w: { target_amount: number | null; budget_bdt?: number | null }): number {
+  return Number(w.target_amount || w.budget_bdt || 0);
+}

@@ -17,7 +17,7 @@ const COPY = {
     home: 'Mosque page', print: 'Print', confirmed: 'Donation receipt', pending: 'Waiting for the mosque to confirm', rejected: 'The mosque could not find this payment',
     pendingHint: 'Save this link and come back later. The receipt will be ready after the mosque finds your payment.',
     rejectedHint: 'Check the transaction ID with the mosque. If it was typed wrongly, you can record the donation again.',
-    amount: 'Amount', project: 'For', general: 'General donation', date: 'Recorded on', checked: 'Confirmed on', method: 'Sent by', trx: 'Transaction ID', name: 'Donor', anon: 'Anonymous donor',
+    amount: 'Amount', project: 'For', general: 'General donation', date: 'Recorded on', checked: 'Confirmed on', method: 'Sent by', trx: 'Transaction ID', name: 'Donor', anon: 'Anonymous donor', done: 'The work you donated for is finished, alhamdulillah',
     foot: 'The mosque committee confirmed receiving this payment. The money went straight to the mosque. Recorded through jamatfinderbd.com.',
   },
   bn: {
@@ -25,13 +25,14 @@ const COPY = {
     home: 'মসজিদের পাতা', print: 'প্রিন্ট করুন', confirmed: 'দানের রসিদ', pending: 'মসজিদের নিশ্চিত করা বাকি আছে', rejected: 'মসজিদ এই টাকা খুঁজে পায়নি',
     pendingHint: 'লিংকটি রেখে দিন এবং পরে আবার দেখুন। মসজিদ টাকা মিলিয়ে দেখার পর রসিদ তৈরি হবে।',
     rejectedHint: 'মসজিদের সঙ্গে ট্রানজেকশন আইডি মিলিয়ে নিন। ভুল লেখা হয়ে থাকলে আবার জমা দিতে পারবেন।',
-    amount: 'পরিমাণ', project: 'যে কাজের জন্য', general: 'সাধারণ দান', date: 'জমা দেওয়ার তারিখ', checked: 'নিশ্চিত হওয়ার তারিখ', method: 'যেভাবে পাঠানো হয়েছে', trx: 'ট্রানজেকশন আইডি', name: 'দাতা', anon: 'নাম প্রকাশে অনিচ্ছুক',
+    amount: 'পরিমাণ', project: 'যে কাজের জন্য', general: 'সাধারণ দান', date: 'জমা দেওয়ার তারিখ', checked: 'নিশ্চিত হওয়ার তারিখ', method: 'যেভাবে পাঠানো হয়েছে', trx: 'ট্রানজেকশন আইডি', name: 'দাতা', anon: 'নাম প্রকাশে অনিচ্ছুক', done: 'আলহামদুলিল্লাহ, আপনার দানের কাজটি শেষ হয়েছে',
     foot: 'মসজিদ কমিটি এই টাকা পাওয়ার কথা নিশ্চিত করেছে। টাকা সরাসরি মসজিদে গেছে। jamatfinderbd.com-এর মাধ্যমে তথ্য সংরক্ষিত।',
   },
 };
 type Data = {
   mosque_id: string; mosque: string; address: string; project: string | null; amount: number; method: string; trx_id: string;
   donor_name: string | null; status: 'pending' | 'confirmed' | 'rejected'; created_at: string; reviewed_at: string | null;
+  finished?: boolean; done_photo?: string | null; done_note?: string | null;
 };
 
 function Receipt() {
@@ -91,6 +92,16 @@ function Receipt() {
           </p>
           </div>
         </article>
+        {data.finished && data.status !== 'rejected' && (
+          <section className="mt-4 overflow-hidden rounded-[18px] border border-[#e8d9c2] bg-white print:hidden">
+            {data.done_photo && <img src={data.done_photo} alt={data.project ?? ''} className="aspect-[4/3] w-full object-cover" />}
+            <div className="p-5">
+              <h2 className="text-xl font-bold text-[#14532d]">{t.done}</h2>
+              <p className="mt-1 font-semibold">{data.project}</p>
+              {data.done_note && <p className="mt-1 whitespace-pre-line">{data.done_note}</p>}
+            </div>
+          </section>
+        )}
       </main>
     </div>
   );

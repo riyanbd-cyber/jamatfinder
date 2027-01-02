@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { supabase } from './supabase';
-import { onlyConfirmedTimes } from './mosqueInfo';
+import { onlyConfirmedTimes, raisedTotal } from './mosqueInfo';
 import type { Spot, Times } from './jamaatNow';
 
 export type Mosque = {
@@ -10,7 +10,7 @@ export type Mosque = {
   has_women_space: boolean | null; women_prayer_space: boolean | null; has_parking: boolean | null;
   admin_user_id: string | null; times_confirmed_at: string | null; canGive: boolean;
 } & Times;
-export type Need = { mosque_id: string; title: string; target_amount: number | null; raised_amount: number | null };
+export type Need = { mosque_id: string; title: string; target_amount: number | null; raised_amount: number | null; box_amount: number | null };
 type Data = { mosques: Mosque[]; needs: Record<string, Need> };
 
 const COLUMNS =
@@ -25,7 +25,7 @@ async function fetchAll(): Promise<Data | null> {
   if (saved && Date.now() - saved.at < 60000) return saved.data;
   const [list, works] = await Promise.all([
     supabase.from('mosques').select(COLUMNS).order('name'),
-    supabase.from('mosque_works').select('mosque_id, title, target_amount, raised_amount').neq('status', 'completed').gt('target_amount', 0).order('created_at'),
+    supabase.from('mosque_works').select('mosque_id, title, target_amount, raised_amount, box_amount').neq('status', 'completed').gt('target_amount', 0).order('created_at'),
   ]);
   if (list.error || !list.data) return null;
   const mosques = (list.data as unknown as (Mosque & Record<string, string | null>)[]).map((m) => ({
@@ -33,7 +33,7 @@ async function fetchAll(): Promise<Data | null> {
     canGive: Boolean(m.bkash_number || m.nagad_number || m.rocket_number || m.upay_number || m.bank_account_number),
   }));
   // The newest project that still needs money is the one shown in lists.
-  const open = ((works.data ?? []) as Need[]).filter((w) => (w.raised_amount ?? 0) < w.target_amount!);
+  const open = ((works.data ?? []) as Need[]).filter((w) => raisedTotal(w) < w.target_amount!);
   const data = { mosques, needs: Object.fromEntries(open.map((w) => [w.mosque_id, w])) };
   saved = { at: Date.now(), data };
   return data;
