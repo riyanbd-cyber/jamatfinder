@@ -37,7 +37,10 @@ const TABS = [
 
 export default function Dashboard({ mosque, lang, onChange }: { mosque: MosqueRow; lang: Lang; onChange: (row: MosqueRow) => void }) {
   const bn = lang === 'bn';
-  const [tab, setTab] = useState('times');
+  const [tab, setTab] = useState(() => {
+    const link = new URLSearchParams(window.location.search);
+    return link.get('mosque') === mosque.id && link.get('tab') === 'donate' ? 'donate' : 'times';
+  });
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<Note>(null);
 

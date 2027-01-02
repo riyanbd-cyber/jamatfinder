@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ClipboardList } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useLang } from '@/lib/useLang';
 import { localizeMosqueName } from '@/lib/bnMosque';
@@ -16,6 +16,7 @@ import OwnerDonations from '@/components/OwnerDonations';
 import AuthPanel from '@/components/committee/AuthPanel';
 import ClaimForm from '@/components/committee/ClaimForm';
 import Dashboard, { type MosqueRow } from '@/components/committee/Dashboard';
+import { VISIT_DRAFT } from '@/lib/visits';
 import { Field, inputClass } from '@/components/committee/ui';
 
 export default function CommitteePage() {
@@ -49,7 +50,9 @@ export default function CommitteePage() {
     }
     setOwner(Boolean(isOwner.data));
     setMosques(list);
-    setChosen((old) => old || (list.length === 1 ? list[0].id : ''));
+    // The visit form links here with the mosque that was just saved.
+    const wanted = new URLSearchParams(window.location.search).get('mosque');
+    setChosen((old) => (list.some((m) => m.id === wanted) ? wanted! : old || (list.length === 1 ? list[0].id : '')));
   }, []);
 
   useEffect(() => {
@@ -59,6 +62,7 @@ export default function CommitteePage() {
 
   async function logout() {
     await supabase.auth.signOut({ scope: 'local' });
+    localStorage.removeItem(VISIT_DRAFT);
     setMosques(null);
     setOwner(false);
     setChosen('');
@@ -94,6 +98,15 @@ export default function CommitteePage() {
         {user === null && <AuthPanel lang={lang} />}
         {failed && <p role="alert">{bn ? 'তথ্য আনা যায়নি। ইন্টারনেট দেখে পাতাটি আবার খুলুন।' : 'Could not load your mosque. Check your internet and refresh the page.'}</p>}
         {(user === undefined || (user && !mosques && !failed)) && <p className="py-12 text-center text-[#6b5145]">{bn ? 'তথ্য আসছে...' : 'Loading...'}</p>}
+        {user && owner && (
+          <Link href="/admin/visit" className="flex items-center gap-4 rounded-[18px] bg-[#173f4a] p-5 text-[#fff9ee]">
+            <ClipboardList className="h-7 w-7 shrink-0" />
+            <span>
+              <span className="block text-lg font-bold">{bn ? 'মসজিদ পরিদর্শন' : 'Mosque visits'}</span>
+              <span className="block text-sm">{bn ? 'মসজিদে বসেই সময়, ছবি ও অবস্থান যোগ করুন' : 'Add times, a photo and the location while you are there'}</span>
+            </span>
+          </Link>
+        )}
         {user && owner && <ClaimReview lang={lang} onReviewed={() => load(user.id)} />}
         {user && owner && mosques && <OwnerDonations lang={lang} mosques={mosques as { id: string; name: string }[]} />}
         {user && mosques && mosques.length > 1 && (

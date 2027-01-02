@@ -5,14 +5,27 @@ import { MapPin } from 'lucide-react';
 import { hasLocation, num } from '@/lib/mosqueInfo';
 import { removePhoto, uploadPhoto } from '@/lib/uploadPhoto';
 import { errorText } from '@/lib/errors';
+import { findSpot, type ExactSpot } from '@/lib/findSpot';
 import type { TabProps } from './Dashboard';
 import { Field, FileButton, NoteBox, RemoveButton, Section, inputClass, mainButton, plainButton, type Note } from './ui';
 
-const FACILITIES = [
+export const FACILITIES = [
   ['has_ac', 'AC', 'এসি'], ['has_wudu', 'Wudu area', 'অজুখানা'], ['has_washroom', 'Washroom', 'ওয়াশরুম'],
   ['women', "Women's prayer space", 'মহিলাদের নামাজের জায়গা'], ['lift', 'Lift', 'লিফট'],
   ['wheelchair_accessible', 'Wheelchair access', 'হুইলচেয়ার সুবিধা'], ['has_parking', 'Parking', 'পার্কিং'],
 ] as const;
+
+/** Some facilities are stored in two columns, so they are always read and saved together. */
+export function startingFacilities(mosque: Record<string, unknown>): Record<string, boolean> {
+  return {
+    ...Object.fromEntries(FACILITIES.map(([key]) => [key, Boolean(mosque[key])])),
+    women: Boolean(mosque.has_women_space || mosque.women_prayer_space),
+    lift: Boolean(mosque.has_elevator || mosque.has_lift),
+  };
+}
+export function facilitiesToSave({ women, lift, ...rest }: Record<string, boolean>) {
+  return { ...rest, has_women_space: women, women_prayer_space: women, has_elevator: lift, has_lift: lift };
+}
 
 const COPY = {
   en: {
@@ -49,14 +62,10 @@ export default function PageTab({ mosque, lang, save, busy }: TabProps) {
   const [address, setAddress] = useState(mosque.address ?? '');
   const [words, setWords] = useState(mosque.description ?? '');
   const [capacity, setCapacity] = useState(mosque.capacity ? String(mosque.capacity) : '');
-  const [on, setOn] = useState<Record<string, boolean>>({
-    ...Object.fromEntries(FACILITIES.map(([key]) => [key, Boolean(mosque[key])])),
-    women: Boolean(mosque.has_women_space || mosque.women_prayer_space),
-    lift: Boolean(mosque.has_elevator || mosque.has_lift),
-  });
+  const [on, setOn] = useState(() => startingFacilities(mosque));
   const [uploading, setUploading] = useState(false);
   const [locating, setLocating] = useState(false);
-  const [spot, setSpot] = useState<{ latitude: number; longitude: number; accuracy: number } | null>(null);
+  const [spot, setSpot] = useState<ExactSpot | null>(null);
   const [notes, setNotes] = useState<Record<string, Note>>({});
   const say = (where: string, note: Note) => setNotes({ [where]: note });
   const cover = mosque.cover_image_url || mosque.watermark_url;
@@ -81,24 +90,16 @@ export default function PageTab({ mosque, lang, save, busy }: TabProps) {
     setUploading(false);
   }
 
-  function locate() {
+  async function locate() {
     setLocating(true);
     setSpot(null);
-    const fail = (text: string) => {
-      setLocating(false);
-      say('place', { ok: false, text });
-    };
-    if (!navigator.geolocation) return fail(t.denied);
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        if (coords.accuracy > 100) return fail(t.vague);
-        setLocating(false);
-        setNotes({});
-        setSpot({ latitude: coords.latitude, longitude: coords.longitude, accuracy: Math.max(1, Math.round(coords.accuracy)) });
-      },
-      () => fail(t.denied),
-      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
-    );
+    try {
+      setSpot(await findSpot());
+      setNotes({});
+    } catch (reason) {
+      say('place', { ok: false, text: reason === 'vague' ? t.vague : t.denied });
+    }
+    setLocating(false);
   }
 
   return (
@@ -174,9 +175,8 @@ export default function PageTab({ mosque, lang, save, busy }: TabProps) {
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
-            const { women, lift, ...rest } = on;
             store('about', {
-              ...rest, has_women_space: women, women_prayer_space: women, has_elevator: lift, has_lift: lift,
+              ...facilitiesToSave(on),
               address: address.trim() || mosque.address, description: words.trim() || null, capacity: capacity ? Number(capacity) : null,
             });
           }}
